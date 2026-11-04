@@ -43,6 +43,8 @@ app-example
 # generated native folders
 /ios
 /android
+/assets/models/*.gguf
+/assets/models/*.part
 
 # IDE
 .vscode/
