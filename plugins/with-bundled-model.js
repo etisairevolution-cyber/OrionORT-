@@ -7,8 +7,8 @@ const { Readable, Transform } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
 
 const MODEL_FILENAME = "llama-3.2-1b-instruct-q4_k_m.gguf";
-const MODEL_STORAGE_PATH =
-  "/manus-storage/llama-3.2-1b-instruct-q4_k_m_3c9c4193.gguf";
+const MODEL_DOWNLOAD_URL =
+  "https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/39ba0224812e8139187a155573a27d1004ef716f/llama-3.2-1b-instruct-q4_k_m.gguf";
 const MODEL_BYTES = 807690656;
 const MODEL_SHA256 =
   "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3";
@@ -40,21 +40,10 @@ async function ensureBundledModel(projectRoot) {
   );
   if (await existingModelIsValid(destination)) return;
 
-  const previewOrigin = process.env.EXPO_WEB_PREVIEW_URL;
-  if (!previewOrigin) {
-    throw new Error(
-      "EXPO_WEB_PREVIEW_URL non è disponibile: il build non può recuperare il GGUF privato del progetto.",
-    );
-  }
-
-  const downloadUrl = new URL(
-    MODEL_STORAGE_PATH,
-    `${previewOrigin.replace(/\/+$/, "")}/`,
-  );
-  const response = await fetch(downloadUrl);
+  const response = await fetch(MODEL_DOWNLOAD_URL);
   if (!response.ok || !response.body) {
     throw new Error(
-      `Download del modello non riuscito (HTTP ${response.status}). Verifica lo storage del progetto e ripeti il build.`,
+      `Download del GGUF dalla revisione fissata su Hugging Face non riuscito (HTTP ${response.status}).`,
     );
   }
 

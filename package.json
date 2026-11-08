@@ -17,7 +17,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "qr": "node scripts/generate_qr.mjs",
-    "postinstall": "node ./node_modules/llama.rn/install/download-native-artifacts.js"
+    "postinstall": "node ./node_modules/llama.rn/install/download-native-artifacts.js && node ./scripts/patch-react-native-web.cjs"
   },
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.41.0",

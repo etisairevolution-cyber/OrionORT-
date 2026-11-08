@@ -199,7 +199,8 @@ export default function HomeScreen() {
   const sendMessage = async (text = inputValue) => {
     const content = text.trim();
     const session = modelRef.current;
-    if (!content || !session || isGenerating) return;
+    if (!content || isGenerating) return;
+    if (!session && modelStatus !== "unsupported") return;
 
     const userMessage: ChatMessage = {
       id: createMessageId(),
@@ -208,6 +209,18 @@ export default function HomeScreen() {
     };
     const assistantId = createMessageId();
     const beforeMessages = messagesRef.current;
+    if (!session) {
+      const previewNotice: ChatMessage = {
+        id: assistantId,
+        role: "assistant",
+        content:
+          "Anteprima Web: il modello GGUF non viene eseguito nel browser, quindi questa non è una risposta generata. Nell’APK Android il messaggio verrà elaborato localmente.",
+      };
+      replaceMessages([...beforeMessages, userMessage, previewNotice]);
+      setInputValue("");
+      return;
+    }
+
     const pendingMessages = [
       ...beforeMessages,
       userMessage,
@@ -321,6 +334,7 @@ export default function HomeScreen() {
         : modelStatus === "unsupported"
           ? "#F6C66A"
           : "#A6A5F4";
+  const canSendMessage = modelStatus === "ready" || modelStatus === "unsupported";
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
@@ -387,7 +401,7 @@ export default function HomeScreen() {
           )}
           {modelStatus === "unsupported" && (
             <Text style={styles.errorDetail}>
-              La versione Web serve per l’anteprima dell’interfaccia. Il modello GGUF viene caricato solo nell’app Android.
+              Puoi provare la chat qui; le risposte reali con il modello GGUF sono disponibili solo nell’APK Android.
             </Text>
           )}
         </View>
@@ -453,7 +467,7 @@ export default function HomeScreen() {
             <TextInput
               value={inputValue}
               onChangeText={setInputValue}
-              placeholder={modelStatus === "unsupported" ? "Anteprima dell’interfaccia chat" : "Scrivi un messaggio…"}
+              placeholder={modelStatus === "unsupported" ? "Scrivi per provare l’anteprima…" : "Scrivi un messaggio…"}
               placeholderTextColor="#758097"
               style={styles.input}
               multiline
@@ -466,10 +480,10 @@ export default function HomeScreen() {
             />
             <Pressable
               onPress={() => (isGenerating ? void stopGeneration() : void sendMessage())}
-              disabled={!isGenerating && (modelStatus !== "ready" || !inputValue.trim())}
+              disabled={!isGenerating && (!canSendMessage || !inputValue.trim())}
               style={({ pressed }) => [
                 styles.sendButton,
-                !isGenerating && (modelStatus !== "ready" || !inputValue.trim()) && styles.sendButtonDisabled,
+                !isGenerating && (!canSendMessage || !inputValue.trim()) && styles.sendButtonDisabled,
                 pressed && styles.pressed,
               ]}
               accessibilityLabel={isGenerating ? "Ferma la risposta" : "Invia messaggio"}
