@@ -1,4 +1,8 @@
-const { withDangerousMod } = require("@expo/config-plugins");
+const {
+  withAppBuildGradle,
+  withDangerousMod,
+  withGradleProperties,
+} = require("@expo/config-plugins");
 const { createHash } = require("node:crypto");
 const { createReadStream, createWriteStream } = require("node:fs");
 const fs = require("node:fs/promises");
@@ -12,6 +16,48 @@ const MODEL_DOWNLOAD_URL =
 const MODEL_BYTES = 807690656;
 const MODEL_SHA256 =
   "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3";
+const GRADLE_PROPERTIES = {
+  "org.gradle.parallel": "false",
+  "org.gradle.workers.max": "2",
+  rnllamaVariants: "rnllama,rnllama_v8_2_dotprod",
+};
+
+function withModelBuildSettings(config) {
+  config = withGradleProperties(config, (mod) => {
+    for (const [key, value] of Object.entries(GRADLE_PROPERTIES)) {
+      const existing = mod.modResults.find(
+        (item) => item.type === "property" && item.key === key,
+      );
+      if (existing) {
+        existing.value = value;
+      } else {
+        mod.modResults.push({ type: "property", key, value });
+      }
+    }
+    return mod;
+  });
+
+  config = withAppBuildGradle(config, (mod) => {
+    const contents = mod.modResults.contents;
+    const noCompressEntry = "noCompress += ['gguf']";
+    if (contents.includes(noCompressEntry)) return mod;
+
+    const androidResourcesStart = /(\n[ \t]*androidResources[ \t]*\{[ \t]*\n)/;
+    if (!androidResourcesStart.test(contents)) {
+      throw new Error(
+        "Il blocco androidResources non è presente in app/build.gradle; impossibile configurare l’asset GGUF senza compressione.",
+      );
+    }
+
+    mod.modResults.contents = contents.replace(
+      androidResourcesStart,
+      `$1        ${noCompressEntry}\n`,
+    );
+    return mod;
+  });
+
+  return config;
+}
 
 async function existingModelIsValid(destination) {
   try {
@@ -83,6 +129,7 @@ async function ensureBundledModel(projectRoot) {
 }
 
 module.exports = function withBundledModel(config) {
+  config = withModelBuildSettings(config);
   return withDangerousMod(config, [
     "android",
     async (modConfig) => {

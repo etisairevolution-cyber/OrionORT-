@@ -134,7 +134,7 @@ const config: ExpoConfig & { logoUrl: string } = {
       "expo-build-properties",
       {
         android: {
-          buildArchs: ["arm64-v8a", "x86_64"],
+          buildArchs: ["arm64-v8a"],
           minSdkVersion: 24,
         },
       },

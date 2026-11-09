@@ -12,11 +12,11 @@ Per la Preview Web, lo script postinstall `scripts/patch-react-native-web.cjs` c
 
 ## Requisiti e limiti
 
-Il modello pesa 807.690.656 byte (circa 808 MB decimali, 770 MiB). L’APK sarà molto grande e al primo avvio serve spazio interno aggiuntivo per la copia privata, oltre a installazione, cache e memoria del modello. La build è configurata per Android `arm64-v8a` e `x86_64`, con Android 7.0/API 24 o successivo. L’inferenza è impostata su CPU; velocità e memoria dipendono dal telefono e dal contesto scelto.
+Il modello pesa 807.690.656 byte (circa 808 MB decimali, 770 MiB). L’APK sarà molto grande e al primo avvio serve spazio interno aggiuntivo per la copia privata, oltre a installazione, cache e memoria del modello. La build è configurata per telefoni Android `arm64-v8a` con Android 7.0/API 24 o successivo; non include l’ABI `x86_64` per emulatori. L’inferenza è impostata su CPU; velocità e memoria dipendono dal telefono e dal contesto scelto.
 
 ## Build APK
 
-Il profilo `preview` di `eas.json` è configurato per produrre un APK. Il plugin `plugins/with-bundled-model.js` scarica la revisione immutabile del GGUF durante il prebuild Android, ne verifica byte e SHA-256 e lo colloca negli asset nativi. Non dipende più da `EXPO_WEB_PREVIEW_URL`, il cui valore temporaneo non è garantito nell’ambiente EAS e avrebbe potuto bloccare il prebuild se assente. La correzione è nel sorgente; **il build EAS non è stato rilanciato né l’APK verificato**. Avvia il build dal flusso Android della Dashboard Manus. Se il prebuild fallisce ancora, serve il testo dei log della fase “Prebuild” per identificare l’errore successivo.
+Il profilo `preview` di `eas.json` è configurato per produrre un APK. Il plugin `plugins/with-bundled-model.js` scarica la revisione immutabile del GGUF durante il prebuild Android, ne verifica byte e SHA-256 e lo colloca negli asset nativi. Non dipende più da `EXPO_WEB_PREVIEW_URL`, il cui valore temporaneo non è garantito nell’ambiente EAS e avrebbe potuto bloccare il prebuild se assente. Per contenere il carico di `Run gradlew`, la build compila soltanto `arm64-v8a`, limita llama.rn alle varianti generica e DotProd, riduce i worker Gradle e non comprime il file `.gguf`. **Queste sono mitigazioni basate sulla matrice di compilazione del binding; il log specifico non era disponibile, quindi il build EAS va rilanciato per confermare la riuscita.** Se fallisce ancora, servono i dettagli della fase “Run gradlew”.
 
 ## Struttura essenziale
 
