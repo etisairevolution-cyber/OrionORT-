@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  AppState,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -15,20 +16,24 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChatMessageBubble } from "@/components/chat-message-bubble";
+import { ChatHistoryModal } from "@/components/chat-history-modal";
 import { ChatSettingsModal } from "@/components/chat-settings-modal";
 import { buildPromptWithinContext } from "@/lib/chat-context";
+import { CHAT_RUNTIME_SETTINGS } from "@/lib/chat-settings";
 import {
-  DEFAULT_CHAT_SETTINGS,
-  normalizeChatSettings,
-  type ChatSettings,
-} from "@/lib/chat-settings";
+  createNewConversation,
+  NEW_CHAT_TITLE,
+  restoreChatHistory,
+  titleFromMessages,
+  type ChatConversation,
+} from "@/lib/chat-history";
 import type { ChatMessage, LocalModelSession } from "@/lib/llama-runtime";
 import { isNativeInferenceAvailable, loadLocalModel } from "@/lib/llama-runtime";
 
-const HISTORY_KEY = "llama-chat.history.v1";
-const SETTINGS_KEY = "llama-chat.settings.v1";
+const CHAT_HISTORY_KEY = "llama-chat.conversations.v2";
+const LEGACY_HISTORY_KEY = "llama-chat.history.v1";
 const SYSTEM_PROMPT =
-  "Sei Llama, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Mantieni le risposte concise ma complete. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la cronologia della conversazione per contestualizzare ogni richiesta.";
+  "Sei Llama, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
 const SUGGESTIONS = [
   "Riassumi un testo",
   "Spiegami un concetto",
@@ -41,29 +46,25 @@ function createMessageId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function parseStoredMessages(raw: string | null): ChatMessage[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item): item is ChatMessage =>
-          item &&
-          typeof item === "object" &&
-          (item.role === "user" || item.role === "assistant") &&
-          typeof item.content === "string" &&
-          typeof item.id === "string",
-      )
-      .slice(-100);
-  } catch {
-    return [];
-  }
-}
-
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   return "Errore imprevisto durante l’uso del modello locale.";
+}
+
+async function persistChatSnapshot(
+  activeConversationId: string,
+  conversations: ChatConversation[],
+  setStorageError: (failed: boolean) => void,
+): Promise<void> {
+  try {
+    await AsyncStorage.setItem(
+      CHAT_HISTORY_KEY,
+      JSON.stringify({ version: 2, activeConversationId, conversations }),
+    );
+    setStorageError(false);
+  } catch {
+    setStorageError(true);
+  }
 }
 
 export default function HomeScreen() {
@@ -71,12 +72,14 @@ export default function HomeScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const modelRef = useRef<LocalModelSession | null>(null);
   const messagesRef = useRef<ChatMessage[]>([]);
-  const settingsRef = useRef<ChatSettings>(DEFAULT_CHAT_SETTINGS);
+  const conversationsRef = useRef<ChatConversation[]>([]);
+  const activeConversationIdRef = useRef("");
   const hydratedRef = useRef(false);
   const bootStartedRef = useRef(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [settings, setSettings] = useState<ChatSettings>(DEFAULT_CHAT_SETTINGS);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState("");
   const [inputValue, setInputValue] = useState("");
   const [modelStatus, setModelStatus] = useState<ModelStatus>(
     isNativeInferenceAvailable() ? "loading" : "unsupported",
@@ -85,6 +88,8 @@ export default function HomeScreen() {
   const [modelError, setModelError] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [historyVisible, setHistoryVisible] = useState(false);
+  const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
     if (bootStartedRef.current) return;
@@ -93,25 +98,22 @@ export default function HomeScreen() {
 
     const boot = async () => {
       try {
-        const [savedHistory, savedSettings] = await Promise.all([
-          AsyncStorage.getItem(HISTORY_KEY),
-          AsyncStorage.getItem(SETTINGS_KEY),
+        const [savedChatState, legacyHistory] = await Promise.all([
+          AsyncStorage.getItem(CHAT_HISTORY_KEY),
+          AsyncStorage.getItem(LEGACY_HISTORY_KEY),
         ]);
         if (cancelled) return;
 
-        const restoredMessages = parseStoredMessages(savedHistory);
-        let restoredSettings = DEFAULT_CHAT_SETTINGS;
-        if (savedSettings) {
-          try {
-            restoredSettings = normalizeChatSettings(JSON.parse(savedSettings));
-          } catch {
-            restoredSettings = DEFAULT_CHAT_SETTINGS;
-          }
-        }
-        messagesRef.current = restoredMessages;
-        settingsRef.current = restoredSettings;
-        setMessages(restoredMessages);
-        setSettings(restoredSettings);
+        const restoredState = restoreChatHistory(savedChatState, legacyHistory);
+        const restoredActive = restoredState.conversations.find(
+          (conversation) => conversation.id === restoredState.activeConversationId,
+        ) ?? restoredState.conversations[0];
+        conversationsRef.current = restoredState.conversations;
+        activeConversationIdRef.current = restoredActive.id;
+        messagesRef.current = restoredActive.messages;
+        setConversations(restoredState.conversations);
+        setActiveConversationId(restoredActive.id);
+        setMessages(restoredActive.messages);
         hydratedRef.current = true;
 
         if (!isNativeInferenceAvailable()) {
@@ -122,7 +124,7 @@ export default function HomeScreen() {
         setModelStatus("loading");
         setModelError("");
         setModelProgress(0);
-        const session = await loadLocalModel(restoredSettings.contextSize, (progress) => {
+        const session = await loadLocalModel(CHAT_RUNTIME_SETTINGS.contextSize, (progress) => {
           if (cancelled) return;
           const percent = Math.round(progress <= 1 ? progress * 100 : progress);
           setModelProgress(Math.max(0, Math.min(100, percent)));
@@ -152,22 +154,127 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (!hydratedRef.current) return;
-    const timer = setTimeout(() => {
-      void AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(messages)).catch(() => undefined);
-    }, 300);
+    const timer = setTimeout(
+      () =>
+        void persistChatSnapshot(activeConversationId, conversations, setStorageError),
+      300,
+    );
     return () => clearTimeout(timer);
-  }, [messages]);
+  }, [activeConversationId, conversations]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "inactive" || nextState === "background") {
+        if (!hydratedRef.current) return;
+        void persistChatSnapshot(
+          activeConversationIdRef.current,
+          conversationsRef.current,
+          setStorageError,
+        );
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
   }, [messages, isGenerating]);
 
+  const replaceConversations = (next: ChatConversation[]) => {
+    conversationsRef.current = next;
+    setConversations(next);
+  };
+
+  const updateActiveConversation = (update: (conversation: ChatConversation) => ChatConversation) => {
+    const activeId = activeConversationIdRef.current;
+    if (!activeId) return;
+    const current = conversationsRef.current.find((conversation) => conversation.id === activeId);
+    if (!current) return;
+    replaceConversations(
+      conversationsRef.current.map((conversation) =>
+        conversation.id === activeId ? update(current) : conversation,
+      ),
+    );
+  };
+
   const replaceMessages = (next: ChatMessage[]) => {
     messagesRef.current = next;
     setMessages(next);
+    updateActiveConversation((conversation) => ({
+      ...conversation,
+      title: conversation.title === NEW_CHAT_TITLE ? titleFromMessages(next) : conversation.title,
+      updatedAt: Date.now(),
+      messages: next,
+    }));
   };
 
-  const reloadModel = async (contextSize: number) => {
+  const selectConversation = (conversationId: string) => {
+    if (isGenerating) return;
+    const selected = conversationsRef.current.find(
+      (conversation) => conversation.id === conversationId,
+    );
+    if (!selected) return;
+    activeConversationIdRef.current = selected.id;
+    messagesRef.current = selected.messages;
+    setActiveConversationId(selected.id);
+    setMessages(selected.messages);
+    setInputValue("");
+    setHistoryVisible(false);
+  };
+
+  const startNewChat = () => {
+    if (isGenerating) return;
+    const active = conversationsRef.current.find(
+      (conversation) => conversation.id === activeConversationIdRef.current,
+    );
+    if (active && active.messages.length === 0) {
+      setHistoryVisible(false);
+      return;
+    }
+    const conversation = createNewConversation();
+    replaceConversations([conversation, ...conversationsRef.current]);
+    activeConversationIdRef.current = conversation.id;
+    messagesRef.current = [];
+    setActiveConversationId(conversation.id);
+    setMessages([]);
+    setInputValue("");
+    setHistoryVisible(false);
+  };
+
+  const performDeleteConversation = (conversationId: string) => {
+    let remaining = conversationsRef.current.filter(
+      (conversation) => conversation.id !== conversationId,
+    );
+    if (remaining.length === 0) remaining = [createNewConversation()];
+    replaceConversations(remaining);
+
+    if (activeConversationIdRef.current === conversationId) {
+      const nextActive = [...remaining].sort((left, right) => right.updatedAt - left.updatedAt)[0];
+      activeConversationIdRef.current = nextActive.id;
+      messagesRef.current = nextActive.messages;
+      setActiveConversationId(nextActive.id);
+      setMessages(nextActive.messages);
+      setInputValue("");
+    }
+  };
+
+  const confirmDeleteConversation = (conversationId: string) => {
+    if (isGenerating) return;
+    const target = conversationsRef.current.find((conversation) => conversation.id === conversationId);
+    if (!target) return;
+    const confirmDelete = () => performDeleteConversation(conversationId);
+    const confirmation = `Eliminare “${target.title}”? La cancellazione non si può annullare.`;
+    if (Platform.OS === "web") {
+      if (window.confirm(confirmation)) confirmDelete();
+      return;
+    }
+    Alert.alert("Elimina chat", confirmation, [
+      { text: "Annulla", style: "cancel" },
+      { text: "Elimina", style: "destructive", onPress: confirmDelete },
+    ]);
+  };
+
+  const reloadModel = async () => {
     if (!isNativeInferenceAvailable()) return;
     const previousSession = modelRef.current;
     modelRef.current = null;
@@ -183,7 +290,7 @@ export default function HomeScreen() {
     setModelError("");
     setModelProgress(0);
     try {
-      const session = await loadLocalModel(contextSize, (progress) => {
+      const session = await loadLocalModel(CHAT_RUNTIME_SETTINGS.contextSize, (progress) => {
         const percent = Math.round(progress <= 1 ? progress * 100 : progress);
         setModelProgress(Math.max(0, Math.min(100, percent)));
       });
@@ -217,6 +324,11 @@ export default function HomeScreen() {
           "Anteprima Web: il modello GGUF non viene eseguito nel browser, quindi questa non è una risposta generata. Nell’APK Android il messaggio verrà elaborato localmente.",
       };
       replaceMessages([...beforeMessages, userMessage, previewNotice]);
+      void persistChatSnapshot(
+        activeConversationIdRef.current,
+        conversationsRef.current,
+        setStorageError,
+      );
       setInputValue("");
       return;
     }
@@ -227,26 +339,39 @@ export default function HomeScreen() {
       { id: assistantId, role: "assistant" as const, content: "" },
     ];
     replaceMessages(pendingMessages);
+    void persistChatSnapshot(
+      activeConversationIdRef.current,
+      conversationsRef.current,
+      setStorageError,
+    );
     setInputValue("");
     setIsGenerating(true);
 
     let streamedText = "";
     try {
-      const currentSettings = settingsRef.current;
-      const prompt = await buildPromptWithinContext(
+      const activeConversation = conversationsRef.current.find(
+        (conversation) => conversation.id === activeConversationIdRef.current,
+      );
+      const builtContext = await buildPromptWithinContext(
         session,
         beforeMessages,
         userMessage,
         SYSTEM_PROMPT,
-        currentSettings.contextSize,
-        currentSettings.maxTokens,
+        CHAT_RUNTIME_SETTINGS.contextSize,
+        activeConversation?.summary ?? "",
+        activeConversation?.summarizedMessageCount ?? 0,
       );
+      updateActiveConversation((conversation) => ({
+        ...conversation,
+        summary: builtContext.summary,
+        summarizedMessageCount: builtContext.summarizedMessageCount,
+      }));
       const response = await session.complete(
-        prompt,
+        builtContext.messages,
         {
-          maxTokens: currentSettings.maxTokens,
-          temperature: currentSettings.temperature,
-          topP: currentSettings.topP,
+          maxTokens: builtContext.maxOutputTokens,
+          temperature: CHAT_RUNTIME_SETTINGS.temperature,
+          topP: CHAT_RUNTIME_SETTINGS.topP,
         },
         (token) => {
           streamedText += token;
@@ -280,40 +405,6 @@ export default function HomeScreen() {
     } catch {
       // The active completion may already have ended.
     }
-  };
-
-  const saveSettings = (nextSettings: ChatSettings) => {
-    const oldContextSize = settingsRef.current.contextSize;
-    settingsRef.current = nextSettings;
-    setSettings(nextSettings);
-    setSettingsVisible(false);
-    void AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(nextSettings)).catch(() => undefined);
-    if (nextSettings.contextSize !== oldContextSize) {
-      void reloadModel(nextSettings.contextSize);
-    }
-  };
-
-  const clearConversation = () => {
-    replaceMessages([]);
-    void AsyncStorage.removeItem(HISTORY_KEY).catch(() => undefined);
-  };
-
-  const confirmNewChat = () => {
-    if (messages.length === 0 || isGenerating) return;
-    if (Platform.OS === "web") {
-      if (window.confirm("Vuoi cancellare la cronologia salvata su questo dispositivo?")) {
-        clearConversation();
-      }
-      return;
-    }
-    Alert.alert(
-      "Nuova chat",
-      "Vuoi cancellare la cronologia salvata su questo dispositivo?",
-      [
-        { text: "Annulla", style: "cancel" },
-        { text: "Cancella", style: "destructive", onPress: clearConversation },
-      ],
-    );
   };
 
   const statusText =
@@ -351,6 +442,13 @@ export default function HomeScreen() {
             <Text style={styles.brandSubtitle}>Built with Llama · 3.2 1B Instruct</Text>
           </View>
           <Pressable
+            onPress={() => setHistoryVisible(true)}
+            style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+            accessibilityLabel="Apri cronologia chat"
+          >
+            <Ionicons name="time-outline" size={20} color="#D7DCEC" />
+          </Pressable>
+          <Pressable
             onPress={() => setSettingsVisible(true)}
             disabled={isGenerating || modelStatus === "loading"}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
@@ -359,11 +457,11 @@ export default function HomeScreen() {
             <Ionicons name="settings-outline" size={20} color="#D7DCEC" />
           </Pressable>
           <Pressable
-            onPress={confirmNewChat}
-            disabled={messages.length === 0 || isGenerating}
+            onPress={startNewChat}
+            disabled={isGenerating}
             style={({ pressed }) => [
               styles.headerButton,
-              (messages.length === 0 || isGenerating) && styles.headerButtonDisabled,
+              isGenerating && styles.headerButtonDisabled,
               pressed && styles.pressed,
             ]}
             accessibilityLabel="Nuova chat"
@@ -389,7 +487,7 @@ export default function HomeScreen() {
               {statusText}
             </Text>
             {modelStatus === "error" && (
-              <Pressable onPress={() => void reloadModel(settingsRef.current.contextSize)}>
+              <Pressable onPress={() => void reloadModel()}>
                 <Text style={styles.retryText}>Riprova</Text>
               </Pressable>
             )}
@@ -493,27 +591,39 @@ export default function HomeScreen() {
           </View>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
-            <Text style={styles.footerText}>Offline per progettazione · cronologia solo su questo dispositivo</Text>
-            <Pressable
-              onPress={() => setSettingsVisible(true)}
-              disabled={isGenerating || modelStatus === "loading"}
-              style={styles.footerSettings}
+            <Text
+              style={[styles.footerText, storageError && styles.footerErrorText]}
+              numberOfLines={1}
             >
-              <Text style={styles.footerSettingsText}>Impostazioni</Text>
+              {storageError
+                ? "Cronologia non salvata · controlla lo spazio disponibile"
+                : "Offline per progettazione · cronologia solo su questo dispositivo"}
+            </Text>
+            <Pressable
+              onPress={() => setHistoryVisible(true)}
+              style={styles.footerHistory}
+              accessibilityLabel="Apri cronologia chat"
+            >
+              <Text style={styles.footerHistoryText}>Cronologia</Text>
             </Pressable>
           </View>
         </View>
       </KeyboardAvoidingView>
 
-      {settingsVisible && (
-        <ChatSettingsModal
+      <ChatSettingsModal
         visible={settingsVisible}
-        settings={settings}
-        systemPrompt={SYSTEM_PROMPT}
         onClose={() => setSettingsVisible(false)}
-        onSave={saveSettings}
       />
-      )}
+      <ChatHistoryModal
+        visible={historyVisible}
+        conversations={conversations}
+        activeConversationId={activeConversationId}
+        disabled={isGenerating}
+        onClose={() => setHistoryVisible(false)}
+        onSelect={selectConversation}
+        onNewChat={startNewChat}
+        onDelete={confirmDeleteConversation}
+      />
     </SafeAreaView>
   );
 }
@@ -651,7 +761,8 @@ const styles = {
   sendButtonDisabled: { backgroundColor: "#32384A" },
   footerRow: { minHeight: 25, flexDirection: "row" as const, alignItems: "center" as const, gap: 5, paddingTop: 7, paddingHorizontal: 2 },
   footerText: { flex: 1, color: "#68758A", fontSize: 10 },
-  footerSettings: { paddingVertical: 4, paddingLeft: 4 },
-  footerSettingsText: { color: "#979DB6", fontSize: 10, fontWeight: "600" as const },
+  footerErrorText: { color: "#FF8290" },
+  footerHistory: { paddingVertical: 4, paddingLeft: 4 },
+  footerHistoryText: { color: "#A6A5F4", fontSize: 10, fontWeight: "700" as const },
   pressed: { opacity: 0.74 },
 };

@@ -13,11 +13,14 @@
 - [x] Realizzare un’interfaccia chat moderna e pulita con messaggi dell’utente e dell’assistente e una casella di input per le richieste.
 - [x] Mantenere la cronologia della conversazione durante l’uso e passarla al modello rispettando la finestra di contesto configurata.
 - [x] Mostrare indicatori di caricamento durante l’inizializzazione del modello e la generazione delle risposte, e gestire chiaramente gli errori nativi.
-- [x] Impostare un prompt di sistema predefinito in italiano.
-- [x] Rendere configurabili la finestra di contesto, la temperatura, top-p e la lunghezza massima della risposta.
+- [x] Impostare internamente un prompt di sistema predefinito in italiano senza mostrarne il testo all’utente.
+- [x] Fissare internamente temperatura `0.5` e top-p `0.8` senza mostrare i valori o controlli modificabili; gestire automaticamente la finestra di contesto per la chat.
 - [x] Mostrare nella chat l’attribuzione esatta `Built with Llama · 3.2 1B Instruct`.
-- [x] Aprire le impostazioni chat toccando l’icona a ingranaggio; rendere lì accessibili i controlli già previsti per finestra di contesto, temperatura, top-p e lunghezza massima della risposta, invece di mostrare soltanto una voce di licenza.
+- [x] Mantenere l’icona a ingranaggio che apre le impostazioni chat, mostrando la configurazione automatica come non modificabile e senza esporre il prompt di sistema.
 - [x] Includere nelle impostazioni la voce `Informazioni sul modello AI` con il testo fornito: `Questa applicazione utilizza il modello Llama 3.2 (1B Instruct) di Meta. Built with Llama. Attribuzione e Copyright. Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. Condizioni d'uso. L'utilizzo del modello è soggetto ai termini della Llama 3.2 Community License Agreement e alla Acceptable Use Policy di Meta. Per consultare il testo integrale della licenza, visita: https://llama.com`.
+- [x] Aggiungere una cronologia di chat separate accessibile dall’interfaccia tramite pulsante; mostrarne titolo, anteprima e data, consentire di riaprire o eliminare la conversazione scelta e conservarla localmente anche dopo la chiusura dell’app. Migrare senza perdita la conversazione singola già salvata alla nuova cronologia.
+- [x] Usare una finestra di contesto adattiva: man mano che una chat cresce, convertire progressivamente i messaggi più vecchi in una sintesi interna in base al carico di token, mantenendo i messaggi originali nella cronologia visualizzata e i messaggi più recenti per esteso nel contesto.
+- [x] Non applicare un limite fisso breve alla lunghezza delle risposte: calcolare dinamicamente lo spazio di generazione rimasto nella finestra di contesto, guidare il modello a rispondere quanto serve e concludere, e fermare la generazione al termine del modello o al limite tecnico del contesto per evitare output infinito.
 
 ## Interazione nella Preview Web
 
