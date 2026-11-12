@@ -15,6 +15,9 @@
 - [x] Mostrare indicatori di caricamento durante l’inizializzazione del modello e la generazione delle risposte, e gestire chiaramente gli errori nativi.
 - [x] Impostare un prompt di sistema predefinito in italiano.
 - [x] Rendere configurabili la finestra di contesto, la temperatura, top-p e la lunghezza massima della risposta.
+- [x] Mostrare nella chat l’attribuzione esatta `Built with Llama · 3.2 1B Instruct`.
+- [x] Aprire le impostazioni chat toccando l’icona a ingranaggio; rendere lì accessibili i controlli già previsti per finestra di contesto, temperatura, top-p e lunghezza massima della risposta, invece di mostrare soltanto una voce di licenza.
+- [x] Includere nelle impostazioni la voce `Informazioni sul modello AI` con il testo fornito: `Questa applicazione utilizza il modello Llama 3.2 (1B Instruct) di Meta. Built with Llama. Attribuzione e Copyright. Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. Condizioni d'uso. L'utilizzo del modello è soggetto ai termini della Llama 3.2 Community License Agreement e alla Acceptable Use Policy di Meta. Per consultare il testo integrale della licenza, visita: https://llama.com`.
 
 ## Interazione nella Preview Web
 

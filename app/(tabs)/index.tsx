@@ -348,15 +348,15 @@ export default function HomeScreen() {
           </View>
           <View style={styles.brandCopy}>
             <Text style={styles.brandTitle}>Llama Chat</Text>
-            <Text style={styles.brandSubtitle}>LLAMA 3.2 · 1B INSTRUCT</Text>
+            <Text style={styles.brandSubtitle}>Built with Llama · 3.2 1B Instruct</Text>
           </View>
           <Pressable
             onPress={() => setSettingsVisible(true)}
             disabled={isGenerating || modelStatus === "loading"}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
-            accessibilityLabel="Apri impostazioni"
+            accessibilityLabel="Apri impostazioni chat"
           >
-            <Ionicons name="options-outline" size={20} color="#D7DCEC" />
+            <Ionicons name="settings-outline" size={20} color="#D7DCEC" />
           </Pressable>
           <Pressable
             onPress={confirmNewChat}

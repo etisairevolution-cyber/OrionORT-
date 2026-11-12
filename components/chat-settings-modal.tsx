@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -35,6 +36,7 @@ export function ChatSettingsModal({
   const [maxTokens, setMaxTokens] = useState<ChatSettings["maxTokens"]>(settings.maxTokens);
   const [temperature, setTemperature] = useState(String(settings.temperature));
   const [topP, setTopP] = useState(String(settings.topP));
+  const [licenseExpanded, setLicenseExpanded] = useState(false);
 
   const save = () => {
     const parsedTemperature = Number(temperature.replace(",", "."));
@@ -134,6 +136,49 @@ export function ChatSettingsModal({
               <Text style={styles.promptText}>{systemPrompt}</Text>
             </View>
             <Text style={styles.privacyNote}>Impostazioni e conversazioni restano su questo dispositivo.</Text>
+
+            <Pressable
+              onPress={() => setLicenseExpanded((expanded) => !expanded)}
+              style={styles.licenseToggle}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: licenseExpanded }}
+            >
+              <View style={styles.licenseHeading}>
+                <Ionicons name="information-circle-outline" size={19} color="#A6A5F4" />
+                <Text style={styles.licenseTitle}>Informazioni sul modello AI</Text>
+              </View>
+              <Ionicons
+                name={licenseExpanded ? "chevron-up" : "chevron-down"}
+                size={17}
+                color="#AEB6C7"
+              />
+            </Pressable>
+            {licenseExpanded && (
+              <View style={styles.licenseCard}>
+                <Text style={styles.licenseBody}>
+                  Questa applicazione utilizza il modello Llama 3.2 (1B Instruct) di Meta.
+                </Text>
+                <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
+                <Text style={styles.licenseSubheading}>Attribuzione e Copyright</Text>
+                <Text style={styles.licenseBody}>
+                  Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta
+                  Platforms, Inc. All Rights Reserved.
+                </Text>
+                <Text style={styles.licenseSubheading}>Condizioni d&apos;uso</Text>
+                <Text style={styles.licenseBody}>
+                  L&apos;utilizzo del modello è soggetto ai termini della Llama 3.2 Community License
+                  Agreement e alla Acceptable Use Policy di Meta. Per consultare il testo integrale
+                  della licenza, visita:
+                </Text>
+                <Pressable
+                  onPress={() => void Linking.openURL("https://llama.com").catch(() => undefined)}
+                  accessibilityRole="link"
+                  accessibilityLabel="Apri llama.com"
+                >
+                  <Text style={styles.licenseLink}>https://llama.com</Text>
+                </Pressable>
+              </View>
+            )}
           </ScrollView>
 
           <Pressable onPress={save} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}>
@@ -248,6 +293,38 @@ const styles = {
   },
   promptText: { flex: 1, color: "#ADB4C8", fontSize: 12, lineHeight: 18 },
   privacyNote: { color: "#737E93", fontSize: 11, lineHeight: 16, marginTop: 12 },
+  licenseToggle: {
+    minHeight: 48,
+    marginTop: 18,
+    paddingHorizontal: 11,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#303B4E",
+    backgroundColor: "#151F2E",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+  },
+  licenseHeading: { flexDirection: "row" as const, alignItems: "center" as const, gap: 9 },
+  licenseTitle: { color: "#E8ECF5", fontSize: 12, fontWeight: "600" as const },
+  licenseCard: {
+    marginTop: 8,
+    padding: 13,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#30334F",
+    backgroundColor: "#17182B",
+  },
+  licenseBody: { color: "#ADB4C8", fontSize: 11, lineHeight: 17 },
+  licenseBuiltWith: { color: "#E8ECF5", fontSize: 11, fontWeight: "700" as const, marginTop: 8 },
+  licenseSubheading: {
+    color: "#E8ECF5",
+    fontSize: 11,
+    fontWeight: "700" as const,
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  licenseLink: { color: "#A6A5F4", fontSize: 11, fontWeight: "700" as const, marginTop: 8 },
   saveButton: {
     height: 52,
     borderRadius: 17,
