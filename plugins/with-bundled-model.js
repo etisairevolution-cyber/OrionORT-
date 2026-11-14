@@ -10,16 +10,28 @@ const path = require("node:path");
 const { Readable, Transform } = require("node:stream");
 const { pipeline } = require("node:stream/promises");
 
-const MODEL_FILENAME = "llama-3.2-1b-instruct-q4_k_m.gguf";
-const MODEL_DOWNLOAD_URL =
-  "https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/39ba0224812e8139187a155573a27d1004ef716f/llama-3.2-1b-instruct-q4_k_m.gguf";
-const MODEL_BYTES = 807690656;
-const MODEL_SHA256 =
-  "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3";
+const BUNDLED_MODELS = [
+  {
+    label: "Llama 3.2 1B Instruct",
+    filename: "llama-3.2-1b-instruct-q4_k_m.gguf",
+    url: "https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/39ba0224812e8139187a155573a27d1004ef716f/llama-3.2-1b-instruct-q4_k_m.gguf",
+    bytes: 807690656,
+    sha256: "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3",
+  },
+  {
+    label: "Whisper tiny multilingue",
+    filename: "ggml-tiny-q5_1.bin",
+    url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/f281eb45af861ab5e5297d23694b7d46e090c02c/ggml-tiny-q5_1.bin",
+    bytes: 32152673,
+    sha256: "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7",
+  },
+];
+
 const GRADLE_PROPERTIES = {
   "org.gradle.parallel": "false",
   "org.gradle.workers.max": "2",
   rnllamaVariants: "rnllama,rnllama_v8_2_dotprod",
+  rnwhisperVariants: "rnwhisper",
 };
 
 function withModelBuildSettings(config) {
@@ -39,13 +51,21 @@ function withModelBuildSettings(config) {
 
   config = withAppBuildGradle(config, (mod) => {
     const contents = mod.modResults.contents;
-    const noCompressEntry = "noCompress += ['gguf']";
+    const noCompressEntry = "noCompress += ['gguf', 'bin']";
+    const legacyNoCompressEntry = "noCompress += ['gguf']";
     if (contents.includes(noCompressEntry)) return mod;
+    if (contents.includes(legacyNoCompressEntry)) {
+      mod.modResults.contents = contents.replace(
+        legacyNoCompressEntry,
+        noCompressEntry,
+      );
+      return mod;
+    }
 
     const androidResourcesStart = /(\n[ \t]*androidResources[ \t]*\{[ \t]*\n)/;
     if (!androidResourcesStart.test(contents)) {
       throw new Error(
-        "Il blocco androidResources non è presente in app/build.gradle; impossibile configurare l’asset GGUF senza compressione.",
+        "Il blocco androidResources non è presente in app/build.gradle; impossibile configurare gli asset dei modelli senza compressione.",
       );
     }
 
@@ -59,21 +79,21 @@ function withModelBuildSettings(config) {
   return config;
 }
 
-async function existingModelIsValid(destination) {
+async function existingAssetIsValid(destination, model) {
   try {
     const info = await fs.stat(destination);
-    if (!info.isFile() || info.size !== MODEL_BYTES) return false;
+    if (!info.isFile() || info.size !== model.bytes) return false;
     const hash = createHash("sha256");
     for await (const chunk of createReadStream(destination)) {
       hash.update(chunk);
     }
-    return hash.digest("hex") === MODEL_SHA256;
+    return hash.digest("hex") === model.sha256;
   } catch {
     return false;
   }
 }
 
-async function ensureBundledModel(projectRoot) {
+async function ensureBundledAsset(projectRoot, model) {
   const destination = path.join(
     projectRoot,
     "android",
@@ -82,14 +102,14 @@ async function ensureBundledModel(projectRoot) {
     "main",
     "assets",
     "models",
-    MODEL_FILENAME,
+    model.filename,
   );
-  if (await existingModelIsValid(destination)) return;
+  if (await existingAssetIsValid(destination, model)) return;
 
-  const response = await fetch(MODEL_DOWNLOAD_URL);
+  const response = await fetch(model.url);
   if (!response.ok || !response.body) {
     throw new Error(
-      `Download del GGUF dalla revisione fissata su Hugging Face non riuscito (HTTP ${response.status}).`,
+      `Download del modello ${model.label} dalla revisione fissata su Hugging Face non riuscito (HTTP ${response.status}).`,
     );
   }
 
@@ -112,15 +132,15 @@ async function ensureBundledModel(projectRoot) {
 
     const info = await fs.stat(temporaryPath);
     const actualHash = hash.digest("hex");
-    if (info.size !== MODEL_BYTES || actualHash !== MODEL_SHA256) {
+    if (info.size !== model.bytes || actualHash !== model.sha256) {
       throw new Error(
-        `Il GGUF scaricato non supera il controllo d’integrità (byte=${info.size}, SHA-256=${actualHash}).`,
+        `Il modello ${model.label} non supera il controllo d’integrità (byte=${info.size}, SHA-256=${actualHash}).`,
       );
     }
 
     await fs.rename(temporaryPath, destination);
     console.log(
-      `Modello GGUF pronto negli asset Android (${info.size} byte, SHA-256 verificato).`,
+      `Modello ${model.label} pronto negli asset Android (${info.size} byte, SHA-256 verificato).`,
     );
   } catch (error) {
     await fs.rm(temporaryPath, { force: true });
@@ -128,12 +148,35 @@ async function ensureBundledModel(projectRoot) {
   }
 }
 
+async function ensureWhisperProguardRule(projectRoot) {
+  const proguardPath = path.join(
+    projectRoot,
+    "android",
+    "app",
+    "proguard-rules.pro",
+  );
+  const rule = "-keep class com.rnwhisper.** { *; }";
+  await fs.mkdir(path.dirname(proguardPath), { recursive: true });
+  const current = await fs.readFile(proguardPath, "utf8").catch(() => "");
+  if (current.includes(rule)) return;
+
+  const separator = current.trim() ? "\n\n" : "";
+  await fs.writeFile(
+    proguardPath,
+    `${current.trimEnd()}${separator}# whisper.rn\n${rule}\n`,
+  );
+}
+
 module.exports = function withBundledModel(config) {
   config = withModelBuildSettings(config);
   return withDangerousMod(config, [
     "android",
     async (modConfig) => {
-      await ensureBundledModel(modConfig.modRequest.projectRoot);
+      const projectRoot = modConfig.modRequest.projectRoot;
+      for (const model of BUNDLED_MODELS) {
+        await ensureBundledAsset(projectRoot, model);
+      }
+      await ensureWhisperProguardRule(projectRoot);
       return modConfig;
     },
   ]);

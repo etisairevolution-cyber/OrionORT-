@@ -108,7 +108,8 @@ const config: ExpoConfig & { logoUrl: string } = {
     [
       "expo-audio",
       {
-        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
+        microphonePermission:
+          "Llama Chat accede al microfono solo quando lo richiedi per trascrivere la voce sul dispositivo; l’audio non viene caricato.",
       },
     ],
     [

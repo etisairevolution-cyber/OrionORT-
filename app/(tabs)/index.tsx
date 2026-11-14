@@ -18,6 +18,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { ChatMessageBubble } from "@/components/chat-message-bubble";
 import { ChatHistoryModal } from "@/components/chat-history-modal";
 import { ChatSettingsModal } from "@/components/chat-settings-modal";
+import { VoiceInputButton } from "@/components/voice-input-button";
 import { buildPromptWithinContext } from "@/lib/chat-context";
 import { CHAT_RUNTIME_SETTINGS } from "@/lib/chat-settings";
 import {
@@ -90,6 +91,11 @@ export default function HomeScreen() {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [historyVisible, setHistoryVisible] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [voiceFeedback, setVoiceFeedback] = useState<{
+    message: string;
+    error: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (bootStartedRef.current) return;
@@ -209,7 +215,7 @@ export default function HomeScreen() {
   };
 
   const selectConversation = (conversationId: string) => {
-    if (isGenerating) return;
+    if (isGenerating || voiceBusy) return;
     const selected = conversationsRef.current.find(
       (conversation) => conversation.id === conversationId,
     );
@@ -223,7 +229,7 @@ export default function HomeScreen() {
   };
 
   const startNewChat = () => {
-    if (isGenerating) return;
+    if (isGenerating || voiceBusy) return;
     const active = conversationsRef.current.find(
       (conversation) => conversation.id === activeConversationIdRef.current,
     );
@@ -259,7 +265,7 @@ export default function HomeScreen() {
   };
 
   const confirmDeleteConversation = (conversationId: string) => {
-    if (isGenerating) return;
+    if (isGenerating || voiceBusy) return;
     const target = conversationsRef.current.find((conversation) => conversation.id === conversationId);
     if (!target) return;
     const confirmDelete = () => performDeleteConversation(conversationId);
@@ -306,7 +312,7 @@ export default function HomeScreen() {
   const sendMessage = async (text = inputValue) => {
     const content = text.trim();
     const session = modelRef.current;
-    if (!content || isGenerating) return;
+    if (!content || isGenerating || voiceBusy) return;
     if (!session && modelStatus !== "unsupported") return;
 
     const userMessage: ChatMessage = {
@@ -443,25 +449,35 @@ export default function HomeScreen() {
           </View>
           <Pressable
             onPress={() => setHistoryVisible(true)}
-            style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+            disabled={isGenerating || voiceBusy}
+            style={({ pressed }) => [
+              styles.headerButton,
+              (isGenerating || voiceBusy) && styles.headerButtonDisabled,
+              pressed && styles.pressed,
+            ]}
             accessibilityLabel="Apri cronologia chat"
           >
             <Ionicons name="time-outline" size={20} color="#D7DCEC" />
           </Pressable>
           <Pressable
             onPress={() => setSettingsVisible(true)}
-            disabled={isGenerating || modelStatus === "loading"}
-            style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+            disabled={isGenerating || voiceBusy || modelStatus === "loading"}
+            style={({ pressed }) => [
+              styles.headerButton,
+              (isGenerating || voiceBusy || modelStatus === "loading") &&
+                styles.headerButtonDisabled,
+              pressed && styles.pressed,
+            ]}
             accessibilityLabel="Apri impostazioni chat"
           >
             <Ionicons name="settings-outline" size={20} color="#D7DCEC" />
           </Pressable>
           <Pressable
             onPress={startNewChat}
-            disabled={isGenerating}
+            disabled={isGenerating || voiceBusy}
             style={({ pressed }) => [
               styles.headerButton,
-              isGenerating && styles.headerButtonDisabled,
+              (isGenerating || voiceBusy) && styles.headerButtonDisabled,
               pressed && styles.pressed,
             ]}
             accessibilityLabel="Nuova chat"
@@ -562,15 +578,34 @@ export default function HomeScreen() {
 
         <View style={[styles.composerArea, { paddingBottom: Math.max(insets.bottom, 10) }]}>
           <View style={styles.composer}>
+            <VoiceInputButton
+              disabled={isGenerating}
+              onTranscript={(text) => {
+                const transcript = text.trim();
+                if (!transcript) return;
+                setInputValue((current) =>
+                  current.trim() ? `${current.trim()} ${transcript}` : transcript,
+                );
+              }}
+              onBusyChange={setVoiceBusy}
+              onStatusChange={(message, isError = false) =>
+                setVoiceFeedback(
+                  message ? { message, error: isError } : null,
+                )
+              }
+            />
             <TextInput
               value={inputValue}
-              onChangeText={setInputValue}
+              onChangeText={(value) => {
+                setInputValue(value);
+                if (voiceFeedback) setVoiceFeedback(null);
+              }}
               placeholder={modelStatus === "unsupported" ? "Scrivi per provare l’anteprima…" : "Scrivi un messaggio…"}
               placeholderTextColor="#758097"
               style={styles.input}
               multiline
               maxLength={12000}
-              editable={!isGenerating}
+              editable={!isGenerating && !voiceBusy}
               returnKeyType="send"
               blurOnSubmit
               onSubmitEditing={() => void sendMessage()}
@@ -578,10 +613,15 @@ export default function HomeScreen() {
             />
             <Pressable
               onPress={() => (isGenerating ? void stopGeneration() : void sendMessage())}
-              disabled={!isGenerating && (!canSendMessage || !inputValue.trim())}
+              disabled={
+                voiceBusy ||
+                (!isGenerating && (!canSendMessage || !inputValue.trim()))
+              }
               style={({ pressed }) => [
                 styles.sendButton,
-                !isGenerating && (!canSendMessage || !inputValue.trim()) && styles.sendButtonDisabled,
+                (voiceBusy ||
+                  (!isGenerating && (!canSendMessage || !inputValue.trim()))) &&
+                  styles.sendButtonDisabled,
                 pressed && styles.pressed,
               ]}
               accessibilityLabel={isGenerating ? "Ferma la risposta" : "Invia messaggio"}
@@ -589,6 +629,17 @@ export default function HomeScreen() {
               <Ionicons name={isGenerating ? "stop" : "arrow-up"} size={20} color="#FFFFFF" />
             </Pressable>
           </View>
+          {voiceFeedback && (
+            <Text
+              style={[
+                styles.voiceFeedback,
+                voiceFeedback.error && styles.footerErrorText,
+              ]}
+              numberOfLines={2}
+            >
+              {voiceFeedback.message}
+            </Text>
+          )}
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
             <Text
@@ -618,7 +669,7 @@ export default function HomeScreen() {
         visible={historyVisible}
         conversations={conversations}
         activeConversationId={activeConversationId}
-        disabled={isGenerating}
+        disabled={isGenerating || voiceBusy}
         onClose={() => setHistoryVisible(false)}
         onSelect={selectConversation}
         onNewChat={startNewChat}
@@ -760,6 +811,7 @@ const styles = {
   },
   sendButtonDisabled: { backgroundColor: "#32384A" },
   footerRow: { minHeight: 25, flexDirection: "row" as const, alignItems: "center" as const, gap: 5, paddingTop: 7, paddingHorizontal: 2 },
+  voiceFeedback: { color: "#A6A5F4", fontSize: 11, lineHeight: 15, paddingHorizontal: 3, paddingTop: 5 },
   footerText: { flex: 1, color: "#68758A", fontSize: 10 },
   footerErrorText: { color: "#FF8290" },
   footerHistory: { paddingVertical: 4, paddingLeft: 4 },
