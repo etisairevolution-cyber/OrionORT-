@@ -28,7 +28,7 @@ const schemeFromBundleId = `manus${timestamp}`;
 
 const env = {
   // App branding - update these values directly (do not use env vars)
-  appName: "Llama Chat Mobile",
+  appName: "ORION - Fast and Sustainable AI",
   appSlug: "llamachat",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
@@ -60,7 +60,7 @@ const config: ExpoConfig & { logoUrl: string } = {
   name: env.appName,
   slug: env.appSlug,
   version: "1.0.0",
-  logoUrl: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/FxJtTypSXAsObxTv.png",
+  logoUrl: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/VxaHcaeTOTbnnXvz.png",
   extra: publicRuntime,
   orientation: "portrait",
   icon: "./assets/images/icon.png",
@@ -70,12 +70,13 @@ const config: ExpoConfig & { logoUrl: string } = {
     supportsTablet: true,
     bundleIdentifier: env.iosBundleId,
     "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+      "CFBundleDisplayName": env.appName,
+      "ITSAppUsesNonExemptEncryption": false
       }
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: "#E6F4FE",
+      backgroundColor: "#050610",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -106,10 +107,10 @@ const config: ExpoConfig & { logoUrl: string } = {
     "expo-asset",
     "expo-router",
     [
-      "expo-audio",
-      {
-        microphonePermission:
-          "Llama Chat accede al microfono solo quando lo richiedi per trascrivere la voce sul dispositivo; l’audio non viene caricato.",
+        "expo-audio",
+        {
+          microphonePermission:
+            "ORION accede al microfono solo quando lo richiedi per trascrivere la voce sul dispositivo; l’audio non viene caricato.",
       },
     ],
     [
@@ -125,9 +126,9 @@ const config: ExpoConfig & { logoUrl: string } = {
         image: "./assets/images/splash-icon.png",
         imageWidth: 200,
         resizeMode: "contain",
-        backgroundColor: "#ffffff",
+        backgroundColor: "#050610",
         dark: {
-          backgroundColor: "#000000",
+          backgroundColor: "#050610",
         },
       },
     ],

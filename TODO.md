@@ -1,5 +1,9 @@
 # Llama Chat Mobile — TODO
 
+## Nome e identità visiva
+
+- [x] Rinominare l’app esattamente `ORION - Fast and Sustainable AI` nel launcher Android, nei metadati Expo e nella schermata chat; usare l’immagine caricata dall’utente come icona, creando le varianti richieste per icona quadrata, Android adaptive/monocromatica, splash e favicon e aggiornando il `logoUrl` del progetto. Preservare package/bundle ID, slug e schema/deep link esistenti e mantenere visibile l’attribuzione `Built with Llama · 3.2 1B Instruct`. Verificato con Expo config e prebuild Android: nome launcher e risorse native corretti, identificatori invariati, icone e logo metadata presenti; l’attribuzione resta nella chat.
+
 ## APK Android con modello locale
 
 - [x] Creare l’app Android nativa basata sul progetto React Native/Expo esistente e configurarla per produrre un APK installabile.

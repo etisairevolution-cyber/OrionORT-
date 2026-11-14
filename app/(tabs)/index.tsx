@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -34,7 +35,7 @@ import { isNativeInferenceAvailable, loadLocalModel } from "@/lib/llama-runtime"
 const CHAT_HISTORY_KEY = "llama-chat.conversations.v2";
 const LEGACY_HISTORY_KEY = "llama-chat.history.v1";
 const SYSTEM_PROMPT =
-  "Sei Llama, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
+  "Sei ORION, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
 const SUGGESTIONS = [
   "Riassumi un testo",
   "Spiegami un concetto",
@@ -441,11 +442,18 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <View style={styles.brandMark}>
-            <Ionicons name="chatbubbles" size={20} color="#E4E2FF" />
+            <Image
+              source={require("../../assets/images/android-icon-foreground.png")}
+              style={styles.brandLogo}
+              resizeMode="contain"
+              accessible={false}
+            />
           </View>
           <View style={styles.brandCopy}>
-            <Text style={styles.brandTitle}>Llama Chat</Text>
-            <Text style={styles.brandSubtitle}>Built with Llama · 3.2 1B Instruct</Text>
+            <Text style={styles.brandTitle}>ORION</Text>
+            <Text style={styles.brandSubtitle} numberOfLines={1} adjustsFontSizeToFit>
+              Fast and Sustainable AI
+            </Text>
           </View>
           <Pressable
             onPress={() => setHistoryVisible(true)}
@@ -532,7 +540,7 @@ export default function HomeScreen() {
               <View style={styles.heroMark}>
                 <Ionicons name="sparkles" size={26} color="#DDDBFF" />
               </View>
-              <Text style={styles.heroTitle}>Ciao, sono Llama.</Text>
+              <Text style={styles.heroTitle}>Ciao, sono ORION.</Text>
               <Text style={styles.heroDescription}>
                 Una chat AI privata, con il modello sul tuo telefono. Scrivi quello che vuoi fare.
               </Text>
@@ -640,6 +648,9 @@ export default function HomeScreen() {
               {voiceFeedback.message}
             </Text>
           )}
+          <Text style={styles.footerAttribution} numberOfLines={1}>
+            Built with Llama · 3.2 1B Instruct
+          </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
             <Text
@@ -694,15 +705,16 @@ const styles = {
     width: 42,
     height: 42,
     borderRadius: 15,
-    backgroundColor: "#353163",
+    backgroundColor: "#050610",
     borderWidth: 1,
-    borderColor: "#5956A6",
+    borderColor: "#25366C",
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
+  brandLogo: { width: 34, height: 34 },
   brandCopy: { flex: 1 },
   brandTitle: { color: "#F1F3F8", fontSize: 18, fontWeight: "700" as const, letterSpacing: 0.1 },
-  brandSubtitle: { color: "#929BB0", fontSize: 9, fontWeight: "700" as const, letterSpacing: 1.1, marginTop: 2 },
+  brandSubtitle: { color: "#A6B7D9", fontSize: 9, fontWeight: "700" as const, letterSpacing: 0.5, marginTop: 2 },
   headerButton: {
     width: 39,
     height: 39,
@@ -810,7 +822,8 @@ const styles = {
     marginLeft: 8,
   },
   sendButtonDisabled: { backgroundColor: "#32384A" },
-  footerRow: { minHeight: 25, flexDirection: "row" as const, alignItems: "center" as const, gap: 5, paddingTop: 7, paddingHorizontal: 2 },
+  footerAttribution: { color: "#7787A4", fontSize: 9, textAlign: "center" as const, paddingTop: 6 },
+  footerRow: { minHeight: 25, flexDirection: "row" as const, alignItems: "center" as const, gap: 5, paddingTop: 5, paddingHorizontal: 2 },
   voiceFeedback: { color: "#A6A5F4", fontSize: 11, lineHeight: 15, paddingHorizontal: 3, paddingTop: 5 },
   footerText: { flex: 1, color: "#68758A", fontSize: 10 },
   footerErrorText: { color: "#FF8290" },

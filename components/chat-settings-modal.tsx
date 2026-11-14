@@ -131,7 +131,7 @@ export function ChatSettingsModal({
             )}
             <View style={{ flex: 1 }}>
               <Text style={styles.eyebrow}>
-                {activeDocument ? "DOCUMENTO LEGALE" : "LLAMA CHAT"}
+                {activeDocument ? "DOCUMENTO LEGALE" : "ORION"}
               </Text>
               <Text style={styles.title}>
                 {activeDocument?.title ?? "Impostazioni"}
