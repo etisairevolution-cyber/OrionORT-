@@ -167,6 +167,56 @@ async function ensureWhisperProguardRule(projectRoot) {
   );
 }
 
+function createNoticeText(catalog) {
+  if (
+    !catalog?.llamaLicense?.text ||
+    !catalog.acceptableUsePolicyUrl ||
+    !Array.isArray(catalog.openSource) ||
+    catalog.openSource.some((entry) => !entry?.text || !entry?.copyright)
+  ) {
+    throw new Error("Il catalogo delle licenze è incompleto.");
+  }
+
+  const sections = [
+    [
+      "LLAMA 3.2 MODEL NOTICE",
+      "Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.",
+      `Acceptable Use Policy: ${catalog.acceptableUsePolicyUrl}`,
+      "",
+      catalog.llamaLicense.text.trim(),
+    ].join("\n"),
+    ...catalog.openSource.map((entry) =>
+      [
+        `${entry.name} — ${entry.role}`,
+        `Source: ${entry.sourceUrl}`,
+        entry.text.trim(),
+      ].join("\n\n"),
+    ),
+  ];
+
+  return `${sections.join("\n\n\n")}\n`;
+}
+
+async function ensureBundledNotice(projectRoot) {
+  const catalogPath = path.join(projectRoot, "assets", "license-catalog.json");
+  const catalog = JSON.parse(await fs.readFile(catalogPath, "utf8"));
+  const assetsDirectory = path.join(
+    projectRoot,
+    "android",
+    "app",
+    "src",
+    "main",
+    "assets",
+  );
+  await fs.mkdir(assetsDirectory, { recursive: true });
+  const noticePath = path.join(assetsDirectory, "NOTICE.txt");
+  const noticeText = createNoticeText(catalog);
+  await fs.writeFile(noticePath, noticeText, "utf8");
+  console.log(
+    `NOTICE.txt con accordo Llama e licenze open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
+  );
+}
+
 module.exports = function withBundledModel(config) {
   config = withModelBuildSettings(config);
   return withDangerousMod(config, [
@@ -177,7 +227,10 @@ module.exports = function withBundledModel(config) {
         await ensureBundledAsset(projectRoot, model);
       }
       await ensureWhisperProguardRule(projectRoot);
+      await ensureBundledNotice(projectRoot);
       return modConfig;
     },
   ]);
 };
+
+module.exports.createNoticeText = createNoticeText;

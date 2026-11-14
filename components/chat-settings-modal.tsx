@@ -10,141 +10,330 @@ import {
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+interface OpenSourceLicense {
+  id: string;
+  name: string;
+  role: string;
+  license: string;
+  copyright: string;
+  sourceUrl: string;
+  text: string;
+}
+
+interface LicenseCatalog {
+  llamaLicense: {
+    title: string;
+    releaseDate: string;
+    sourceUrl: string;
+    repositoryUrl: string;
+    text: string;
+  };
+  acceptableUsePolicyUrl: string;
+  openSource: OpenSourceLicense[];
+}
+
+interface LegalDocument {
+  title: string;
+  text: string;
+  sourceUrl: string;
+}
 
 interface ChatSettingsModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
+const LICENSE_CATALOG =
+  require("../assets/license-catalog.json") as LicenseCatalog;
+
+function openExternalUrl(url: string) {
+  void Linking.openURL(url).catch(() => undefined);
+}
+
 export function ChatSettingsModal({
   visible,
   onClose,
 }: ChatSettingsModalProps) {
+  const insets = useSafeAreaInsets();
   const [licenseExpanded, setLicenseExpanded] = useState(false);
+  const [activeDocument, setActiveDocument] = useState<LegalDocument | null>(
+    null,
+  );
+
+  const handleRequestClose = () => {
+    if (activeDocument) {
+      setActiveDocument(null);
+      return;
+    }
+    onClose();
+  };
+
+  const openLlamaLicense = () => {
+    setActiveDocument({
+      title: "Llama 3.2 Community License",
+      text: LICENSE_CATALOG.llamaLicense.text,
+      sourceUrl: LICENSE_CATALOG.llamaLicense.sourceUrl,
+    });
+  };
+
+  const openOpenSourceLicense = (entry: OpenSourceLicense) => {
+    setActiveDocument({
+      title: `${entry.name} — ${entry.license}`,
+      text: entry.text,
+      sourceUrl: entry.sourceUrl,
+    });
+  };
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={handleRequestClose}
       statusBarTranslucent
     >
       <View style={styles.modalRoot}>
         <Pressable
           style={styles.backdrop}
-          onPress={onClose}
-          accessibilityLabel="Chiudi impostazioni"
+          onPress={handleRequestClose}
+          accessibilityLabel={
+            activeDocument
+              ? "Torna alle informazioni sul modello"
+              : "Chiudi impostazioni"
+          }
         />
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.sheet}
+          style={[
+            styles.sheet,
+            activeDocument ? styles.documentSheet : undefined,
+            {
+              paddingTop: activeDocument ? insets.top + 12 : 10,
+              paddingBottom: activeDocument
+                ? Math.max(insets.bottom + 14, 24)
+                : Math.max(insets.bottom + 18, 24),
+            },
+          ]}
         >
-          <View style={styles.sheetHandle} />
+          {!activeDocument && <View style={styles.sheetHandle} />}
           <View style={styles.header}>
+            {activeDocument && (
+              <Pressable
+                onPress={() => setActiveDocument(null)}
+                style={styles.backButton}
+                accessibilityRole="button"
+                accessibilityLabel="Torna alle informazioni sul modello"
+              >
+                <Ionicons name="arrow-back" size={19} color="#D6DCEE" />
+              </Pressable>
+            )}
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>LLAMA CHAT</Text>
-              <Text style={styles.title}>Impostazioni</Text>
+              <Text style={styles.eyebrow}>
+                {activeDocument ? "DOCUMENTO LEGALE" : "LLAMA CHAT"}
+              </Text>
+              <Text style={styles.title}>
+                {activeDocument?.title ?? "Impostazioni"}
+              </Text>
             </View>
             <Pressable
               onPress={onClose}
               style={styles.closeButton}
+              accessibilityRole="button"
               accessibilityLabel="Chiudi"
             >
               <Ionicons name="close" size={20} color="#D6DCEE" />
             </Pressable>
           </View>
 
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={styles.managedCard}>
-              <Ionicons name="sparkles-outline" size={19} color="#A6A5F4" />
-              <View style={styles.managedCopy}>
-                <Text style={styles.sectionTitle}>
-                  Configurazione automatica
-                </Text>
-                <Text style={styles.helper}>
-                  La chat adatta il contesto e la lunghezza delle risposte alla
-                  conversazione. Le impostazioni sono gestite dall’app e non
-                  sono modificabili; il prompt di sistema resta interno.
-                </Text>
-              </View>
-            </View>
-            <Text style={styles.privacyNote}>
-              Chat e sintesi di memoria restano salvate solo su questo
-              dispositivo.
-            </Text>
-
-            <Pressable
-              onPress={() => setLicenseExpanded((expanded) => !expanded)}
-              style={styles.licenseToggle}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: licenseExpanded }}
-            >
-              <View style={styles.licenseHeading}>
-                <Ionicons
-                  name="information-circle-outline"
-                  size={19}
-                  color="#A6A5F4"
-                />
-                <Text style={styles.licenseTitle}>
-                  Informazioni sul modello AI
-                </Text>
-              </View>
-              <Ionicons
-                name={licenseExpanded ? "chevron-up" : "chevron-down"}
-                size={17}
-                color="#AEB6C7"
-              />
-            </Pressable>
-            {licenseExpanded && (
-              <View style={styles.licenseCard}>
-                <Text style={styles.licenseBody}>
-                  Questa applicazione utilizza il modello Llama 3.2 (1B
-                  Instruct) di Meta.
-                </Text>
-                <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
-                <Text style={styles.licenseSubheading}>
-                  Attribuzione e Copyright
-                </Text>
-                <Text style={styles.licenseBody}>
-                  Llama 3.2 is licensed under the Llama 3.2 Community License,
-                  Copyright © Meta Platforms, Inc. All Rights Reserved.
-                </Text>
-                <Text style={styles.licenseSubheading}>
-                  Condizioni d&apos;uso
-                </Text>
-                <Text style={styles.licenseBody}>
-                  L&apos;utilizzo del modello è soggetto ai termini della Llama
-                  3.2 Community License Agreement e alla Acceptable Use Policy
-                  di Meta. Per consultare il testo integrale della licenza,
-                  visita:
+          {activeDocument ? (
+            <>
+              <View style={styles.documentSourceBar}>
+                <Text style={styles.documentSourceHint}>
+                  Testo integrale in inglese. Tieni premuto per selezionare e
+                  copiare.
                 </Text>
                 <Pressable
-                  onPress={() =>
-                    void Linking.openURL("https://llama.com").catch(
-                      () => undefined,
-                    )
-                  }
+                  onPress={() => openExternalUrl(activeDocument.sourceUrl)}
                   accessibilityRole="link"
-                  accessibilityLabel="Apri llama.com"
+                  accessibilityLabel="Apri la fonte ufficiale della licenza"
                 >
-                  <Text style={styles.licenseLink}>https://llama.com</Text>
+                  <Text style={styles.sourceLink}>Fonte ufficiale</Text>
                 </Pressable>
               </View>
-            )}
-          </ScrollView>
+              <ScrollView
+                style={styles.documentScroll}
+                contentContainerStyle={styles.documentContent}
+                keyboardShouldPersistTaps="handled"
+              >
+                <Text selectable style={styles.documentText}>
+                  {activeDocument.text}
+                </Text>
+              </ScrollView>
+            </>
+          ) : (
+            <ScrollView
+              contentContainerStyle={styles.content}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.managedCard}>
+                <Ionicons name="sparkles-outline" size={19} color="#A6A5F4" />
+                <View style={styles.managedCopy}>
+                  <Text style={styles.sectionTitle}>
+                    Configurazione automatica
+                  </Text>
+                  <Text style={styles.helper}>
+                    La chat adatta il contesto e la lunghezza delle risposte
+                    alla conversazione. Le impostazioni sono gestite dall’app e
+                    non sono modificabili; il prompt di sistema resta interno.
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.privacyNote}>
+                Chat e sintesi di memoria restano salvate solo su questo
+                dispositivo.
+              </Text>
+
+              <Pressable
+                onPress={() => setLicenseExpanded((expanded) => !expanded)}
+                style={styles.licenseToggle}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: licenseExpanded }}
+              >
+                <View style={styles.licenseHeading}>
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={19}
+                    color="#A6A5F4"
+                  />
+                  <Text style={styles.licenseTitle}>
+                    Informazioni sul modello AI
+                  </Text>
+                </View>
+                <Ionicons
+                  name={licenseExpanded ? "chevron-up" : "chevron-down"}
+                  size={17}
+                  color="#AEB6C7"
+                />
+              </Pressable>
+              {licenseExpanded && (
+                <View style={styles.licenseCard}>
+                  <Text style={styles.licenseBody}>
+                    Questa applicazione utilizza il modello Llama 3.2 (1B
+                    Instruct) di Meta.
+                  </Text>
+                  <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
+                  <Text style={styles.licenseSubheading}>
+                    Attribuzione e Copyright
+                  </Text>
+                  <Text style={styles.licenseBody}>
+                    Llama 3.2 is licensed under the Llama 3.2 Community License,
+                    Copyright © Meta Platforms, Inc. All Rights Reserved.
+                  </Text>
+                  <Text style={styles.licenseSubheading}>Condizioni d’uso</Text>
+                  <Text style={styles.licenseBody}>
+                    L’utilizzo del modello è soggetto ai termini della Llama 3.2
+                    Community License Agreement e alla Acceptable Use Policy di
+                    Meta. Qui puoi consultare direttamente la policy ufficiale e
+                    il testo integrale dell’accordo incluso con l’app.
+                  </Text>
+
+                  <Pressable
+                    onPress={() =>
+                      openExternalUrl(LICENSE_CATALOG.acceptableUsePolicyUrl)
+                    }
+                    style={styles.legalLinkButton}
+                    accessibilityRole="link"
+                    accessibilityLabel="Apri la Acceptable Use Policy ufficiale di Meta"
+                  >
+                    <View style={styles.legalLinkCopy}>
+                      <Text style={styles.legalLinkTitle}>
+                        Acceptable Use Policy — Meta
+                      </Text>
+                      <Text style={styles.legalLinkUrl}>
+                        {LICENSE_CATALOG.acceptableUsePolicyUrl}
+                      </Text>
+                    </View>
+                    <Ionicons name="open-outline" size={17} color="#A6A5F4" />
+                  </Pressable>
+
+                  <Pressable
+                    onPress={openLlamaLicense}
+                    style={styles.legalLinkButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="Leggi il testo integrale della licenza Llama 3.2"
+                  >
+                    <View style={styles.legalLinkCopy}>
+                      <Text style={styles.legalLinkTitle}>
+                        Leggi il testo completo della licenza
+                      </Text>
+                      <Text style={styles.legalLinkUrl}>
+                        Llama 3.2 Community License · English
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="document-text-outline"
+                      size={18}
+                      color="#A6A5F4"
+                    />
+                  </Pressable>
+
+                  <Text
+                    style={[styles.licenseSubheading, styles.openSourceHeading]}
+                  >
+                    Librerie Open Source
+                  </Text>
+                  <Text style={styles.licenseBody}>
+                    Motori e binding nativi inclusi nell’app. Tocca una voce per
+                    leggere il testo completo della relativa licenza.
+                  </Text>
+                  <View style={styles.libraryList}>
+                    {LICENSE_CATALOG.openSource.map((entry) => (
+                      <Pressable
+                        key={entry.id}
+                        onPress={() => openOpenSourceLicense(entry)}
+                        style={styles.libraryRow}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${entry.name}, ${entry.license}. Apri il testo della licenza`}
+                      >
+                        <View style={styles.legalLinkCopy}>
+                          <Text style={styles.legalLinkTitle}>
+                            {entry.name} · {entry.license}
+                          </Text>
+                          <Text style={styles.legalLinkUrl}>{entry.role}</Text>
+                          <Text style={styles.copyrightLine}>
+                            {entry.copyright}
+                          </Text>
+                        </View>
+                        <Ionicons
+                          name="chevron-forward"
+                          size={16}
+                          color="#A6A5F4"
+                        />
+                      </Pressable>
+                    ))}
+                  </View>
+                  <Text style={styles.noticeHint}>
+                    Nel pacchetto Android è incluso anche un file NOTICE con
+                    l’attribuzione Llama e le copie dei testi di licenza.
+                  </Text>
+                </View>
+              )}
+            </ScrollView>
+          )}
 
           <Pressable
-            onPress={onClose}
+            onPress={activeDocument ? () => setActiveDocument(null) : onClose}
             style={({ pressed }) => [
               styles.closeAction,
               pressed && styles.pressed,
             ]}
+            accessibilityRole="button"
           >
-            <Text style={styles.closeActionText}>Chiudi</Text>
+            <Text style={styles.closeActionText}>
+              {activeDocument ? "Torna alle informazioni" : "Chiudi"}
+            </Text>
           </Pressable>
         </KeyboardAvoidingView>
       </View>
@@ -171,9 +360,13 @@ const styles = {
     borderTopRightRadius: 28,
     borderColor: "#2A3446",
     borderWidth: 1,
-    paddingTop: 10,
     paddingHorizontal: 22,
-    paddingBottom: Platform.OS === "web" ? 24 : 30,
+  },
+  documentSheet: {
+    flex: 1 as const,
+    maxHeight: "100%" as const,
+    borderRadius: 0,
+    paddingHorizontal: 18,
   },
   sheetHandle: {
     alignSelf: "center" as const,
@@ -187,6 +380,7 @@ const styles = {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     marginBottom: 14,
+    gap: 10,
   },
   eyebrow: {
     color: "#8F95AC",
@@ -196,9 +390,17 @@ const styles = {
   },
   title: {
     color: "#F0F3FA",
-    fontSize: 23,
+    fontSize: 21,
     fontWeight: "700" as const,
     marginTop: 3,
+  },
+  backButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 14,
+    backgroundColor: "#1A2434",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
   },
   closeButton: {
     width: 38,
@@ -264,19 +466,85 @@ const styles = {
   },
   licenseSubheading: {
     color: "#E8ECF5",
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700" as const,
-    marginTop: 12,
-    marginBottom: 4,
+    marginTop: 14,
+    marginBottom: 6,
   },
-  licenseLink: {
-    color: "#A6A5F4",
-    fontSize: 11,
+  openSourceHeading: { marginTop: 20 },
+  legalLinkButton: {
+    minHeight: 54,
+    marginTop: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#303B4E",
+    backgroundColor: "#141E2D",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    gap: 10,
+  },
+  legalLinkCopy: { flex: 1 },
+  legalLinkTitle: {
+    color: "#E7EAF4",
+    fontSize: 12,
     fontWeight: "700" as const,
-    marginTop: 8,
+  },
+  legalLinkUrl: {
+    color: "#A6AFC1",
+    fontSize: 10,
+    lineHeight: 15,
+    marginTop: 3,
+  },
+  libraryList: { gap: 8, marginTop: 8 },
+  libraryRow: {
+    minHeight: 60,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#303B4E",
+    backgroundColor: "#141E2D",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 10,
+  },
+  copyrightLine: { color: "#768198", fontSize: 9, marginTop: 3 },
+  noticeHint: {
+    color: "#737E93",
+    fontSize: 10,
+    lineHeight: 15,
+    marginTop: 13,
+  },
+  documentSourceBar: {
+    paddingHorizontal: 4,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#283449",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    gap: 10,
+  },
+  documentSourceHint: {
+    flex: 1,
+    color: "#8F9AAF",
+    fontSize: 10,
+    lineHeight: 15,
+  },
+  sourceLink: { color: "#A6A5F4", fontSize: 11, fontWeight: "700" as const },
+  documentScroll: { flex: 1 },
+  documentContent: { paddingTop: 16, paddingBottom: 22 },
+  documentText: {
+    color: "#CBD2E0",
+    fontSize: 11,
+    lineHeight: 18,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
   closeAction: {
-    height: 52,
+    minHeight: 50,
     borderRadius: 17,
     backgroundColor: "#6259E8",
     alignItems: "center" as const,
@@ -286,7 +554,7 @@ const styles = {
   closeActionText: {
     color: "#FFFFFF",
     fontWeight: "700" as const,
-    fontSize: 15,
+    fontSize: 14,
   },
   pressed: { opacity: 0.76 },
 };
