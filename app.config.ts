@@ -28,7 +28,7 @@ const schemeFromBundleId = `manus${timestamp}`;
 
 const env = {
   // App branding - update these values directly (do not use env vars)
-  appName: "ORION - Fast and Sustainable AI",
+  appName: "OrionORT",
   appSlug: "llamachat",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
@@ -60,7 +60,8 @@ const config: ExpoConfig & { logoUrl: string } = {
   name: env.appName,
   slug: env.appSlug,
   version: "1.0.0",
-  logoUrl: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/VxaHcaeTOTbnnXvz.png",
+  logoUrl:
+    "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/VxaHcaeTOTbnnXvz.png",
   extra: publicRuntime,
   orientation: "portrait",
   icon: "./assets/images/icon.png",
@@ -69,10 +70,10 @@ const config: ExpoConfig & { logoUrl: string } = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: env.iosBundleId,
-    "infoPlist": {
-      "CFBundleDisplayName": env.appName,
-      "ITSAppUsesNonExemptEncryption": false
-      }
+    infoPlist: {
+      CFBundleDisplayName: env.appName,
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     adaptiveIcon: {
@@ -107,10 +108,10 @@ const config: ExpoConfig & { logoUrl: string } = {
     "expo-asset",
     "expo-router",
     [
-        "expo-audio",
-        {
-          microphonePermission:
-            "ORION accede al microfono solo quando lo richiedi per trascrivere la voce sul dispositivo; l’audio non viene caricato.",
+      "expo-audio",
+      {
+        microphonePermission:
+          "ORION accede al microfono solo quando lo richiedi per trascrivere la voce sul dispositivo; l’audio non viene caricato.",
       },
     ],
     [
@@ -143,7 +144,11 @@ const config: ExpoConfig & { logoUrl: string } = {
     ],
     [
       "llama.rn",
-      { enableEntitlements: false, forceCxx20: true, enableOpenCLAndHexagon: false },
+      {
+        enableEntitlements: false,
+        forceCxx20: true,
+        enableOpenCLAndHexagon: false,
+      },
     ],
     "./plugins/with-bundled-model",
   ],

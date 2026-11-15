@@ -12,6 +12,14 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  APP_BACKGROUND_PRESETS,
+  CHAT_BACKGROUND_PRESETS,
+  type ChatAppearance,
+  type ChatAppearanceField,
+  type ChatColorPreset,
+} from "@/lib/chat-appearance";
+
 interface OpenSourceLicense {
   id: string;
   name: string;
@@ -42,6 +50,8 @@ interface LegalDocument {
 
 interface ChatSettingsModalProps {
   visible: boolean;
+  appearance: ChatAppearance;
+  onChangeAppearance: (field: ChatAppearanceField, color: string) => void;
   onClose: () => void;
 }
 
@@ -52,8 +62,59 @@ function openExternalUrl(url: string) {
   void Linking.openURL(url).catch(() => undefined);
 }
 
+function AppearancePalette({
+  label,
+  options,
+  selectedColor,
+  onSelect,
+}: {
+  label: string;
+  options: readonly ChatColorPreset[];
+  selectedColor: string;
+  onSelect: (color: string) => void;
+}) {
+  return (
+    <View style={styles.paletteGroup}>
+      <Text style={styles.paletteLabel}>{label}</Text>
+      <View style={styles.swatchList}>
+        {options.map((option) => {
+          const selected = option.color === selectedColor;
+          return (
+            <Pressable
+              key={option.id}
+              onPress={() => onSelect(option.color)}
+              style={({ pressed }) => [
+                styles.swatchChoice,
+                pressed && styles.pressed,
+              ]}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${label}: ${option.label}`}
+            >
+              <View
+                style={[
+                  styles.colorSwatch,
+                  { backgroundColor: option.color },
+                  selected && styles.colorSwatchSelected,
+                ]}
+              >
+                {selected && (
+                  <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                )}
+              </View>
+              <Text style={styles.swatchName}>{option.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export function ChatSettingsModal({
   visible,
+  appearance,
+  onChangeAppearance,
   onClose,
 }: ChatSettingsModalProps) {
   const insets = useSafeAreaInsets();
@@ -131,7 +192,7 @@ export function ChatSettingsModal({
             )}
             <View style={{ flex: 1 }}>
               <Text style={styles.eyebrow}>
-                {activeDocument ? "DOCUMENTO LEGALE" : "ORION"}
+                {activeDocument ? "DOCUMENTO LEGALE" : "OrionORT"}
               </Text>
               <Text style={styles.title}>
                 {activeDocument?.title ?? "Impostazioni"}
@@ -194,6 +255,38 @@ export function ChatSettingsModal({
                 Chat e sintesi di memoria restano salvate solo su questo
                 dispositivo.
               </Text>
+
+              <View style={styles.appearanceCard}>
+                <View style={styles.appearanceHeading}>
+                  <Ionicons
+                    name="color-palette-outline"
+                    size={19}
+                    color="#A6A5F4"
+                  />
+                  <Text style={styles.appearanceTitle}>
+                    Personalizza sfondi
+                  </Text>
+                </View>
+                <Text style={styles.appearanceDescription}>
+                  Scegli due tonalità scure, salvate solo su questo dispositivo.
+                </Text>
+                <AppearancePalette
+                  label="Sfondo app"
+                  options={APP_BACKGROUND_PRESETS}
+                  selectedColor={appearance.appBackground}
+                  onSelect={(color) =>
+                    onChangeAppearance("appBackground", color)
+                  }
+                />
+                <AppearancePalette
+                  label="Sfondo area chat"
+                  options={CHAT_BACKGROUND_PRESETS}
+                  selectedColor={appearance.chatBackground}
+                  onSelect={(color) =>
+                    onChangeAppearance("chatBackground", color)
+                  }
+                />
+              </View>
 
               <Pressable
                 onPress={() => setLicenseExpanded((expanded) => !expanded)}
@@ -431,6 +524,55 @@ const styles = {
     lineHeight: 16,
     marginTop: 12,
   },
+  appearanceCard: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#30334F",
+    backgroundColor: "#17182B",
+  },
+  appearanceHeading: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 9,
+  },
+  appearanceTitle: {
+    color: "#E8ECF5",
+    fontSize: 13,
+    fontWeight: "700" as const,
+  },
+  appearanceDescription: {
+    color: "#8E98AB",
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 6,
+  },
+  paletteGroup: { marginTop: 14 },
+  paletteLabel: {
+    color: "#D9DEEA",
+    fontSize: 11,
+    fontWeight: "600" as const,
+    marginBottom: 8,
+  },
+  swatchList: {
+    flexDirection: "row" as const,
+    flexWrap: "wrap" as const,
+    columnGap: 12,
+    rowGap: 10,
+  },
+  swatchChoice: { minWidth: 50, alignItems: "center" as const, gap: 5 },
+  colorSwatch: {
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: "#596173",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  colorSwatchSelected: { borderWidth: 2, borderColor: "#F1F0FF" },
+  swatchName: { color: "#8E98AB", fontSize: 9, textAlign: "center" as const },
   licenseToggle: {
     minHeight: 48,
     marginTop: 18,

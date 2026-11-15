@@ -14,12 +14,22 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import { ChatMessageBubble } from "@/components/chat-message-bubble";
 import { ChatHistoryModal } from "@/components/chat-history-modal";
 import { ChatSettingsModal } from "@/components/chat-settings-modal";
 import { VoiceInputButton } from "@/components/voice-input-button";
+import {
+  CHAT_APPEARANCE_STORAGE_KEY,
+  DEFAULT_CHAT_APPEARANCE,
+  restoreChatAppearance,
+  type ChatAppearance,
+  type ChatAppearanceField,
+} from "@/lib/chat-appearance";
 import { buildPromptWithinContext } from "@/lib/chat-context";
 import { CHAT_RUNTIME_SETTINGS } from "@/lib/chat-settings";
 import {
@@ -30,12 +40,15 @@ import {
   type ChatConversation,
 } from "@/lib/chat-history";
 import type { ChatMessage, LocalModelSession } from "@/lib/llama-runtime";
-import { isNativeInferenceAvailable, loadLocalModel } from "@/lib/llama-runtime";
+import {
+  isNativeInferenceAvailable,
+  loadLocalModel,
+} from "@/lib/llama-runtime";
 
 const CHAT_HISTORY_KEY = "llama-chat.conversations.v2";
 const LEGACY_HISTORY_KEY = "llama-chat.history.v1";
 const SYSTEM_PROMPT =
-  "Sei ORION, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
+  "Sei OrionORT, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
 const SUGGESTIONS = [
   "Riassumi un testo",
   "Spiegami un concetto",
@@ -76,11 +89,15 @@ export default function HomeScreen() {
   const messagesRef = useRef<ChatMessage[]>([]);
   const conversationsRef = useRef<ChatConversation[]>([]);
   const activeConversationIdRef = useRef("");
+  const appearanceRef = useRef<ChatAppearance>(DEFAULT_CHAT_APPEARANCE);
   const hydratedRef = useRef(false);
   const bootStartedRef = useRef(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [appearance, setAppearance] = useState<ChatAppearance>(
+    DEFAULT_CHAT_APPEARANCE,
+  );
   const [activeConversationId, setActiveConversationId] = useState("");
   const [inputValue, setInputValue] = useState("");
   const [modelStatus, setModelStatus] = useState<ModelStatus>(
@@ -105,16 +122,24 @@ export default function HomeScreen() {
 
     const boot = async () => {
       try {
-        const [savedChatState, legacyHistory] = await Promise.all([
-          AsyncStorage.getItem(CHAT_HISTORY_KEY),
-          AsyncStorage.getItem(LEGACY_HISTORY_KEY),
-        ]);
+        const [savedChatState, legacyHistory, savedAppearance] =
+          await Promise.all([
+            AsyncStorage.getItem(CHAT_HISTORY_KEY),
+            AsyncStorage.getItem(LEGACY_HISTORY_KEY),
+            AsyncStorage.getItem(CHAT_APPEARANCE_STORAGE_KEY).catch(() => null),
+          ]);
         if (cancelled) return;
 
+        const restoredAppearance = restoreChatAppearance(savedAppearance);
+        appearanceRef.current = restoredAppearance;
+        setAppearance(restoredAppearance);
+
         const restoredState = restoreChatHistory(savedChatState, legacyHistory);
-        const restoredActive = restoredState.conversations.find(
-          (conversation) => conversation.id === restoredState.activeConversationId,
-        ) ?? restoredState.conversations[0];
+        const restoredActive =
+          restoredState.conversations.find(
+            (conversation) =>
+              conversation.id === restoredState.activeConversationId,
+          ) ?? restoredState.conversations[0];
         conversationsRef.current = restoredState.conversations;
         activeConversationIdRef.current = restoredActive.id;
         messagesRef.current = restoredActive.messages;
@@ -131,11 +156,16 @@ export default function HomeScreen() {
         setModelStatus("loading");
         setModelError("");
         setModelProgress(0);
-        const session = await loadLocalModel(CHAT_RUNTIME_SETTINGS.contextSize, (progress) => {
-          if (cancelled) return;
-          const percent = Math.round(progress <= 1 ? progress * 100 : progress);
-          setModelProgress(Math.max(0, Math.min(100, percent)));
-        });
+        const session = await loadLocalModel(
+          CHAT_RUNTIME_SETTINGS.contextSize,
+          (progress) => {
+            if (cancelled) return;
+            const percent = Math.round(
+              progress <= 1 ? progress * 100 : progress,
+            );
+            setModelProgress(Math.max(0, Math.min(100, percent)));
+          },
+        );
         if (cancelled) {
           await session.release();
           return;
@@ -163,7 +193,11 @@ export default function HomeScreen() {
     if (!hydratedRef.current) return;
     const timer = setTimeout(
       () =>
-        void persistChatSnapshot(activeConversationId, conversations, setStorageError),
+        void persistChatSnapshot(
+          activeConversationId,
+          conversations,
+          setStorageError,
+        ),
       300,
     );
     return () => clearTimeout(timer);
@@ -192,10 +226,24 @@ export default function HomeScreen() {
     setConversations(next);
   };
 
-  const updateActiveConversation = (update: (conversation: ChatConversation) => ChatConversation) => {
+  const updateAppearance = (field: ChatAppearanceField, color: string) => {
+    const next = { ...appearanceRef.current, [field]: color };
+    appearanceRef.current = next;
+    setAppearance(next);
+    void AsyncStorage.setItem(
+      CHAT_APPEARANCE_STORAGE_KEY,
+      JSON.stringify(next),
+    ).catch(() => undefined);
+  };
+
+  const updateActiveConversation = (
+    update: (conversation: ChatConversation) => ChatConversation,
+  ) => {
     const activeId = activeConversationIdRef.current;
     if (!activeId) return;
-    const current = conversationsRef.current.find((conversation) => conversation.id === activeId);
+    const current = conversationsRef.current.find(
+      (conversation) => conversation.id === activeId,
+    );
     if (!current) return;
     replaceConversations(
       conversationsRef.current.map((conversation) =>
@@ -209,7 +257,10 @@ export default function HomeScreen() {
     setMessages(next);
     updateActiveConversation((conversation) => ({
       ...conversation,
-      title: conversation.title === NEW_CHAT_TITLE ? titleFromMessages(next) : conversation.title,
+      title:
+        conversation.title === NEW_CHAT_TITLE
+          ? titleFromMessages(next)
+          : conversation.title,
       updatedAt: Date.now(),
       messages: next,
     }));
@@ -256,7 +307,9 @@ export default function HomeScreen() {
     replaceConversations(remaining);
 
     if (activeConversationIdRef.current === conversationId) {
-      const nextActive = [...remaining].sort((left, right) => right.updatedAt - left.updatedAt)[0];
+      const nextActive = [...remaining].sort(
+        (left, right) => right.updatedAt - left.updatedAt,
+      )[0];
       activeConversationIdRef.current = nextActive.id;
       messagesRef.current = nextActive.messages;
       setActiveConversationId(nextActive.id);
@@ -267,7 +320,9 @@ export default function HomeScreen() {
 
   const confirmDeleteConversation = (conversationId: string) => {
     if (isGenerating || voiceBusy) return;
-    const target = conversationsRef.current.find((conversation) => conversation.id === conversationId);
+    const target = conversationsRef.current.find(
+      (conversation) => conversation.id === conversationId,
+    );
     if (!target) return;
     const confirmDelete = () => performDeleteConversation(conversationId);
     const confirmation = `Eliminare “${target.title}”? La cancellazione non si può annullare.`;
@@ -297,10 +352,13 @@ export default function HomeScreen() {
     setModelError("");
     setModelProgress(0);
     try {
-      const session = await loadLocalModel(CHAT_RUNTIME_SETTINGS.contextSize, (progress) => {
-        const percent = Math.round(progress <= 1 ? progress * 100 : progress);
-        setModelProgress(Math.max(0, Math.min(100, percent)));
-      });
+      const session = await loadLocalModel(
+        CHAT_RUNTIME_SETTINGS.contextSize,
+        (progress) => {
+          const percent = Math.round(progress <= 1 ? progress * 100 : progress);
+          setModelProgress(Math.max(0, Math.min(100, percent)));
+        },
+      );
       modelRef.current = session;
       setModelStatus("ready");
       setModelProgress(100);
@@ -383,7 +441,9 @@ export default function HomeScreen() {
         (token) => {
           streamedText += token;
           const next = messagesRef.current.map((message) =>
-            message.id === assistantId ? { ...message, content: streamedText } : message,
+            message.id === assistantId
+              ? { ...message, content: streamedText }
+              : message,
           );
           replaceMessages(next);
         },
@@ -391,14 +451,19 @@ export default function HomeScreen() {
       const finalText = response.trim() || streamedText.trim();
       const next = messagesRef.current.map((message) =>
         message.id === assistantId
-          ? { ...message, content: finalText || "Non è stata generata una risposta." }
+          ? {
+              ...message,
+              content: finalText || "Non è stata generata una risposta.",
+            }
           : message,
       );
       replaceMessages(next);
     } catch (error) {
       const message = `Non riesco a completare la risposta. ${errorMessage(error)}`;
       const next = messagesRef.current.map((item) =>
-        item.id === assistantId ? { ...item, content: message, failed: true } : item,
+        item.id === assistantId
+          ? { ...item, content: message, failed: true }
+          : item,
       );
       replaceMessages(next);
     } finally {
@@ -432,12 +497,16 @@ export default function HomeScreen() {
         : modelStatus === "unsupported"
           ? "#F6C66A"
           : "#A6A5F4";
-  const canSendMessage = modelStatus === "ready" || modelStatus === "unsupported";
+  const canSendMessage =
+    modelStatus === "ready" || modelStatus === "unsupported";
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: appearance.appBackground }]}
+      edges={["top", "left", "right"]}
+    >
       <KeyboardAvoidingView
-        style={styles.screen}
+        style={[styles.screen, { backgroundColor: appearance.appBackground }]}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.header}>
@@ -450,8 +519,12 @@ export default function HomeScreen() {
             />
           </View>
           <View style={styles.brandCopy}>
-            <Text style={styles.brandTitle}>ORION</Text>
-            <Text style={styles.brandSubtitle} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={styles.brandTitle}>OrionORT</Text>
+            <Text
+              style={styles.brandSubtitle}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
               Fast and Sustainable AI
             </Text>
           </View>
@@ -505,9 +578,14 @@ export default function HomeScreen() {
             {modelStatus === "loading" ? (
               <ActivityIndicator size="small" color={statusColor} />
             ) : (
-              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+              <View
+                style={[styles.statusDot, { backgroundColor: statusColor }]}
+              />
             )}
-            <Text style={[styles.statusText, { color: statusColor }]} numberOfLines={1}>
+            <Text
+              style={[styles.statusText, { color: statusColor }]}
+              numberOfLines={1}
+            >
               {statusText}
             </Text>
             {modelStatus === "error" && (
@@ -523,41 +601,63 @@ export default function HomeScreen() {
           )}
           {modelStatus === "unsupported" && (
             <Text style={styles.errorDetail}>
-              Puoi provare la chat qui; le risposte reali con il modello GGUF sono disponibili solo nell’APK Android.
+              Puoi provare la chat qui; le risposte reali con il modello GGUF
+              sono disponibili solo nell’APK Android.
             </Text>
           )}
         </View>
 
         <ScrollView
           ref={scrollRef}
-          style={styles.messagesScroll}
-          contentContainerStyle={messages.length === 0 ? styles.emptyContent : styles.messagesContent}
+          style={[
+            styles.messagesScroll,
+            { backgroundColor: appearance.chatBackground },
+          ]}
+          contentContainerStyle={
+            messages.length === 0 ? styles.emptyContent : styles.messagesContent
+          }
           keyboardShouldPersistTaps="handled"
-          onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+          onContentSizeChange={() =>
+            scrollRef.current?.scrollToEnd({ animated: true })
+          }
         >
           {messages.length === 0 ? (
             <View style={styles.emptyState}>
               <View style={styles.heroMark}>
                 <Ionicons name="sparkles" size={26} color="#DDDBFF" />
               </View>
-              <Text style={styles.heroTitle}>Ciao, sono ORION.</Text>
+              <Text style={styles.heroTitle}>Ciao, sono OrionORT.</Text>
               <Text style={styles.heroDescription}>
-                Una chat AI privata, con il modello sul tuo telefono. Scrivi quello che vuoi fare.
+                Una chat AI privata, con il modello sul tuo telefono. Scrivi
+                quello che vuoi fare.
               </Text>
               <View style={styles.suggestions}>
                 {SUGGESTIONS.map((suggestion, index) => (
                   <Pressable
                     key={suggestion}
                     onPress={() => setInputValue(suggestion)}
-                    style={({ pressed }) => [styles.suggestion, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.suggestion,
+                      pressed && styles.pressed,
+                    ]}
                   >
                     <Ionicons
-                      name={index === 0 ? "document-text-outline" : index === 1 ? "bulb-outline" : "create-outline"}
+                      name={
+                        index === 0
+                          ? "document-text-outline"
+                          : index === 1
+                            ? "bulb-outline"
+                            : "create-outline"
+                      }
                       size={16}
                       color="#AFAEF2"
                     />
                     <Text style={styles.suggestionText}>{suggestion}</Text>
-                    <Ionicons name="arrow-up-outline" size={15} color="#737D94" />
+                    <Ionicons
+                      name="arrow-up-outline"
+                      size={15}
+                      color="#737D94"
+                    />
                   </Pressable>
                 ))}
               </View>
@@ -575,7 +675,9 @@ export default function HomeScreen() {
                   <View style={styles.typingBubble}>
                     <ActivityIndicator size="small" color="#A6A5F4" />
                     <Text style={styles.typingText}>
-                      {messages[messages.length - 1]?.content ? "Sto continuando…" : "Sto pensando…"}
+                      {messages[messages.length - 1]?.content
+                        ? "Sto continuando…"
+                        : "Sto pensando…"}
                     </Text>
                   </View>
                 </View>
@@ -584,7 +686,15 @@ export default function HomeScreen() {
           )}
         </ScrollView>
 
-        <View style={[styles.composerArea, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        <View
+          style={[
+            styles.composerArea,
+            {
+              backgroundColor: appearance.appBackground,
+              paddingBottom: Math.max(insets.bottom, 10),
+            },
+          ]}
+        >
           <View style={styles.composer}>
             <VoiceInputButton
               disabled={isGenerating}
@@ -592,14 +702,14 @@ export default function HomeScreen() {
                 const transcript = text.trim();
                 if (!transcript) return;
                 setInputValue((current) =>
-                  current.trim() ? `${current.trim()} ${transcript}` : transcript,
+                  current.trim()
+                    ? `${current.trim()} ${transcript}`
+                    : transcript,
                 );
               }}
               onBusyChange={setVoiceBusy}
               onStatusChange={(message, isError = false) =>
-                setVoiceFeedback(
-                  message ? { message, error: isError } : null,
-                )
+                setVoiceFeedback(message ? { message, error: isError } : null)
               }
             />
             <TextInput
@@ -608,7 +718,11 @@ export default function HomeScreen() {
                 setInputValue(value);
                 if (voiceFeedback) setVoiceFeedback(null);
               }}
-              placeholder={modelStatus === "unsupported" ? "Scrivi per provare l’anteprima…" : "Scrivi un messaggio…"}
+              placeholder={
+                modelStatus === "unsupported"
+                  ? "Scrivi per provare l’anteprima…"
+                  : "Scrivi un messaggio…"
+              }
               placeholderTextColor="#758097"
               style={styles.input}
               multiline
@@ -620,7 +734,9 @@ export default function HomeScreen() {
               accessibilityLabel="Messaggio"
             />
             <Pressable
-              onPress={() => (isGenerating ? void stopGeneration() : void sendMessage())}
+              onPress={() =>
+                isGenerating ? void stopGeneration() : void sendMessage()
+              }
               disabled={
                 voiceBusy ||
                 (!isGenerating && (!canSendMessage || !inputValue.trim()))
@@ -632,9 +748,15 @@ export default function HomeScreen() {
                   styles.sendButtonDisabled,
                 pressed && styles.pressed,
               ]}
-              accessibilityLabel={isGenerating ? "Ferma la risposta" : "Invia messaggio"}
+              accessibilityLabel={
+                isGenerating ? "Ferma la risposta" : "Invia messaggio"
+              }
             >
-              <Ionicons name={isGenerating ? "stop" : "arrow-up"} size={20} color="#FFFFFF" />
+              <Ionicons
+                name={isGenerating ? "stop" : "arrow-up"}
+                size={20}
+                color="#FFFFFF"
+              />
             </Pressable>
           </View>
           {voiceFeedback && (
@@ -654,7 +776,10 @@ export default function HomeScreen() {
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
             <Text
-              style={[styles.footerText, storageError && styles.footerErrorText]}
+              style={[
+                styles.footerText,
+                storageError && styles.footerErrorText,
+              ]}
               numberOfLines={1}
             >
               {storageError
@@ -674,6 +799,8 @@ export default function HomeScreen() {
 
       <ChatSettingsModal
         visible={settingsVisible}
+        appearance={appearance}
+        onChangeAppearance={updateAppearance}
         onClose={() => setSettingsVisible(false)}
       />
       <ChatHistoryModal
@@ -713,8 +840,19 @@ const styles = {
   },
   brandLogo: { width: 34, height: 34 },
   brandCopy: { flex: 1 },
-  brandTitle: { color: "#F1F3F8", fontSize: 18, fontWeight: "700" as const, letterSpacing: 0.1 },
-  brandSubtitle: { color: "#A6B7D9", fontSize: 9, fontWeight: "700" as const, letterSpacing: 0.5, marginTop: 2 },
+  brandTitle: {
+    color: "#F1F3F8",
+    fontSize: 18,
+    fontWeight: "700" as const,
+    letterSpacing: 0.1,
+  },
+  brandSubtitle: {
+    color: "#A6B7D9",
+    fontSize: 9,
+    fontWeight: "700" as const,
+    letterSpacing: 0.5,
+    marginTop: 2,
+  },
   headerButton: {
     width: 39,
     height: 39,
@@ -739,15 +877,44 @@ const styles = {
     gap: 8,
   },
   errorStatusBanner: { borderColor: "#57333D", backgroundColor: "#24171F" },
-  unsupportedStatusBanner: { borderColor: "#59472A", backgroundColor: "#211D16" },
+  unsupportedStatusBanner: {
+    borderColor: "#59472A",
+    backgroundColor: "#211D16",
+  },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusText: { flex: 1, fontSize: 12, fontWeight: "600" as const },
-  retryText: { color: "#FFB7BE", fontSize: 12, fontWeight: "700" as const, paddingVertical: 7 },
-  errorDetail: { color: "#9BA6B9", fontSize: 11, lineHeight: 16, paddingHorizontal: 3, paddingTop: 6 },
+  retryText: {
+    color: "#FFB7BE",
+    fontSize: 12,
+    fontWeight: "700" as const,
+    paddingVertical: 7,
+  },
+  errorDetail: {
+    color: "#9BA6B9",
+    fontSize: 11,
+    lineHeight: 16,
+    paddingHorizontal: 3,
+    paddingTop: 6,
+  },
   messagesScroll: { flex: 1 as const },
-  emptyContent: { flexGrow: 1, justifyContent: "center" as const, paddingHorizontal: 23, paddingVertical: 30 },
-  messagesContent: { flexGrow: 1, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18 },
-  emptyState: { alignItems: "center" as const, width: "100%" as const, maxWidth: 440, alignSelf: "center" as const },
+  emptyContent: {
+    flexGrow: 1,
+    justifyContent: "center" as const,
+    paddingHorizontal: 23,
+    paddingVertical: 30,
+  },
+  messagesContent: {
+    flexGrow: 1,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 18,
+  },
+  emptyState: {
+    alignItems: "center" as const,
+    width: "100%" as const,
+    maxWidth: 440,
+    alignSelf: "center" as const,
+  },
   heroMark: {
     width: 58,
     height: 58,
@@ -759,8 +926,21 @@ const styles = {
     justifyContent: "center" as const,
     marginBottom: 19,
   },
-  heroTitle: { color: "#F1F3F9", fontSize: 26, lineHeight: 33, fontWeight: "700" as const, letterSpacing: -0.4 },
-  heroDescription: { color: "#929DB2", fontSize: 14, lineHeight: 21, textAlign: "center" as const, marginTop: 8, maxWidth: 320 },
+  heroTitle: {
+    color: "#F1F3F9",
+    fontSize: 26,
+    lineHeight: 33,
+    fontWeight: "700" as const,
+    letterSpacing: -0.4,
+  },
+  heroDescription: {
+    color: "#929DB2",
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: "center" as const,
+    marginTop: 8,
+    maxWidth: 320,
+  },
   suggestions: { width: "100%" as const, gap: 9, marginTop: 28 },
   suggestion: {
     minHeight: 49,
@@ -773,8 +953,17 @@ const styles = {
     alignItems: "center" as const,
     gap: 11,
   },
-  suggestionText: { color: "#C9D1E1", flex: 1, fontSize: 13, fontWeight: "500" as const },
-  messageList: { width: "100%" as const, maxWidth: 720, alignSelf: "center" as const },
+  suggestionText: {
+    color: "#C9D1E1",
+    flex: 1,
+    fontSize: 13,
+    fontWeight: "500" as const,
+  },
+  messageList: {
+    width: "100%" as const,
+    maxWidth: 720,
+    alignSelf: "center" as const,
+  },
   assistantMark: {
     width: 28,
     height: 28,
@@ -783,7 +972,12 @@ const styles = {
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  typingRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 9, marginBottom: 18 },
+  typingRow: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 9,
+    marginBottom: 18,
+  },
   typingBubble: {
     minHeight: 40,
     minWidth: 142,
@@ -797,7 +991,11 @@ const styles = {
     gap: 9,
   },
   typingText: { color: "#A7B1C3", fontSize: 12 },
-  composerArea: { paddingTop: 10, paddingHorizontal: 15, backgroundColor: "#090F1B" },
+  composerArea: {
+    paddingTop: 10,
+    paddingHorizontal: 15,
+    backgroundColor: "#090F1B",
+  },
   composer: {
     flexDirection: "row" as const,
     alignItems: "flex-end" as const,
@@ -811,7 +1009,16 @@ const styles = {
     paddingTop: 6,
     paddingBottom: 6,
   },
-  input: { flex: 1, maxHeight: 120, minHeight: 38, paddingTop: 9, paddingBottom: 7, color: "#F1F3F8", fontSize: 15, lineHeight: 21 },
+  input: {
+    flex: 1,
+    maxHeight: 120,
+    minHeight: 38,
+    paddingTop: 9,
+    paddingBottom: 7,
+    color: "#F1F3F8",
+    fontSize: 15,
+    lineHeight: 21,
+  },
   sendButton: {
     width: 40,
     height: 40,
@@ -822,12 +1029,34 @@ const styles = {
     marginLeft: 8,
   },
   sendButtonDisabled: { backgroundColor: "#32384A" },
-  footerAttribution: { color: "#7787A4", fontSize: 9, textAlign: "center" as const, paddingTop: 6 },
-  footerRow: { minHeight: 25, flexDirection: "row" as const, alignItems: "center" as const, gap: 5, paddingTop: 5, paddingHorizontal: 2 },
-  voiceFeedback: { color: "#A6A5F4", fontSize: 11, lineHeight: 15, paddingHorizontal: 3, paddingTop: 5 },
+  footerAttribution: {
+    color: "#7787A4",
+    fontSize: 9,
+    textAlign: "center" as const,
+    paddingTop: 6,
+  },
+  footerRow: {
+    minHeight: 25,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 5,
+    paddingTop: 5,
+    paddingHorizontal: 2,
+  },
+  voiceFeedback: {
+    color: "#A6A5F4",
+    fontSize: 11,
+    lineHeight: 15,
+    paddingHorizontal: 3,
+    paddingTop: 5,
+  },
   footerText: { flex: 1, color: "#68758A", fontSize: 10 },
   footerErrorText: { color: "#FF8290" },
   footerHistory: { paddingVertical: 4, paddingLeft: 4 },
-  footerHistoryText: { color: "#A6A5F4", fontSize: 10, fontWeight: "700" as const },
+  footerHistoryText: {
+    color: "#A6A5F4",
+    fontSize: 10,
+    fontWeight: "700" as const,
+  },
   pressed: { opacity: 0.74 },
 };
