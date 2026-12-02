@@ -670,7 +670,7 @@ export default function HomeScreen() {
             )}
           </View>
           {modelStatus === "error" && !!modelError && (
-            <Text style={styles.errorDetail} numberOfLines={2}>
+            <Text style={styles.errorDetail} numberOfLines={6}>
               {modelError}
             </Text>
           )}

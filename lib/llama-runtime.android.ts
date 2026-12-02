@@ -1,5 +1,9 @@
 import { File, Paths } from "expo-file-system";
-import { initLlama } from "llama.rn";
+import {
+  addNativeLogListener,
+  initLlama,
+  toggleNativeLog,
+} from "llama.rn";
 import { getLocalModelOption, type LocalModelId } from "./model-catalog";
 
 import type {
@@ -97,18 +101,37 @@ export async function loadLocalModel(
   onProgress?: InitializationProgress,
 ): Promise<LocalModelSession> {
   const modelUri = await getLocalModelUri(modelId);
-  const context = await initLlama(
-    {
-      model: modelUri,
-      n_ctx: contextSize,
-      n_batch: 256,
-      n_parallel: 1,
-      n_gpu_layers: 0,
-      use_mmap: true,
-      use_mlock: false,
-    },
-    onProgress,
-  );
+  let nativeDiagnostics = "";
+  const nativeLogListener = addNativeLogListener((level, text) => {
+    if (level !== "error" && level !== "warn") return;
+    nativeDiagnostics = `${nativeDiagnostics}${text}`.slice(-2400);
+  });
+
+  let context;
+  try {
+    await toggleNativeLog(true);
+    context = await initLlama(
+      {
+        model: modelUri,
+        n_ctx: contextSize,
+        n_batch: 256,
+        n_parallel: 1,
+        n_gpu_layers: 0,
+        use_mmap: true,
+        use_mlock: false,
+      },
+      onProgress,
+    );
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const detail = nativeDiagnostics.trim();
+    throw new Error(
+      detail ? `${reason}\n\nDettaglio llama.cpp: ${detail}` : reason,
+    );
+  } finally {
+    nativeLogListener.remove();
+    await toggleNativeLog(false).catch(() => undefined);
+  }
 
   return {
     tokenize: async (text) => (await context.tokenize(text)).tokens,
