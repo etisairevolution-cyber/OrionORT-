@@ -19,6 +19,16 @@ const BUNDLED_MODELS = [
     sha256: "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3",
   },
   {
+    label: "ORIONORT-lite",
+    filename: "orionort-lite.gguf",
+    sourceParts: [
+      "assets/models/orionort-lite.gguf.chunk-aa",
+      "assets/models/orionort-lite.gguf.chunk-ab",
+    ],
+    bytes: 39980224,
+    sha256: "0dd1f387cfd247aef0922970f8e0ad0afaacfb32ccc9d5e4a93576d72026a853",
+  },
+  {
     label: "Whisper tiny multilingue",
     filename: "ggml-tiny-q5_1.bin",
     url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/f281eb45af861ab5e5297d23694b7d46e090c02c/ggml-tiny-q5_1.bin",
@@ -106,6 +116,39 @@ async function ensureBundledAsset(projectRoot, model) {
   );
   if (await existingAssetIsValid(destination, model)) return;
 
+  if (model.sourceParts) {
+    const chunks = [];
+    for (const sourcePath of model.sourceParts) {
+      const source = path.join(projectRoot, sourcePath);
+      try {
+        chunks.push(await fs.readFile(source));
+      } catch {
+        throw new Error(
+          `Manca un frammento sorgente di ${model.label} (${sourcePath}).`,
+        );
+      }
+    }
+    const modelData = Buffer.concat(chunks);
+    const actualHash = createHash("sha256").update(modelData).digest("hex");
+    if (modelData.length !== model.bytes || actualHash !== model.sha256) {
+      throw new Error(
+        `I frammenti sorgente di ${model.label} non superano il controllo d’integrità (byte=${modelData.length}, SHA-256=${actualHash}).`,
+      );
+    }
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    const temporaryPath = `${destination}.part`;
+    await fs.writeFile(temporaryPath, modelData);
+    await fs.rename(temporaryPath, destination);
+    if (!(await existingAssetIsValid(destination, model))) {
+      await fs.rm(destination, { force: true });
+      throw new Error(`La copia Android di ${model.label} non è integra.`);
+    }
+    console.log(
+      `Modello ${model.label} incluso dagli asset forniti (${model.bytes} byte, SHA-256 verificato).`,
+    );
+    return;
+  }
+
   const response = await fetch(model.url);
   if (!response.ok || !response.body) {
     throw new Error(
@@ -178,6 +221,10 @@ function createNoticeText(catalog) {
   }
 
   const sections = [
+    [
+      "ORIONORT-LITE MODEL NOTICE",
+      "The ORIONORT-lite GGUF file was supplied for inclusion in OrionORT. Its GGUF metadata does not declare a license. Verify redistribution rights with the model rights holder.",
+    ].join("\n"),
     [
       "LLAMA 3.2 MODEL NOTICE",
       "Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.",

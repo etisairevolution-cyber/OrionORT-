@@ -1,10 +1,15 @@
-import type { InitializationProgress, LocalModelSession } from "./llama-runtime";
+import type {
+  InitializationProgress,
+  LocalModelId,
+  LocalModelSession,
+} from "./llama-runtime";
 
 export type {
   ChatMessage,
   ChatRole,
   GenerationParameters,
   InitializationProgress,
+  LocalModelId,
   LocalModelSession,
   PromptMessage,
 } from "./llama-runtime";
@@ -14,6 +19,7 @@ export function isNativeInferenceAvailable(): boolean {
 }
 
 export async function loadLocalModel(
+  _modelId: LocalModelId,
   _contextSize: number,
   _onProgress?: InitializationProgress,
 ): Promise<LocalModelSession> {

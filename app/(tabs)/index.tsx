@@ -33,6 +33,13 @@ import {
 import { buildPromptWithinContext } from "@/lib/chat-context";
 import { CHAT_RUNTIME_SETTINGS } from "@/lib/chat-settings";
 import {
+  DEFAULT_LOCAL_MODEL_ID,
+  getLocalModelOption,
+  MODEL_SELECTION_STORAGE_KEY,
+  restoreLocalModelId,
+  type LocalModelId,
+} from "@/lib/model-catalog";
+import {
   createNewConversation,
   NEW_CHAT_TITLE,
   restoreChatHistory,
@@ -86,6 +93,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   const modelRef = useRef<LocalModelSession | null>(null);
+  const selectedModelRef = useRef<LocalModelId>(DEFAULT_LOCAL_MODEL_ID);
   const messagesRef = useRef<ChatMessage[]>([]);
   const conversationsRef = useRef<ChatConversation[]>([]);
   const activeConversationIdRef = useRef("");
@@ -100,6 +108,9 @@ export default function HomeScreen() {
   );
   const [activeConversationId, setActiveConversationId] = useState("");
   const [inputValue, setInputValue] = useState("");
+  const [selectedModelId, setSelectedModelId] = useState<LocalModelId>(
+    DEFAULT_LOCAL_MODEL_ID,
+  );
   const [modelStatus, setModelStatus] = useState<ModelStatus>(
     isNativeInferenceAvailable() ? "loading" : "unsupported",
   );
@@ -122,11 +133,12 @@ export default function HomeScreen() {
 
     const boot = async () => {
       try {
-        const [savedChatState, legacyHistory, savedAppearance] =
+        const [savedChatState, legacyHistory, savedAppearance, savedModelId] =
           await Promise.all([
             AsyncStorage.getItem(CHAT_HISTORY_KEY),
             AsyncStorage.getItem(LEGACY_HISTORY_KEY),
             AsyncStorage.getItem(CHAT_APPEARANCE_STORAGE_KEY).catch(() => null),
+            AsyncStorage.getItem(MODEL_SELECTION_STORAGE_KEY).catch(() => null),
           ]);
         if (cancelled) return;
 
@@ -147,6 +159,9 @@ export default function HomeScreen() {
         setActiveConversationId(restoredActive.id);
         setMessages(restoredActive.messages);
         hydratedRef.current = true;
+        const restoredModelId = restoreLocalModelId(savedModelId);
+        selectedModelRef.current = restoredModelId;
+        setSelectedModelId(restoredModelId);
 
         if (!isNativeInferenceAvailable()) {
           setModelStatus("unsupported");
@@ -157,7 +172,8 @@ export default function HomeScreen() {
         setModelError("");
         setModelProgress(0);
         const session = await loadLocalModel(
-          CHAT_RUNTIME_SETTINGS.contextSize,
+          restoredModelId,
+          getLocalModelOption(restoredModelId).contextSize,
           (progress) => {
             if (cancelled) return;
             const percent = Math.round(
@@ -338,6 +354,7 @@ export default function HomeScreen() {
 
   const reloadModel = async () => {
     if (!isNativeInferenceAvailable()) return;
+    const modelId = selectedModelRef.current;
     const previousSession = modelRef.current;
     modelRef.current = null;
     if (previousSession) {
@@ -353,7 +370,8 @@ export default function HomeScreen() {
     setModelProgress(0);
     try {
       const session = await loadLocalModel(
-        CHAT_RUNTIME_SETTINGS.contextSize,
+        modelId,
+        getLocalModelOption(modelId).contextSize,
         (progress) => {
           const percent = Math.round(progress <= 1 ? progress * 100 : progress);
           setModelProgress(Math.max(0, Math.min(100, percent)));
@@ -363,6 +381,63 @@ export default function HomeScreen() {
       setModelStatus("ready");
       setModelProgress(100);
     } catch (error) {
+      setModelStatus("error");
+      setModelError(errorMessage(error));
+    }
+  };
+
+  const changeModel = async (modelId: LocalModelId) => {
+    if (
+      modelId === selectedModelRef.current ||
+      isGenerating ||
+      voiceBusy ||
+      modelStatus === "loading"
+    ) {
+      return;
+    }
+
+    selectedModelRef.current = modelId;
+    setSelectedModelId(modelId);
+    void AsyncStorage.setItem(MODEL_SELECTION_STORAGE_KEY, modelId).catch(() =>
+      setStorageError(true),
+    );
+
+    if (!isNativeInferenceAvailable()) {
+      setModelStatus("unsupported");
+      return;
+    }
+
+    const previousSession = modelRef.current;
+    modelRef.current = null;
+    setModelStatus("loading");
+    setModelError("");
+    setModelProgress(0);
+    if (previousSession) {
+      try {
+        await previousSession.release();
+      } catch {
+        // Load the requested model even if releasing its predecessor fails.
+      }
+    }
+
+    try {
+      const session = await loadLocalModel(
+        modelId,
+        getLocalModelOption(modelId).contextSize,
+        (progress) => {
+          const percent = Math.round(progress <= 1 ? progress * 100 : progress);
+          setModelProgress(Math.max(0, Math.min(100, percent)));
+        },
+      );
+      if (selectedModelRef.current !== modelId) {
+        await session.release();
+        return;
+      }
+      modelRef.current = session;
+      setModelStatus("ready");
+      setModelProgress(100);
+    } catch (error) {
+      if (selectedModelRef.current !== modelId) return;
       setModelStatus("error");
       setModelError(errorMessage(error));
     }
@@ -422,7 +497,7 @@ export default function HomeScreen() {
         beforeMessages,
         userMessage,
         SYSTEM_PROMPT,
-        CHAT_RUNTIME_SETTINGS.contextSize,
+        getLocalModelOption(selectedModelId).contextSize,
         activeConversation?.summary ?? "",
         activeConversation?.summarizedMessageCount ?? 0,
       );
@@ -481,11 +556,11 @@ export default function HomeScreen() {
 
   const statusText =
     modelStatus === "ready"
-      ? "Pronto · inferenza sul dispositivo"
+      ? `Pronto · ${getLocalModelOption(selectedModelId).label}`
       : modelStatus === "loading"
         ? modelProgress > 0
-          ? `Caricamento modello · ${modelProgress}%`
-          : "Preparazione del modello incluso…"
+          ? `Caricamento ${getLocalModelOption(selectedModelId).label} · ${modelProgress}%`
+          : `Preparazione di ${getLocalModelOption(selectedModelId).label}…`
         : modelStatus === "unsupported"
           ? "Anteprima Web · installa l’APK Android"
           : "Modello non avviato";
@@ -771,7 +846,9 @@ export default function HomeScreen() {
             </Text>
           )}
           <Text style={styles.footerAttribution} numberOfLines={1}>
-            Built with Llama · 3.2 1B Instruct
+            {selectedModelId === "llama"
+              ? "Built with Llama · 3.2 1B Instruct"
+              : "ORIONORT-lite · modello locale"}
           </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
@@ -800,6 +877,9 @@ export default function HomeScreen() {
       <ChatSettingsModal
         visible={settingsVisible}
         appearance={appearance}
+        modelId={selectedModelId}
+        modelLoading={modelStatus === "loading"}
+        onChangeModel={(modelId) => void changeModel(modelId)}
         onChangeAppearance={updateAppearance}
         onClose={() => setSettingsVisible(false)}
       />

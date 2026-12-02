@@ -1,5 +1,6 @@
 import { File, Paths } from "expo-file-system";
 import { initLlama } from "llama.rn";
+import { getLocalModelOption, type LocalModelId } from "./model-catalog";
 
 import type {
   GenerationParameters,
@@ -13,15 +14,25 @@ export type {
   ChatRole,
   GenerationParameters,
   InitializationProgress,
+  LocalModelId,
   LocalModelSession,
   PromptMessage,
 } from "./llama-runtime";
 
-const MODEL_FILENAME = "llama-3.2-1b-instruct-q4_k_m.gguf";
-const MODEL_ASSET_PATH = `models/${MODEL_FILENAME}`;
-const MODEL_BYTES = 807690656;
-
 const STOP_TOKENS = ["<|eot_id|>", "<|end_of_text|>", "<|end|>", "</s>"];
+
+function formatPlainTextPrompt(messages: PromptMessage[]): string {
+  const turns = messages.map((message) => {
+    const speaker =
+      message.role === "system"
+        ? "Istruzioni"
+        : message.role === "user"
+          ? "Utente"
+          : "Assistente";
+    return `${speaker}: ${message.content}`;
+  });
+  return `${turns.join("\n\n")}\n\nAssistente:`;
+}
 
 export function isNativeInferenceAvailable(): boolean {
   return true;
@@ -44,16 +55,18 @@ function removePartialModel(file: File): void {
   }
 }
 
-async function getLocalModelUri(): Promise<string> {
-  const localModel = new File(Paths.document, MODEL_FILENAME);
-  if (getFileSize(localModel) === MODEL_BYTES) {
+async function getLocalModelUri(modelId: LocalModelId): Promise<string> {
+  const model = getLocalModelOption(modelId);
+  const localModel = new File(Paths.document, model.filename);
+  if (getFileSize(localModel) === model.bytes) {
     return localModel.uri;
   }
 
-  const bundledModel = new File(Paths.bundle, MODEL_ASSET_PATH);
+  const assetPath = `models/${model.filename}`;
+  const bundledModel = new File(Paths.bundle, assetPath);
   if (!bundledModel.exists) {
     throw new Error(
-      `Il modello incluso nell’APK non è disponibile negli asset (${MODEL_ASSET_PATH}).`,
+      `Il modello selezionato non è disponibile negli asset APK (${assetPath}).`,
     );
   }
 
@@ -63,15 +76,15 @@ async function getLocalModelUri(): Promise<string> {
     removePartialModel(localModel);
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(
-      `Non riesco a copiare il modello incluso nella memoria privata dell’app. Verifica di avere almeno 1 GB libero. ${detail}`,
+      `Non riesco a copiare ${model.label} nella memoria privata dell’app. Verifica di avere spazio libero sufficiente. ${detail}`,
     );
   }
 
   const copiedBytes = getFileSize(localModel);
-  if (copiedBytes !== MODEL_BYTES) {
+  if (copiedBytes !== model.bytes) {
     removePartialModel(localModel);
     throw new Error(
-      `La copia locale del modello è incompleta (${copiedBytes ?? 0} byte invece di ${MODEL_BYTES}).`,
+      `La copia locale di ${model.label} è incompleta (${copiedBytes ?? 0} byte invece di ${model.bytes}).`,
     );
   }
 
@@ -79,10 +92,11 @@ async function getLocalModelUri(): Promise<string> {
 }
 
 export async function loadLocalModel(
+  modelId: LocalModelId,
   contextSize: number,
   onProgress?: InitializationProgress,
 ): Promise<LocalModelSession> {
-  const modelUri = await getLocalModelUri();
+  const modelUri = await getLocalModelUri(modelId);
   const context = await initLlama(
     {
       model: modelUri,
@@ -100,13 +114,22 @@ export async function loadLocalModel(
     tokenize: async (text) => (await context.tokenize(text)).tokens,
     detokenize: (tokens) => context.detokenize(tokens),
     complete: async (messages, parameters, onToken) => {
+      const completionInput =
+        modelId === "orionort-lite"
+          ? { prompt: formatPlainTextPrompt(messages) }
+          : {
+              messages: messages as Array<{ role: string; content: string }>,
+            };
       const result = await context.completion(
         {
-          messages: messages as Array<{ role: string; content: string }>,
+          ...completionInput,
           n_predict: parameters.maxTokens,
           temperature: parameters.temperature,
           top_p: parameters.topP,
-          stop: STOP_TOKENS,
+          stop:
+            modelId === "orionort-lite"
+              ? [...STOP_TOKENS, "\n\nUtente:"]
+              : STOP_TOKENS,
         },
         (data) => {
           if (data.token) onToken(data.token);

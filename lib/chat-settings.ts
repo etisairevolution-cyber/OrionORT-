@@ -1,6 +1,4 @@
 export const CHAT_RUNTIME_SETTINGS = {
-  /** Finestra n_ctx usata sul dispositivo; la cronologia eccedente viene compressa in sintesi. */
-  contextSize: 4096,
   temperature: 0.5,
   topP: 0.8,
 } as const;

@@ -1,4 +1,5 @@
 export type ChatRole = "user" | "assistant";
+export type { LocalModelId } from "./model-catalog";
 
 export interface ChatMessage {
   id: string;
@@ -37,6 +38,7 @@ export function isNativeInferenceAvailable(): boolean {
 }
 
 export async function loadLocalModel(
+  _modelId: import("./model-catalog").LocalModelId,
   _contextSize: number,
   _onProgress?: InitializationProgress,
 ): Promise<LocalModelSession> {

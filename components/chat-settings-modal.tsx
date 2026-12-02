@@ -19,6 +19,7 @@ import {
   type ChatAppearanceField,
   type ChatColorPreset,
 } from "@/lib/chat-appearance";
+import { LOCAL_MODELS, type LocalModelId } from "@/lib/model-catalog";
 
 interface OpenSourceLicense {
   id: string;
@@ -51,6 +52,9 @@ interface LegalDocument {
 interface ChatSettingsModalProps {
   visible: boolean;
   appearance: ChatAppearance;
+  modelId: LocalModelId;
+  modelLoading: boolean;
+  onChangeModel: (modelId: LocalModelId) => void;
   onChangeAppearance: (field: ChatAppearanceField, color: string) => void;
   onClose: () => void;
 }
@@ -114,6 +118,9 @@ function AppearancePalette({
 export function ChatSettingsModal({
   visible,
   appearance,
+  modelId,
+  modelLoading,
+  onChangeModel,
   onChangeAppearance,
   onClose,
 }: ChatSettingsModalProps) {
@@ -256,6 +263,67 @@ export function ChatSettingsModal({
                 dispositivo.
               </Text>
 
+              <View style={styles.modelCard}>
+                <View style={styles.appearanceHeading}>
+                  <Ionicons
+                    name="hardware-chip-outline"
+                    size={19}
+                    color="#A6A5F4"
+                  />
+                  <Text style={styles.appearanceTitle}>
+                    Modello per la chat
+                  </Text>
+                </View>
+                <Text style={styles.appearanceDescription}>
+                  Scegli quale modello locale usare. La selezione viene
+                  ricordata su questo dispositivo.
+                </Text>
+                <View style={styles.modelChoices}>
+                  {LOCAL_MODELS.map((model) => {
+                    const selected = model.id === modelId;
+                    return (
+                      <Pressable
+                        key={model.id}
+                        onPress={() => onChangeModel(model.id)}
+                        disabled={modelLoading}
+                        style={({ pressed }) => [
+                          styles.modelChoice,
+                          selected && styles.modelChoiceSelected,
+                          modelLoading && styles.modelChoiceDisabled,
+                          pressed && !modelLoading && styles.pressed,
+                        ]}
+                        accessibilityRole="radio"
+                        accessibilityState={{
+                          selected,
+                          disabled: modelLoading,
+                        }}
+                      >
+                        <View style={styles.modelChoiceCopy}>
+                          <Text style={styles.modelChoiceTitle}>
+                            {model.label}
+                          </Text>
+                          <Text style={styles.modelChoiceDetail}>
+                            {model.detail}
+                          </Text>
+                        </View>
+                        <Ionicons
+                          name={
+                            selected ? "radio-button-on" : "radio-button-off"
+                          }
+                          size={20}
+                          color={selected ? "#A6A5F4" : "#68758A"}
+                        />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                {modelLoading && (
+                  <Text style={styles.modelLoading}>
+                    Caricamento del modello selezionato…
+                  </Text>
+                )}
+              </View>
+
               <View style={styles.appearanceCard}>
                 <View style={styles.appearanceHeading}>
                   <Ionicons
@@ -313,8 +381,9 @@ export function ChatSettingsModal({
               {licenseExpanded && (
                 <View style={styles.licenseCard}>
                   <Text style={styles.licenseBody}>
-                    Questa applicazione utilizza il modello Llama 3.2 (1B
-                    Instruct) di Meta.
+                    L’app include Llama 3.2 (1B Instruct) di Meta e
+                    ORIONORT-lite. La chat utilizza il modello selezionato nelle
+                    impostazioni.
                   </Text>
                   <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
                   <Text style={styles.licenseSubheading}>
@@ -410,6 +479,16 @@ export function ChatSettingsModal({
                   <Text style={styles.noticeHint}>
                     Nel pacchetto Android è incluso anche un file NOTICE con
                     l’attribuzione Llama e le copie dei testi di licenza.
+                  </Text>
+                  <Text
+                    style={[styles.licenseSubheading, styles.openSourceHeading]}
+                  >
+                    ORIONORT-lite
+                  </Text>
+                  <Text style={styles.licenseBody}>
+                    Il file GGUF fornito per questa app non dichiara una licenza
+                    nei propri metadati. Verifica la licenza del titolare del
+                    modello prima di redistribuire l’app.
                   </Text>
                 </View>
               )}
@@ -524,6 +603,43 @@ const styles = {
     lineHeight: 16,
     marginTop: 12,
   },
+  modelCard: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#30334F",
+    backgroundColor: "#17182B",
+  },
+  modelChoices: { gap: 8, marginTop: 12 },
+  modelChoice: {
+    minHeight: 58,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#303B4E",
+    backgroundColor: "#141E2D",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    gap: 10,
+  },
+  modelChoiceSelected: { borderColor: "#6C64B4", backgroundColor: "#1B1B33" },
+  modelChoiceDisabled: { opacity: 0.65 },
+  modelChoiceCopy: { flex: 1 },
+  modelChoiceTitle: {
+    color: "#E7EAF4",
+    fontSize: 12,
+    fontWeight: "700" as const,
+  },
+  modelChoiceDetail: {
+    color: "#8E98AB",
+    fontSize: 10,
+    lineHeight: 14,
+    marginTop: 3,
+  },
+  modelLoading: { color: "#A6A5F4", fontSize: 10, marginTop: 9 },
   appearanceCard: {
     marginTop: 14,
     padding: 14,
