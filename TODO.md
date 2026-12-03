@@ -37,6 +37,8 @@
 
 - [x] In Preview Web, consentire all’utente di scrivere e inviare un messaggio con il pulsante freccia per verificare il flusso visivo della chat; mostrare chiaramente che la risposta è solo un messaggio informativo di anteprima, perché il modello GGUF gira soltanto nell’app Android e non viene simulata un’inferenza reale.
 
+- [ ] Aggiungere al sito dell’app una pagina legale responsive, raggiungibile dal web e dalle informazioni del modello AI, con una bozza originale IT/EN di Acceptable Use Policy e licenza OrionORT/ORIONORT-lite, chiaramente indicata come non ancora efficace e con titolare, contatto, data e legge applicabile da completare. Preservare i diritti inderogabili dei consumatori e distinguere il software/modello OrionORT dalle licenze di terze parti; includere la licenza Llama 3.2 integrale, link alla AUP Meta ufficiale, testi MIT delle librerie catalogate e link alle fonti normative UE. Non pubblicare il sito durante questo lavoro.
+
 ## Errore touch della Preview Web
 
 - [x] Correggere l’errore `Cannot find single active touch` segnalato sulla pagina `/` della Preview Web: quando il responder non ha registrato il touchstart dell’unico dito che resta attivo, recuperare il suo identificatore dall’elenco dei touch correnti del browser invece di lasciare la cronologia touch desincronizzata. L’APK usa il runtime touch Android nativo; la correzione è limitata a React Native Web.

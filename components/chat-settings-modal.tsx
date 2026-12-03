@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -400,6 +401,26 @@ export function ChatSettingsModal({
                     Meta. Qui puoi consultare direttamente la policy ufficiale e
                     il testo integrale dell’accordo incluso con l’app.
                   </Text>
+
+                  <Pressable
+                    onPress={() => {
+                      onClose();
+                      router.push("/legal");
+                    }}
+                    style={styles.legalLinkButton}
+                    accessibilityRole="link"
+                    accessibilityLabel="Apri il portale legale OrionORT"
+                  >
+                    <View style={styles.legalLinkCopy}>
+                      <Text style={styles.legalLinkTitle}>
+                        Portale legale OrionORT
+                      </Text>
+                      <Text style={styles.legalLinkUrl}>
+                        AUP · licenza OrionORT · licenze di terze parti
+                      </Text>
+                    </View>
+                    <Ionicons name="open-outline" size={17} color="#A6A5F4" />
+                  </Pressable>
 
                   <Pressable
                     onPress={() =>
