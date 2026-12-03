@@ -42,6 +42,44 @@ function createMockSession() {
   return { session, calls };
 }
 
+function createByteMockSession() {
+  const calls: Array<{ inputTokens: number; maxTokens: number }> = [];
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const session: LocalModelSession = {
+    async tokenize(text) {
+      return Array.from(encoder.encode(text));
+    },
+    async detokenize(tokens) {
+      return decoder.decode(Uint8Array.from(tokens));
+    },
+    async complete(messages, parameters, onToken) {
+      const prompt = `${messages
+        .map((item) => {
+          const speaker =
+            item.role === "system"
+              ? "Istruzioni"
+              : item.role === "user"
+                ? "Utente"
+                : "Assistente";
+          return `${speaker}: ${item.content}`;
+        })
+        .join("\n\n")}\n\nAssistente:`;
+      calls.push({
+        inputTokens: encoder.encode(prompt).length,
+        maxTokens: parameters.maxTokens,
+      });
+      const summary = "Memoria breve: fatti e decisioni conservati.";
+      onToken(summary);
+      return summary;
+    },
+    async stop() {},
+    async release() {},
+  };
+
+  return { session, calls };
+}
+
 function message(
   id: string,
   role: "user" | "assistant",
@@ -64,6 +102,32 @@ describe("progressive local chat context", () => {
     expect(built.maxOutputTokens).toBeGreaterThan(1000);
     expect(built.maxOutputTokens).toBeLessThan(2048);
     expect(built.messages.at(-1)?.content).toBe("Ciao");
+  });
+
+  it("keeps ORIONORT-lite's first byte-token prompt and reply inside 512 tokens", async () => {
+    const { session } = createByteMockSession();
+    const built = await buildPromptWithinContext(
+      session,
+      [],
+      message("latest", "user", "Mi aiuti a capire un concetto?"),
+      "Sei OrionORT, assistente utile e accurato. Rispondi in italiano salvo diversa richiesta. Sii conciso ma completo, usa il contesto e non inventare.",
+      512,
+    );
+    const prompt = `${built.messages
+      .map((item) => {
+        const speaker =
+          item.role === "system"
+            ? "Istruzioni"
+            : item.role === "user"
+              ? "Utente"
+              : "Assistente";
+        return `${speaker}: ${item.content}`;
+      })
+      .join("\n\n")}\n\nAssistente:`;
+    const inputTokens = new TextEncoder().encode(prompt).length;
+
+    expect(inputTokens + built.maxOutputTokens).toBeLessThanOrEqual(512);
+    expect(built.maxOutputTokens).toBeGreaterThan(128);
   });
 
   it("summarizes the oldest content when token load grows and keeps recent turns verbatim", async () => {
@@ -95,7 +159,7 @@ describe("progressive local chat context", () => {
     expect(first.maxOutputTokens).toBeGreaterThan(0);
     expect(calls.length).toBeGreaterThan(0);
     expect(calls[0]).toMatchObject({
-      maxTokens: 256,
+      maxTokens: 204,
       temperature: 0.5,
       topP: 0.8,
     });
@@ -137,5 +201,31 @@ describe("progressive local chat context", () => {
     );
     expect(second.summary).toContain("Memoria aggiornata");
     expect(second.maxOutputTokens).toBeGreaterThan(0);
+  });
+
+  it("keeps byte-token summaries within a 512-token window", async () => {
+    const { session, calls } = createByteMockSession();
+    const history = Array.from({ length: 12 }, (_, index) =>
+      message(
+        `m-${index}`,
+        index % 2 === 0 ? "user" : "assistant",
+        `dettaglio-${index} `.repeat(12),
+      ),
+    );
+
+    const built = await buildPromptWithinContext(
+      session,
+      history,
+      message("latest", "user", "Che cosa ricordi?"),
+      "Sei OrionORT, assistente utile e accurato. Rispondi in italiano salvo diversa richiesta. Sii conciso ma completo, usa il contesto e non inventare.",
+      512,
+    );
+
+    expect(built.summarizedMessageCount).toBeGreaterThan(0);
+    expect(built.maxOutputTokens).toBeGreaterThan(0);
+    expect(calls.length).toBeGreaterThan(0);
+    expect(
+      calls.every((call) => call.inputTokens + call.maxTokens <= 512),
+    ).toBe(true);
   });
 });

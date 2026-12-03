@@ -13,7 +13,14 @@ import type {
 const MESSAGE_OVERHEAD_TOKENS = 8;
 const SUMMARY_TRIGGER_RATIO = 0.62;
 const RECENT_MESSAGES_TO_KEEP = 6;
-const SUMMARY_BATCH_RATIO = 0.32;
+const SUMMARY_BATCH_RATIO = 0.1;
+
+function getSummaryTokenLimit(contextSize: number): number {
+  return Math.min(
+    SUMMARY_MAX_TOKENS,
+    Math.max(32, Math.floor(contextSize * 0.2)),
+  );
+}
 
 export interface BuiltChatContext {
   messages: PromptMessage[];
@@ -51,11 +58,12 @@ function fallbackSummary(
 async function fitSummaryLength(
   session: LocalModelSession,
   summary: string,
+  summaryTokenLimit: number,
 ): Promise<string> {
   const tokens = await session.tokenize(summary);
-  if (tokens.length <= SUMMARY_MAX_TOKENS) return summary;
-  const firstHalf = tokens.slice(0, Math.floor(SUMMARY_MAX_TOKENS * 0.65));
-  const lastHalf = tokens.slice(-(SUMMARY_MAX_TOKENS - firstHalf.length));
+  if (tokens.length <= summaryTokenLimit) return summary;
+  const firstHalf = tokens.slice(0, Math.floor(summaryTokenLimit * 0.65));
+  const lastHalf = tokens.slice(-(summaryTokenLimit - firstHalf.length));
   return session.detokenize([...firstHalf, ...lastHalf]);
 }
 
@@ -63,6 +71,7 @@ async function createSummary(
   session: LocalModelSession,
   previousSummary: string,
   messages: ChatMessage[],
+  summaryTokenLimit: number,
 ): Promise<string> {
   const batchText = messages
     .filter((message) => !message.failed && message.content.trim())
@@ -79,26 +88,27 @@ async function createSummary(
         {
           role: "system",
           content:
-            "Aggiorna una memoria fedele e compatta della conversazione per poter rispondere ai messaggi successivi. Conserva obiettivi, fatti, nomi, numeri, preferenze, decisioni e domande ancora aperte. Unisci la memoria precedente ai nuovi messaggi senza inventare informazioni. Scrivi in italiano, in forma sintetica, e fermati quando i dettagli utili sono conservati.",
+            "Aggiorna una memoria breve e fedele. Conserva fatti, obiettivi, nomi e decisioni; scrivi in italiano e non inventare.",
         },
         {
           role: "user",
-          content: `Memoria precedente:\n${previousSummary || "(nessuna)"}\n\nNuovi messaggi da integrare:\n${batchText}`,
+          content: `Memoria:\n${previousSummary || "(nessuna)"}\n\nNuovi messaggi:\n${batchText}`,
         },
       ],
       {
-        maxTokens: SUMMARY_MAX_TOKENS,
+        maxTokens: summaryTokenLimit,
         temperature: CHAT_RUNTIME_SETTINGS.temperature,
         topP: CHAT_RUNTIME_SETTINGS.topP,
       },
       () => undefined,
     );
     const summary = result.trim() || fallbackSummary(previousSummary, messages);
-    return fitSummaryLength(session, summary);
+    return fitSummaryLength(session, summary, summaryTokenLimit);
   } catch {
     return fitSummaryLength(
       session,
       fallbackSummary(previousSummary, messages),
+      summaryTokenLimit,
     );
   }
 }
@@ -108,18 +118,21 @@ async function summarizeArchivedMessages(
   previousSummary: string,
   archived: CountedMessage[],
   contextSize: number,
+  summaryTokenLimit: number,
 ): Promise<string> {
-  const batchLimit = Math.max(
-    192,
-    Math.floor(contextSize * SUMMARY_BATCH_RATIO),
-  );
+  const batchLimit = Math.max(48, Math.floor(contextSize * SUMMARY_BATCH_RATIO));
   let summary = previousSummary;
   let batch: ChatMessage[] = [];
   let batchTokens = 0;
 
   const flush = async () => {
     if (batch.length === 0) return;
-    summary = await createSummary(session, summary, batch);
+    summary = await createSummary(
+      session,
+      summary,
+      batch,
+      summaryTokenLimit,
+    );
     batch = [];
     batchTokens = 0;
   };
@@ -190,6 +203,7 @@ export async function buildPromptWithinContext(
   previousSummary = "",
   previousSummarizedMessageCount = 0,
 ): Promise<BuiltChatContext> {
+  const summaryTokenLimit = getSummaryTokenLimit(contextSize);
   const summarizedCount = Math.max(
     0,
     Math.min(
@@ -242,7 +256,7 @@ export async function buildPromptWithinContext(
       detailStartIndex > summarizedCount ||
       projectedPromptTokens > targetPromptTokens;
     const summaryReserve = willAddSummary
-      ? SUMMARY_MAX_TOKENS + 24
+      ? summaryTokenLimit + 24
       : existingSummaryTokens;
     const fixedCost = systemBaseTokens + latestCost + summaryReserve;
     let detailedCost = countedMessages
@@ -263,6 +277,7 @@ export async function buildPromptWithinContext(
         previousSummary,
         countedMessages.slice(summarizedCount, detailStartIndex),
         contextSize,
+        summaryTokenLimit,
       );
       nextSummarizedCount = detailStartIndex;
     }

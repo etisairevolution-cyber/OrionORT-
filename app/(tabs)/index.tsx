@@ -56,6 +56,8 @@ const CHAT_HISTORY_KEY = "llama-chat.conversations.v2";
 const LEGACY_HISTORY_KEY = "llama-chat.history.v1";
 const SYSTEM_PROMPT =
   "Sei OrionORT, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
+const ORIONORT_LITE_SYSTEM_PROMPT =
+  "Sei OrionORT, assistente utile e accurato. Rispondi in italiano salvo diversa richiesta. Sii conciso ma completo, usa il contesto e non inventare.";
 const SUGGESTIONS = [
   "Riassumi un testo",
   "Spiegami un concetto",
@@ -496,7 +498,9 @@ export default function HomeScreen() {
         session,
         beforeMessages,
         userMessage,
-        SYSTEM_PROMPT,
+        selectedModelId === "orionort-lite"
+          ? ORIONORT_LITE_SYSTEM_PROMPT
+          : SYSTEM_PROMPT,
         getLocalModelOption(selectedModelId).contextSize,
         activeConversation?.summary ?? "",
         activeConversation?.summarizedMessageCount ?? 0,
