@@ -264,12 +264,56 @@ async function ensureBundledNotice(projectRoot) {
   );
 }
 
+async function replaceNativeSourceBlock(filePath, before, after, label) {
+  const source = await fs.readFile(filePath, "utf8");
+  if (source.includes(after)) return;
+  if (!source.includes(before)) {
+    throw new Error(
+      `Impossibile applicare il supporto nativo per ${label}: il sorgente llama.cpp non corrisponde alla revisione prevista.`,
+    );
+  }
+  await fs.writeFile(filePath, source.replace(before, after), "utf8");
+}
+
+async function ensureOrionOrtLiteNativeSupport(projectRoot) {
+  const sourceRoot = path.join(
+    projectRoot,
+    "node_modules",
+    "llama.rn",
+    "vendor",
+    "llama.cpp",
+    "src",
+  );
+
+  await replaceNativeSourceBlock(
+    path.join(sourceRoot, "models", "gpt2.cpp"),
+    `    output        = create_tensor(tn(LLM_TENSOR_OUTPUT,      "weight"), {n_embd, n_vocab}, TENSOR_NOT_REQUIRED);\n\n    // if output is NULL, init from the input tok embed`,
+    `    output        = create_tensor(tn(LLM_TENSOR_OUTPUT,      "weight"), {n_embd, n_vocab}, TENSOR_NOT_REQUIRED);\n    output_b      = create_tensor(tn(LLM_TENSOR_OUTPUT,      "bias"),   {n_vocab}, TENSOR_NOT_REQUIRED);\n\n    // if output is NULL, init from the input tok embed`,
+    "output bias GPT-2",
+  );
+
+  await replaceNativeSourceBlock(
+    path.join(sourceRoot, "models", "gpt2.cpp"),
+    `    cur = build_lora_mm(model.output, cur, model.output_s);\n\n    cb(cur, "result_output", -1);`,
+    `    cur = build_lora_mm(model.output, cur, model.output_s);\n    if (model.output_b != nullptr) {\n        cur = ggml_add(ctx0, cur, model.output_b);\n    }\n\n    cb(cur, "result_output", -1);`,
+    "applicazione output bias GPT-2",
+  );
+
+  await replaceNativeSourceBlock(
+    path.join(sourceRoot, "llama-vocab.cpp"),
+    `                    || t.first == "<|endoftext|>"\n                    || t.first == "</s>"      // paddleocr`,
+    `                    || t.first == "<|endoftext|>"\n                    || t.first == "<|eos|>"      // ORIONORT-lite\n                    || t.first == "</s>"      // paddleocr`,
+    "token EOS ORIONORT-lite",
+  );
+}
+
 module.exports = function withBundledModel(config) {
   config = withModelBuildSettings(config);
   return withDangerousMod(config, [
     "android",
     async (modConfig) => {
       const projectRoot = modConfig.modRequest.projectRoot;
+      await ensureOrionOrtLiteNativeSupport(projectRoot);
       for (const model of BUNDLED_MODELS) {
         await ensureBundledAsset(projectRoot, model);
       }
