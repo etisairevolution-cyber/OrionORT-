@@ -10,6 +10,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text,
   TextInput,
   View,
@@ -117,7 +118,7 @@ async function persistChatSnapshot(
 export default function HomeScreen() {
   const webSearchMutation = trpc.webSearch.search.useMutation();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const modelRef = useRef<LocalModelSession | null>(null);
   const selectedModelRef = useRef<LocalModelId>(DEFAULT_LOCAL_MODEL_ID);
   const messagesRef = useRef<ChatMessage[]>([]);
