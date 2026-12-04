@@ -55,15 +55,15 @@ const COPY = {
   it: {
     title: "Documenti legali OrionORT",
     subtitle: "Uso responsabile, licenza e componenti di terze parti.",
-    draft: "BOZZA · NON ANCORA EFFICACE",
+    draft: "CONDIZIONI IN REVISIONE · NON ANCORA EFFICACI",
     draftBody:
-      "Questi testi sono proposte da completare e sottoporre a revisione legale prima di distribuirli o presentarli come condizioni vincolanti. I campi tra parentesi quadre richiedono i dati reali del titolare. Questa pagina non è una certificazione di conformità.",
+      "Questi testi devono essere completati e sottoposti a revisione legale prima di essere distribuiti o presentati come condizioni vincolanti. I campi tra parentesi quadre richiedono i dati reali del titolare. Questa pagina non è una certificazione di conformità.",
     owner: "Titolare e contatti",
     ownerBody:
-      "[DA COMPLETARE: nome legale del titolare, indirizzo, e-mail di contatto, data di efficacia e Stato di stabilimento]. La versione prevalente in caso di divergenza tra italiano e inglese è [DA DEFINIRE].",
+      "Creatore indicato del progetto: Camigliano. E-mail di contatto: etis.ai.revolution@gmail.com. [DA COMPLETARE: nome legale del titolare, indirizzo, data di efficacia e Stato di stabilimento]. La versione prevalente in caso di divergenza tra italiano e inglese è [DA DEFINIRE].",
     aupTitle: "Acceptable Use Policy OrionORT",
     aupLead:
-      "Questa bozza disciplina l’uso dell’app e dei modelli selezionabili. OrionORT è progettata per l’esecuzione locale; questa policy non implica che l’app monitori o filtri da remoto le conversazioni.",
+      "Questa policy disciplina l’uso dell’app e dei modelli selezionabili. OrionORT è progettata per l’esecuzione locale; questa policy non implica che l’app monitori o filtri da remoto le conversazioni.",
     aupSections: [
       {
         title: "1. Uso lecito e rispetto dei diritti",
@@ -95,16 +95,16 @@ const COPY = {
       },
       {
         title: "8. Segnalazioni e aggiornamenti",
-        body: "Per segnalare un problema o un uso improprio contatta [E-MAIL DA COMPLETARE]. La bozza potrà essere aggiornata prima dell’entrata in vigore; la versione, la data e le modalità di accettazione dovranno essere indicate chiaramente. L’eventuale applicazione di misure e la disponibilità di supporto devono tenere conto del funzionamento offline dell’app.",
+        body: "Per segnalare un problema o un uso improprio contatta etis.ai.revolution@gmail.com. Il testo potrà essere aggiornato prima dell’entrata in vigore; la versione, la data e le modalità di accettazione dovranno essere indicate chiaramente. L’eventuale applicazione di misure e la disponibilità di supporto devono tenere conto del funzionamento offline dell’app.",
       },
     ],
-    licenseTitle: "Licenza OrionORT · bozza proprietaria",
+    licenseTitle: "Licenza OrionORT",
     licenseLead:
-      "Proposta originale per il software OrionORT e, solo dopo conferma dei relativi diritti, per il modello ORIONORT-lite. Non concede diritti sui materiali Meta, sulle librerie open source o su opere di terzi, disciplinati dalle rispettive licenze.",
+      "Questa licenza riguarda il software OrionORT e, solo dopo conferma dei relativi diritti, il modello ORIONORT-lite 30M. Non concede diritti sui materiali Meta, sulle librerie open source o su opere di terzi, disciplinati dalle rispettive licenze.",
     licenseSections: [
       {
         title: "1. Titolare, oggetto e decorrenza",
-        body: "Licenziante: [NOME LEGALE DEL TITOLARE DA COMPLETARE], con sede in [INDIRIZZO DA COMPLETARE]. Questa licenza riguarda soltanto gli elementi originali OrionORT che il Licenziante è legittimato a concedere, inclusi il software, l’interfaccia e gli eventuali materiali/modelli ORIONORT-lite identificati qui: [VERSIONE E SHA-256 DEL MODELLO DA COMPLETARE]. Entra in vigore solo dalla data [DATA DA COMPLETARE] e dopo una modalità di accettazione valida. Finché i campi non sono completati e approvati, è una bozza e non una concessione di diritti.",
+        body: "Licenziante: [NOME LEGALE DEL TITOLARE DA COMPLETARE], con sede in [INDIRIZZO DA COMPLETARE]. Questa licenza riguarda soltanto gli elementi originali OrionORT che il Licenziante è legittimato a concedere, inclusi il software, l’interfaccia e il modello ORIONORT-lite 30M (GGUF SHA-256: 694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684). Entra in vigore solo dalla data [DATA DA COMPLETARE] e dopo una modalità di accettazione valida. Finché titolarità, campi e procedura non sono verificati e completati, queste condizioni non sono efficaci e non concedono diritti. Contatto: etis.ai.revolution@gmail.com.",
       },
       {
         title: "2. Permesso d’uso",
@@ -128,7 +128,7 @@ const COPY = {
       },
       {
         title: "7. Garanzie, responsabilità e diritti dei consumatori",
-        body: "Nella misura consentita dalla legge, il software e i modelli sono forniti senza promessa di funzionamento ininterrotto o di idoneità a uno scopo specifico. Nulla in questa bozza esclude garanzie, rimedi, responsabilità o diritti inderogabili, inclusi quelli dei consumatori UE per contenuti e servizi digitali, o la responsabilità che non può essere limitata per legge. Ogni limitazione definitiva dovrà essere adattata alla legge applicabile e alla natura dell’utente.",
+        body: "Nella misura consentita dalla legge, il software e i modelli sono forniti senza promessa di funzionamento ininterrotto o di idoneità a uno scopo specifico. Nulla in queste condizioni esclude garanzie, rimedi, responsabilità o diritti inderogabili, inclusi quelli dei consumatori UE per contenuti e servizi digitali, o la responsabilità che non può essere limitata per legge. Ogni limitazione definitiva dovrà essere adattata alla legge applicabile e alla natura dell’utente.",
       },
       {
         title: "8. Durata, cessazione e legge applicabile",
@@ -136,12 +136,12 @@ const COPY = {
       },
       {
         title: "9. Lingua e contatti",
-        body: "Questa bozza è presentata in italiano e inglese. Versione prevalente: [DA DEFINIRE]. Per domande sui termini: [E-MAIL E INDIRIZZO DEL TITOLARE DA COMPLETARE]. Le condizioni definitive dovranno essere rese accessibili prima dell’accettazione e archiviate con numero di versione e data.",
+        body: "Queste condizioni sono presentate in italiano e inglese. Versione prevalente: [DA DEFINIRE]. Per domande sui termini: etis.ai.revolution@gmail.com; [INDIRIZZO DEL TITOLARE DA COMPLETARE]. Le condizioni dovranno essere rese accessibili prima dell’accettazione e archiviate con numero di versione e data.",
       },
     ],
     thirdPartyTitle: "Licenze e condizioni di terze parti",
     thirdPartyLead:
-      "I testi originali qui sotto sono separati dalla bozza proprietaria OrionORT. Controlla le fonti ufficiali per eventuali aggiornamenti.",
+      "I testi originali qui sotto sono separati dalle condizioni OrionORT. Controlla le fonti ufficiali per eventuali aggiornamenti.",
     metaPolicy: "Apri la Acceptable Use Policy ufficiale di Meta",
     fullMetaLicense: "Leggi il testo integrale della Llama 3.2 Community License",
     sourceTitle: "Riferimenti normativi ufficiali UE",
@@ -152,20 +152,20 @@ const COPY = {
     close: "Nascondi testo",
     source: "Fonte",
     draftFooter:
-      "Prima della distribuzione: identificare il titolare e i diritti su ORIONORT-lite, inserire i contatti, scegliere legge/foro e lingua prevalente, definire la procedura di accettazione e far revisionare i testi da un professionista legale. Non usare questa bozza come parere legale.",
+      "Prima della distribuzione: identificare il titolare e i diritti su ORIONORT-lite, completare indirizzo e data, scegliere legge/foro e lingua prevalente, definire la procedura di accettazione e far revisionare i testi da un professionista legale. Questa pagina non è un parere legale.",
   },
   en: {
     title: "OrionORT legal documents",
     subtitle: "Responsible use, licence and third-party components.",
-    draft: "DRAFT · NOT YET EFFECTIVE",
+    draft: "TERMS UNDER REVIEW · NOT YET EFFECTIVE",
     draftBody:
-      "These texts are proposals that must be completed and reviewed by a qualified lawyer before distribution or presentation as binding terms. Bracketed fields require the rights holder’s real details. This page is not a compliance certification.",
+      "These terms must be completed and reviewed by a qualified lawyer before distribution or presentation as binding conditions. Bracketed fields require the rights holder’s real details. This page is not a compliance certification.",
     owner: "Rights holder and contact",
     ownerBody:
-      "[TO COMPLETE: legal name of rights holder, address, contact email, effective date and country of establishment]. Controlling language in case of a discrepancy between Italian and English: [TO BE DEFINED].",
+      "Project creator: Camigliano. Contact email: etis.ai.revolution@gmail.com. [TO COMPLETE: legal name of rights holder, address, effective date and country of establishment]. Controlling language in case of a discrepancy between Italian and English: [TO BE DEFINED].",
     aupTitle: "OrionORT Acceptable Use Policy",
     aupLead:
-      "This draft governs use of the app and selectable models. OrionORT is designed to run locally; this policy does not imply that the app remotely monitors or filters conversations.",
+      "This policy governs use of the app and selectable models. OrionORT is designed to run locally; this policy does not imply that the app remotely monitors or filters conversations.",
     aupSections: [
       {
         title: "1. Lawful use and respect for rights",
@@ -197,16 +197,16 @@ const COPY = {
       },
       {
         title: "8. Reports and updates",
-        body: "Report a problem or misuse to [CONTACT EMAIL TO BE COMPLETED]. This draft may be updated before it takes effect; the version, date and acceptance method must be clearly stated. Any enforcement measures and support availability must take the app’s offline operation into account.",
+        body: "Report a problem or misuse to etis.ai.revolution@gmail.com. The text may be updated before it takes effect; the version, date and acceptance method must be clearly stated. Any enforcement measures and support availability must take the app’s offline operation into account.",
       },
     ],
-    licenseTitle: "OrionORT licence · proprietary draft",
+    licenseTitle: "OrionORT licence",
     licenseLead:
-      "An original proposal for OrionORT software and, only after rights are confirmed, the ORIONORT-lite model. It grants no rights to Meta materials, open-source libraries or third-party works, which remain governed by their own licences.",
+      "These terms cover OrionORT software and, only after rights are confirmed, the ORIONORT-lite 30M model. They grant no rights to Meta materials, open-source libraries or third-party works, which remain governed by their own licences.",
     licenseSections: [
       {
         title: "1. Rights holder, scope and effective date",
-        body: "Licensor: [LEGAL NAME TO BE COMPLETED], established at [ADDRESS TO BE COMPLETED]. This licence applies only to original OrionORT elements the Licensor is entitled to license, including software, interface and any ORIONORT-lite model/materials identified here: [MODEL VERSION AND SHA-256 TO BE COMPLETED]. It takes effect only from [DATE TO BE COMPLETED] and after a valid acceptance method is implemented. Until these fields are completed and approved, this is a draft and grants no rights.",
+        body: "Licensor: [LEGAL NAME TO BE COMPLETED], established at [ADDRESS TO BE COMPLETED]. This licence applies only to original OrionORT elements the Licensor is entitled to license, including software, interface and the ORIONORT-lite 30M model (GGUF SHA-256: 694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684). It takes effect only from [DATE TO BE COMPLETED] and after a valid acceptance method is implemented. Until ownership, required details and the acceptance process are verified and completed, these terms are not effective and grant no rights. Contact: etis.ai.revolution@gmail.com.",
       },
       {
         title: "2. Permission to use",
@@ -230,7 +230,7 @@ const COPY = {
       },
       {
         title: "7. Warranties, liability and consumer rights",
-        body: "To the extent permitted by law, the software and models are supplied without a promise of uninterrupted operation or fitness for a particular purpose. Nothing in this draft excludes non-waivable warranties, remedies, liability or rights, including EU consumer rights for digital content and services or liability that cannot lawfully be limited. Any final limitation must be adapted to the governing law and the user’s status.",
+        body: "To the extent permitted by law, the software and models are supplied without a promise of uninterrupted operation or fitness for a particular purpose. Nothing in these terms excludes non-waivable warranties, remedies, liability or rights, including EU consumer rights for digital content and services or liability that cannot lawfully be limited. Any final limitation must be adapted to the governing law and the user’s status.",
       },
       {
         title: "8. Term, termination and governing law",
@@ -238,12 +238,12 @@ const COPY = {
       },
       {
         title: "9. Language and contact",
-        body: "This draft is available in Italian and English. Controlling version: [TO BE DEFINED]. Questions about these terms: [RIGHTS HOLDER EMAIL AND ADDRESS TO BE COMPLETED]. Final terms should be available before acceptance and kept with a version number and date.",
+        body: "These terms are available in Italian and English. Controlling version: [TO BE DEFINED]. Questions about these terms: etis.ai.revolution@gmail.com; [RIGHTS HOLDER ADDRESS TO BE COMPLETED]. Final terms should be available before acceptance and kept with a version number and date.",
       },
     ],
     thirdPartyTitle: "Third-party licences and terms",
     thirdPartyLead:
-      "The original texts below are separate from the OrionORT proprietary draft. Check the official sources for updates.",
+      "The original texts below are separate from the OrionORT terms. Check the official sources for updates.",
     metaPolicy: "Open Meta’s official Acceptable Use Policy",
     fullMetaLicense: "Read the full Llama 3.2 Community License",
     sourceTitle: "Official EU legal references",
@@ -254,7 +254,7 @@ const COPY = {
     close: "Hide text",
     source: "Source",
     draftFooter:
-      "Before distribution: identify the rights holder and rights in ORIONORT-lite, add contact details, choose governing law/venue and controlling language, define an acceptance flow, and obtain legal review. Do not rely on this draft as legal advice.",
+      "Before distribution: identify the rights holder and rights in ORIONORT-lite, complete the address and date, choose governing law/venue and controlling language, define an acceptance flow, and obtain legal review. This page is not legal advice.",
   },
 } as const;
 

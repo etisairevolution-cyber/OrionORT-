@@ -23,10 +23,10 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
   },
   {
     id: "orionort-lite",
-    label: "ORIONORT-lite",
-    detail: "Modello leggero fornito per OrionORT",
+    label: "ORIONORT-lite · 30M",
+    detail: "Prototipo sperimentale italiano · 29,99M parametri",
     filename: "orionort-lite.gguf",
-    bytes: 39980224,
+    bytes: 119993760,
     contextSize: 512,
   },
 ];

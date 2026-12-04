@@ -405,6 +405,26 @@ export function ChatSettingsModal({
                   <Pressable
                     onPress={() => {
                       onClose();
+                      router.push("/references");
+                    }}
+                    style={styles.legalLinkButton}
+                    accessibilityRole="link"
+                    accessibilityLabel="Apri Riferimenti e modelli"
+                  >
+                    <View style={styles.legalLinkCopy}>
+                      <Text style={styles.legalLinkTitle}>
+                        Riferimenti & modelli
+                      </Text>
+                      <Text style={styles.legalLinkUrl}>
+                        OrionORT · ORIONORT-lite 30M · contatti
+                      </Text>
+                    </View>
+                    <Ionicons name="arrow-forward" size={17} color="#A6A5F4" />
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => {
+                      onClose();
                       router.push("/legal");
                     }}
                     style={styles.legalLinkButton}

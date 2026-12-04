@@ -23,7 +23,7 @@ describe("offline model catalog", () => {
     });
     expect(getLocalModelOption("orionort-lite")).toMatchObject({
       filename: "orionort-lite.gguf",
-      bytes: 39980224,
+      bytes: 119993760,
       contextSize: 512,
     });
     expect(LOCAL_MODELS.map((model) => model.id)).toEqual([

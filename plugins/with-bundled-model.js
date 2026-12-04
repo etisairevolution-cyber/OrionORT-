@@ -24,9 +24,13 @@ const BUNDLED_MODELS = [
     sourceParts: [
       "assets/models/orionort-lite.gguf.chunk-aa",
       "assets/models/orionort-lite.gguf.chunk-ab",
+      "assets/models/orionort-lite.gguf.chunk-ac",
+      "assets/models/orionort-lite.gguf.chunk-ad",
+      "assets/models/orionort-lite.gguf.chunk-ae",
+      "assets/models/orionort-lite.gguf.chunk-af",
     ],
-    bytes: 39980224,
-    sha256: "0dd1f387cfd247aef0922970f8e0ad0afaacfb32ccc9d5e4a93576d72026a853",
+    bytes: 119993760,
+    sha256: "694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684",
   },
   {
     label: "Whisper tiny multilingue",
