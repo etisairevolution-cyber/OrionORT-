@@ -120,19 +120,17 @@ async function summarizeArchivedMessages(
   contextSize: number,
   summaryTokenLimit: number,
 ): Promise<string> {
-  const batchLimit = Math.max(48, Math.floor(contextSize * SUMMARY_BATCH_RATIO));
+  const batchLimit = Math.max(
+    48,
+    Math.floor(contextSize * SUMMARY_BATCH_RATIO),
+  );
   let summary = previousSummary;
   let batch: ChatMessage[] = [];
   let batchTokens = 0;
 
   const flush = async () => {
     if (batch.length === 0) return;
-    summary = await createSummary(
-      session,
-      summary,
-      batch,
-      summaryTokenLimit,
-    );
+    summary = await createSummary(session, summary, batch, summaryTokenLimit);
     batch = [];
     batchTokens = 0;
   };
@@ -168,11 +166,11 @@ async function summarizeArchivedMessages(
 
 async function compactLatestText(
   session: LocalModelSession,
+  originalText: string,
   originalTokens: number[],
   latestBudget: number,
 ): Promise<string> {
-  if (originalTokens.length <= latestBudget)
-    return session.detokenize(originalTokens);
+  if (originalTokens.length <= latestBudget) return originalText;
   if (latestBudget < 8)
     return session.detokenize(originalTokens.slice(-latestBudget));
 
@@ -302,6 +300,7 @@ export async function buildPromptWithinContext(
   );
   const latestContent = await compactLatestText(
     session,
+    latestUserMessage.content,
     latestTokens,
     latestBudget,
   );
