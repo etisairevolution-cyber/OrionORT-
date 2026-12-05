@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -22,7 +22,25 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+export const jinaSearchUsage = mysqlTable(
+  "jina_search_usage",
+  {
+    userId: int("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    usageDate: varchar("usage_date", { length: 10 }).notNull(),
+    searchCount: int("search_count").default(0).notNull(),
+  },
+  (table) => ({
+    userDayUnique: uniqueIndex("jina_usage_user_day_uq").on(
+      table.userId,
+      table.usageDate,
+    ),
+  }),
+);
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+export type JinaSearchUsage = typeof jinaSearchUsage.$inferSelect;
 
 // TODO: Add your tables here

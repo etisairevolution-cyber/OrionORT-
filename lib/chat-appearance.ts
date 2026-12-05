@@ -7,6 +7,8 @@ export interface ChatColorPreset {
 export interface ChatAppearance {
   appBackground: string;
   chatBackground: string;
+  appBackgroundImageUri: string | null;
+  chatBackgroundImageUri: string | null;
 }
 
 export type ChatAppearanceField = keyof ChatAppearance;
@@ -32,6 +34,8 @@ export const CHAT_BACKGROUND_PRESETS: readonly ChatColorPreset[] = [
 export const DEFAULT_CHAT_APPEARANCE: ChatAppearance = {
   appBackground: APP_BACKGROUND_PRESETS[0].color,
   chatBackground: CHAT_BACKGROUND_PRESETS[0].color,
+  appBackgroundImageUri: null,
+  chatBackgroundImageUri: null,
 };
 
 function includesPreset(
@@ -42,6 +46,10 @@ function includesPreset(
     typeof value === "string" &&
     presets.some((preset) => preset.color === value)
   );
+}
+
+function restorePrivateImageUri(value: unknown): string | null {
+  return typeof value === "string" && value.startsWith("file://") ? value : null;
 }
 
 export function restoreChatAppearance(
@@ -67,6 +75,12 @@ export function restoreChatAppearance(
       )
         ? stored.chatBackground
         : DEFAULT_CHAT_APPEARANCE.chatBackground,
+      appBackgroundImageUri: restorePrivateImageUri(
+        stored.appBackgroundImageUri,
+      ),
+      chatBackgroundImageUri: restorePrivateImageUri(
+        stored.chatBackgroundImageUri,
+      ),
     };
   } catch {
     return DEFAULT_CHAT_APPEARANCE;

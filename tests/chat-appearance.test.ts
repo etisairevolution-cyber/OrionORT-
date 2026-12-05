@@ -16,6 +16,8 @@ describe("local chat appearance", () => {
     const appearance = {
       appBackground: APP_BACKGROUND_PRESETS[2].color,
       chatBackground: CHAT_BACKGROUND_PRESETS[3].color,
+      appBackgroundImageUri: "file:///private/chat-backgrounds/app.jpg",
+      chatBackgroundImageUri: "file:///private/chat-backgrounds/chat.png",
     };
 
     expect(restoreChatAppearance(JSON.stringify(appearance))).toEqual(
@@ -32,6 +34,7 @@ describe("local chat appearance", () => {
         }),
       ),
     ).toEqual({
+      ...DEFAULT_CHAT_APPEARANCE,
       appBackground: DEFAULT_CHAT_APPEARANCE.appBackground,
       chatBackground: CHAT_BACKGROUND_PRESETS[1].color,
     });
@@ -41,6 +44,21 @@ describe("local chat appearance", () => {
     expect(restoreChatAppearance("{broken")).toEqual(DEFAULT_CHAT_APPEARANCE);
     expect(restoreChatAppearance(JSON.stringify(null))).toEqual(
       DEFAULT_CHAT_APPEARANCE,
+    );
+  });
+
+  it("restores only private local image URIs", () => {
+    const restored = restoreChatAppearance(
+      JSON.stringify({
+        appBackgroundImageUri: "https://example.com/photo.jpg",
+        chatBackgroundImageUri:
+          "file:///private/chat-backgrounds/chat-photo.jpg",
+      }),
+    );
+
+    expect(restored.appBackgroundImageUri).toBeNull();
+    expect(restored.chatBackgroundImageUri).toBe(
+      "file:///private/chat-backgrounds/chat-photo.jpg",
     );
   });
 });

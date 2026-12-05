@@ -118,18 +118,22 @@ export async function startOAuthLogin(): Promise<string | null> {
     return null;
   }
 
-  const supported = await Linking.canOpenURL(loginUrl);
+  let supported = false;
+  try {
+    supported = await Linking.canOpenURL(loginUrl);
+  } catch {
+    throw new Error("Non riesco a verificare se il portale di accesso può essere aperto.");
+  }
   if (!supported) {
-    console.warn("[OAuth] Cannot open login URL: URL scheme not supported");
-    // 可考虑抛出错误或返回错误状态，让调用方处理
-    return null;
+    throw new Error(
+      "Non riesco ad aprire il portale di accesso. Controlla la disponibilità di un browser e riprova.",
+    );
   }
 
   try {
     await Linking.openURL(loginUrl);
   } catch {
-    console.error("[OAuth] Failed to open login URL");
-    // 可考虑抛出错误让调用方处理
+    throw new Error("Non riesco ad aprire il portale di accesso. Riprova.");
   }
 
   // The OAuth callback will reopen the app via deep link.

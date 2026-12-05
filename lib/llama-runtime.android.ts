@@ -1,10 +1,13 @@
-import { File, Paths } from "expo-file-system";
 import {
   addNativeLogListener,
   initLlama,
   toggleNativeLog,
 } from "llama.rn";
 import { getLocalModelOption, type LocalModelId } from "./model-catalog";
+import {
+  getVerifiedLocalModelUri,
+  LocalModelNotInstalledError,
+} from "./model-download";
 
 import type {
   GenerationParameters,
@@ -42,57 +45,10 @@ export function isNativeInferenceAvailable(): boolean {
   return true;
 }
 
-function getFileSize(file: File): number | null {
-  try {
-    if (!file.exists) return null;
-    return file.info().size ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function removePartialModel(file: File): void {
-  try {
-    if (file.exists) file.delete();
-  } catch {
-    // Best-effort cleanup; the next launch will retry the verified asset copy.
-  }
-}
-
 async function getLocalModelUri(modelId: LocalModelId): Promise<string> {
-  const model = getLocalModelOption(modelId);
-  const localModel = new File(Paths.document, model.filename);
-  if (getFileSize(localModel) === model.bytes) {
-    return localModel.uri;
-  }
-
-  const assetPath = `models/${model.filename}`;
-  const bundledModel = new File(Paths.bundle, assetPath);
-  if (!bundledModel.exists) {
-    throw new Error(
-      `Il modello selezionato non è disponibile negli asset APK (${assetPath}).`,
-    );
-  }
-
-  try {
-    await bundledModel.copy(localModel, { overwrite: true });
-  } catch (error) {
-    removePartialModel(localModel);
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `Non riesco a copiare ${model.label} nella memoria privata dell’app. Verifica di avere spazio libero sufficiente. ${detail}`,
-    );
-  }
-
-  const copiedBytes = getFileSize(localModel);
-  if (copiedBytes !== model.bytes) {
-    removePartialModel(localModel);
-    throw new Error(
-      `La copia locale di ${model.label} è incompleta (${copiedBytes ?? 0} byte invece di ${model.bytes}).`,
-    );
-  }
-
-  return localModel.uri;
+  const modelUri = await getVerifiedLocalModelUri(modelId);
+  if (!modelUri) throw new LocalModelNotInstalledError(modelId);
+  return modelUri;
 }
 
 export async function loadLocalModel(

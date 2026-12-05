@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -21,10 +22,13 @@ import {
 } from "react-native-safe-area-context";
 
 import { ChatMessageBubble } from "@/components/chat-message-bubble";
+import { AccountPromptModal } from "@/components/account-prompt-modal";
 import { ChatHistoryModal } from "@/components/chat-history-modal";
 import { ChatSettingsModal } from "@/components/chat-settings-modal";
 import { VoiceInputButton } from "@/components/voice-input-button";
 import { WebSearchModal } from "@/components/web-search-modal";
+import { useAuth } from "@/hooks/use-auth";
+import { startOAuthLogin } from "@/constants/oauth";
 import {
   CHAT_APPEARANCE_STORAGE_KEY,
   DEFAULT_CHAT_APPEARANCE,
@@ -33,6 +37,8 @@ import {
   type ChatAppearanceField,
 } from "@/lib/chat-appearance";
 import { buildPromptWithinContext } from "@/lib/chat-context";
+import { deleteChatBackgroundImage } from "@/lib/chat-backgrounds";
+import { getVerifiedLocalModelUri } from "@/lib/model-download";
 import {
   appendWebSources,
   fitWebSearchPrompt,
@@ -66,6 +72,7 @@ import {
 
 const CHAT_HISTORY_KEY = "llama-chat.conversations.v2";
 const LEGACY_HISTORY_KEY = "llama-chat.history.v1";
+const ACCOUNT_PROMPT_DISMISSED_KEY = "orionort.account-prompt-dismissed.v1";
 const SYSTEM_PROMPT =
   "Sei OrionORT, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
 const ORIONORT_LITE_SYSTEM_PROMPT =
@@ -89,6 +96,9 @@ function errorMessage(error: unknown): string {
 
 function webSearchErrorMessage(error: unknown): string {
   const message = errorMessage(error);
+  if (/unauthorized|forbidden|unauthenticated|session required/i.test(message)) {
+    return "Per usare la ricerca sul web devi prima accedere dal profilo.";
+  }
   if (
     /network request failed|failed to fetch|fetch failed|networkerror|offline|timed? ?out/i.test(
       message,
@@ -117,9 +127,13 @@ async function persistChatSnapshot(
 
 export default function HomeScreen() {
   const webSearchMutation = trpc.webSearch.search.useMutation();
+  const auth = useAuth();
+  const refreshAuth = auth.refresh;
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const modelRef = useRef<LocalModelSession | null>(null);
+  const changeModelRef = useRef<(modelId: LocalModelId) => void>(() => undefined);
+  const reloadModelRef = useRef<() => void>(() => undefined);
   const selectedModelRef = useRef<LocalModelId>(DEFAULT_LOCAL_MODEL_ID);
   const messagesRef = useRef<ChatMessage[]>([]);
   const conversationsRef = useRef<ChatConversation[]>([]);
@@ -155,6 +169,34 @@ export default function HomeScreen() {
     message: string;
     error: boolean;
   } | null>(null);
+  const [accountPromptDismissed, setAccountPromptDismissed] = useState<boolean | null>(
+    null,
+  );
+  const [accountPromptError, setAccountPromptError] = useState("");
+  const accountPromptVisible =
+    accountPromptDismissed === false && !auth.loading && !auth.isAuthenticated;
+
+  useEffect(() => {
+    let cancelled = false;
+    void AsyncStorage.getItem(ACCOUNT_PROMPT_DISMISSED_KEY)
+      .then((value) => {
+        if (!cancelled) setAccountPromptDismissed(value === "true");
+      })
+      .catch(() => {
+        if (!cancelled) setAccountPromptDismissed(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (accountPromptDismissed !== false || !auth.isAuthenticated) return;
+    void AsyncStorage.setItem(ACCOUNT_PROMPT_DISMISSED_KEY, "true").then(
+      () => setAccountPromptDismissed(true),
+      () => setAccountPromptDismissed(true),
+    );
+  }, [accountPromptDismissed, auth.isAuthenticated]);
 
   useEffect(() => {
     if (bootStartedRef.current) return;
@@ -251,6 +293,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") void refreshAuth();
       if (nextState === "inactive" || nextState === "background") {
         if (!hydratedRef.current) return;
         void persistChatSnapshot(
@@ -261,7 +304,7 @@ export default function HomeScreen() {
       }
     });
     return () => subscription.remove();
-  }, []);
+  }, [refreshAuth]);
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
@@ -272,14 +315,54 @@ export default function HomeScreen() {
     setConversations(next);
   };
 
-  const updateAppearance = (field: ChatAppearanceField, color: string) => {
-    const next = { ...appearanceRef.current, [field]: color };
+  const updateAppearance = (
+    field: ChatAppearanceField,
+    value: string | null,
+  ) => {
+    const current = appearanceRef.current;
+    const next = { ...current, [field]: value };
+    if (field === "appBackground") {
+      next.appBackgroundImageUri = null;
+      deleteChatBackgroundImage(current.appBackgroundImageUri);
+    } else if (field === "chatBackground") {
+      next.chatBackgroundImageUri = null;
+      deleteChatBackgroundImage(current.chatBackgroundImageUri);
+    } else if (
+      field === "appBackgroundImageUri" &&
+      current.appBackgroundImageUri !== value
+    ) {
+      deleteChatBackgroundImage(current.appBackgroundImageUri);
+    } else if (
+      field === "chatBackgroundImageUri" &&
+      current.chatBackgroundImageUri !== value
+    ) {
+      deleteChatBackgroundImage(current.chatBackgroundImageUri);
+    }
     appearanceRef.current = next;
     setAppearance(next);
     void AsyncStorage.setItem(
       CHAT_APPEARANCE_STORAGE_KEY,
       JSON.stringify(next),
     ).catch(() => undefined);
+  };
+
+  const continueOffline = () => {
+    setAccountPromptError("");
+    setAccountPromptDismissed(true);
+    void AsyncStorage.setItem(ACCOUNT_PROMPT_DISMISSED_KEY, "true");
+  };
+
+  const signInFromPrompt = async () => {
+    setAccountPromptError("");
+    try {
+      await startOAuthLogin();
+    } catch (error) {
+      setAccountPromptError(
+        error instanceof Error
+          ? error.message
+          : "Non riesco ad aprire il portale di accesso. Riprova dal profilo.",
+      );
+    }
   };
 
   const updateActiveConversation = (
@@ -382,7 +465,7 @@ export default function HomeScreen() {
     ]);
   };
 
-  const reloadModel = async () => {
+  const reloadModel = useCallback(async () => {
     if (!isNativeInferenceAvailable()) return;
     const modelId = selectedModelRef.current;
     const previousSession = modelRef.current;
@@ -414,9 +497,9 @@ export default function HomeScreen() {
       setModelStatus("error");
       setModelError(errorMessage(error));
     }
-  };
+  }, []);
 
-  const changeModel = async (modelId: LocalModelId) => {
+  const changeModel = useCallback(async (modelId: LocalModelId) => {
     if (
       modelId === selectedModelRef.current ||
       isGenerating ||
@@ -471,7 +554,55 @@ export default function HomeScreen() {
       setModelStatus("error");
       setModelError(errorMessage(error));
     }
-  };
+  }, [isGenerating, modelStatus, voiceBusy]);
+
+  useEffect(() => {
+    changeModelRef.current = (modelId) => void changeModel(modelId);
+    reloadModelRef.current = () => void reloadModel();
+  }, [changeModel, reloadModel]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!hydratedRef.current || !isNativeInferenceAvailable()) return;
+      let active = true;
+      const syncSelectedModel = async () => {
+        try {
+          const savedModel = restoreLocalModelId(
+            await AsyncStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
+          );
+          if (!active) return;
+          if (savedModel !== selectedModelRef.current) {
+            changeModelRef.current(savedModel);
+            return;
+          }
+          const installedUri = await getVerifiedLocalModelUri(savedModel);
+          if (!active) return;
+          if (!installedUri && modelStatus !== "error") {
+            const previous = modelRef.current;
+            modelRef.current = null;
+            await previous?.release().catch(() => undefined);
+            if (!active) return;
+            setModelStatus("error");
+            setModelError(
+              `${getLocalModelOption(savedModel).label} non è installato. Scaricalo dalla sezione Aggiuntive.`,
+            );
+          } else if (
+            installedUri &&
+            modelStatus === "error" &&
+            /non è installato/i.test(modelError)
+          ) {
+            reloadModelRef.current();
+          }
+        } catch {
+          // Leave the existing model state unchanged if local storage is unavailable.
+        }
+      };
+      void syncSelectedModel();
+      return () => {
+        active = false;
+      };
+    }, [modelError, modelStatus]),
+  );
 
   const sendMessage = async (
     text = inputValue,
@@ -634,6 +765,10 @@ export default function HomeScreen() {
 
   const runWebSearch = async (question: string) => {
     if (!question.trim() || webSearchBusy || isGenerating) return;
+    if (!auth.isAuthenticated) {
+      setWebSearchError("Per usare la ricerca sul web devi prima accedere dal profilo.");
+      return;
+    }
     setWebSearchBusy(true);
     setWebSearchError("");
     try {
@@ -675,14 +810,33 @@ export default function HomeScreen() {
           : "#A6A5F4";
   const canSendMessage =
     modelStatus === "ready" || modelStatus === "unsupported";
+  const selectedModelMissing = /non è installato/i.test(modelError);
 
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: appearance.appBackground }]}
       edges={["top", "left", "right"]}
     >
+      {appearance.appBackgroundImageUri && (
+        <>
+          <Image
+            source={{ uri: appearance.appBackgroundImageUri }}
+            style={styles.fullscreenBackground}
+            resizeMode="cover"
+            accessible={false}
+          />
+          <View pointerEvents="none" style={styles.appBackgroundShade} />
+        </>
+      )}
       <KeyboardAvoidingView
-        style={[styles.screen, { backgroundColor: appearance.appBackground }]}
+        style={[
+          styles.screen,
+          {
+            backgroundColor: appearance.appBackgroundImageUri
+              ? "transparent"
+              : appearance.appBackground,
+          },
+        ]}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.header}>
@@ -704,6 +858,18 @@ export default function HomeScreen() {
               Fast and Sustainable AI
             </Text>
           </View>
+          <Pressable
+            onPress={() => router.push("/profile")}
+            style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Apri il profilo"
+          >
+            <Ionicons
+              name={auth.isAuthenticated ? "person-circle" : "person-circle-outline"}
+              size={21}
+              color={auth.isAuthenticated ? "#A6A5F4" : "#D7DCEC"}
+            />
+          </Pressable>
           <Pressable
             onPress={() => setHistoryVisible(true)}
             disabled={isGenerating || voiceBusy}
@@ -765,8 +931,16 @@ export default function HomeScreen() {
               {statusText}
             </Text>
             {modelStatus === "error" && (
-              <Pressable onPress={() => void reloadModel()}>
-                <Text style={styles.retryText}>Riprova</Text>
+              <Pressable
+                onPress={() =>
+                  selectedModelMissing
+                    ? router.push("/additional")
+                    : void reloadModel()
+                }
+              >
+                <Text style={styles.retryText}>
+                  {selectedModelMissing ? "Aggiuntive" : "Riprova"}
+                </Text>
               </Pressable>
             )}
           </View>
@@ -783,12 +957,26 @@ export default function HomeScreen() {
           )}
         </View>
 
-        <ScrollView
-          ref={scrollRef}
+        <View
           style={[
-            styles.messagesScroll,
+            styles.messagesSurface,
             { backgroundColor: appearance.chatBackground },
           ]}
+        >
+          {appearance.chatBackgroundImageUri && (
+            <>
+              <Image
+                source={{ uri: appearance.chatBackgroundImageUri }}
+                style={styles.chatBackgroundImage}
+                resizeMode="cover"
+                accessible={false}
+              />
+              <View pointerEvents="none" style={styles.chatBackgroundShade} />
+            </>
+          )}
+          <ScrollView
+          ref={scrollRef}
+          style={styles.messagesScroll}
           contentContainerStyle={
             messages.length === 0 ? styles.emptyContent : styles.messagesContent
           }
@@ -860,13 +1048,16 @@ export default function HomeScreen() {
               )}
             </View>
           )}
-        </ScrollView>
+          </ScrollView>
+        </View>
 
         <View
           style={[
             styles.composerArea,
             {
-              backgroundColor: appearance.appBackground,
+              backgroundColor: appearance.appBackgroundImageUri
+                ? "rgba(9, 15, 27, 0.78)"
+                : appearance.appBackground,
               paddingBottom: Math.max(insets.bottom, 10),
             },
           ]}
@@ -1011,6 +1202,10 @@ export default function HomeScreen() {
           setWebSearchError("");
         }}
         onSearch={(question) => void runWebSearch(question)}
+        onOpenProfile={() => {
+          setWebSearchVisible(false);
+          router.push("/profile");
+        }}
       />
       <ChatSettingsModal
         visible={settingsVisible}
@@ -1031,6 +1226,12 @@ export default function HomeScreen() {
         onNewChat={startNewChat}
         onDelete={confirmDeleteConversation}
       />
+      <AccountPromptModal
+        visible={accountPromptVisible}
+        error={accountPromptError}
+        onSignIn={signInFromPrompt}
+        onContinueOffline={continueOffline}
+      />
     </SafeAreaView>
   );
 }
@@ -1038,6 +1239,23 @@ export default function HomeScreen() {
 const styles = {
   safeArea: { flex: 1 as const, backgroundColor: "#090F1B" },
   screen: { flex: 1 as const, backgroundColor: "#090F1B" },
+  fullscreenBackground: {
+    position: "absolute" as const,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: "100%" as const,
+    height: "100%" as const,
+  },
+  appBackgroundShade: {
+    position: "absolute" as const,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(5, 9, 18, 0.54)",
+  },
   header: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
@@ -1114,7 +1332,25 @@ const styles = {
     paddingHorizontal: 3,
     paddingTop: 6,
   },
-  messagesScroll: { flex: 1 as const },
+  messagesSurface: { flex: 1 as const, overflow: "hidden" as const },
+  chatBackgroundImage: {
+    position: "absolute" as const,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: "100%" as const,
+    height: "100%" as const,
+  },
+  chatBackgroundShade: {
+    position: "absolute" as const,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(5, 9, 18, 0.63)",
+  },
+  messagesScroll: { flex: 1 as const, backgroundColor: "transparent" as const },
   emptyContent: {
     flexGrow: 1,
     justifyContent: "center" as const,

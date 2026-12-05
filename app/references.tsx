@@ -343,9 +343,10 @@ export default function ReferencesScreen() {
           <Text style={styles.paragraph}>
             Per eseguire i pesi serve un software compatibile. Sono disponibili
             una versione per <Text style={styles.strong}>PyTorch (.pt)</Text> e una in formato
-            <Text style={styles.strong}> GGUF (.gguf)</Text>. Nell’app OrionORT è incluso il file GGUF
-            30M; la versione PyTorch resta un formato distinto e non viene eseguita
-            automaticamente dall’app mobile.
+            <Text style={styles.strong}> GGUF (.gguf)</Text>. In OrionORT, Llama 3.2
+            1B Instruct e ORIONORT-lite 30M si scaricano separatamente da Aggiuntive:
+            i file GGUF non sono inclusi nell’APK. La versione PyTorch resta un formato
+            distinto e non viene eseguita automaticamente dall’app mobile.
           </Text>
           <View style={styles.formatRow}>
             <Tag>PyTorch · .pt</Tag>

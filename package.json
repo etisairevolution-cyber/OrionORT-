@@ -22,6 +22,7 @@
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
     "@expo/vector-icons": "^15.0.2",
+    "@noble/hashes": "1.8.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@tanstack/react-query": "^5.90.12",
     "@trpc/client": "11.7.2",
@@ -42,6 +43,7 @@
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
+    "expo-image-picker": "~58.0.10",
     "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.11",

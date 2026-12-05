@@ -1,7 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -20,7 +23,12 @@ import {
   type ChatAppearanceField,
   type ChatColorPreset,
 } from "@/lib/chat-appearance";
+import {
+  MAX_CHAT_BACKGROUND_BYTES,
+  saveChatBackgroundImage,
+} from "@/lib/chat-backgrounds";
 import { LOCAL_MODELS, type LocalModelId } from "@/lib/model-catalog";
+import { getInstalledLocalModels } from "@/lib/model-download";
 
 interface OpenSourceLicense {
   id: string;
@@ -56,7 +64,10 @@ interface ChatSettingsModalProps {
   modelId: LocalModelId;
   modelLoading: boolean;
   onChangeModel: (modelId: LocalModelId) => void;
-  onChangeAppearance: (field: ChatAppearanceField, color: string) => void;
+  onChangeAppearance: (
+    field: ChatAppearanceField,
+    value: string | null,
+  ) => void;
   onClose: () => void;
 }
 
@@ -116,6 +127,66 @@ function AppearancePalette({
   );
 }
 
+function BackgroundImageControl({
+  label,
+  uri,
+  busy,
+  onPick,
+  onClear,
+}: {
+  label: string;
+  uri: string | null;
+  busy: boolean;
+  onPick: () => void;
+  onClear: () => void;
+}) {
+  return (
+    <View style={styles.backgroundControl}>
+      {uri ? (
+        <Image source={{ uri }} style={styles.backgroundThumbnail} />
+      ) : (
+        <View style={styles.backgroundThumbnailEmpty}>
+          <Ionicons name="image-outline" size={18} color="#8994A8" />
+        </View>
+      )}
+      <View style={styles.backgroundCopy}>
+        <Text style={styles.backgroundTitle}>{label}</Text>
+        <Text style={styles.backgroundSubtitle}>
+          {uri ? "Salvata solo sul dispositivo" : "Nessuna foto selezionata"}
+        </Text>
+      </View>
+      {uri && (
+        <Pressable
+          onPress={onClear}
+          disabled={busy}
+          style={styles.backgroundIconButton}
+          accessibilityRole="button"
+          accessibilityLabel={`Rimuovi ${label.toLowerCase()}`}
+        >
+          <Ionicons name="trash-outline" size={16} color="#E9A1A9" />
+        </Pressable>
+      )}
+      <Pressable
+        onPress={onPick}
+        disabled={busy}
+        style={({ pressed }) => [
+          styles.backgroundPickButton,
+          busy && styles.modelChoiceDisabled,
+          pressed && !busy && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={`Scegli foto per ${label.toLowerCase()}`}
+      >
+        {busy ? (
+          <ActivityIndicator size="small" color="#C3C0FF" />
+        ) : (
+          <Ionicons name="images-outline" size={15} color="#C3C0FF" />
+        )}
+      </Pressable>
+    </View>
+  );
+}
+
 export function ChatSettingsModal({
   visible,
   appearance,
@@ -130,6 +201,66 @@ export function ChatSettingsModal({
   const [activeDocument, setActiveDocument] = useState<LegalDocument | null>(
     null,
   );
+  const [backgroundError, setBackgroundError] = useState("");
+  const [backgroundBusy, setBackgroundBusy] = useState<ChatAppearanceField | null>(
+    null,
+  );
+  const [installedModels, setInstalledModels] = useState<
+    Record<LocalModelId, boolean>
+  >({ llama: false, "orionort-lite": false });
+
+  useEffect(() => {
+    if (!visible || Platform.OS === "web") return;
+    let active = true;
+    void getInstalledLocalModels()
+      .then((installed) => {
+        if (active) setInstalledModels(installed);
+      })
+      .catch(() => {
+        if (active) setInstalledModels({ llama: false, "orionort-lite": false });
+      });
+    return () => {
+      active = false;
+    };
+  }, [visible]);
+
+  const pickBackground = async (field: ChatAppearanceField) => {
+    if (backgroundBusy) return;
+    setBackgroundError("");
+    setBackgroundBusy(field);
+    try {
+      if (Platform.OS === "web") {
+        throw new Error("La scelta delle foto è disponibile nell’app installata sul telefono.");
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: false,
+        quality: 1,
+      });
+      if (result.canceled || !result.assets[0]) return;
+      const asset = result.assets[0];
+      if (
+        typeof asset.fileSize === "number" &&
+        asset.fileSize > MAX_CHAT_BACKGROUND_BYTES
+      ) {
+        throw new Error("L’immagine supera il limite massimo di 10 MB.");
+      }
+      const saved = await saveChatBackgroundImage(
+        asset.uri,
+        asset.fileSize,
+        asset.mimeType,
+      );
+      onChangeAppearance(field, saved.uri);
+    } catch (error) {
+      setBackgroundError(
+        error instanceof Error
+          ? error.message
+          : "Non riesco a salvare l’immagine selezionata.",
+      );
+    } finally {
+      setBackgroundBusy(null);
+    }
+  };
 
   const handleRequestClose = () => {
     if (activeDocument) {
@@ -282,21 +413,25 @@ export function ChatSettingsModal({
                 <View style={styles.modelChoices}>
                   {LOCAL_MODELS.map((model) => {
                     const selected = model.id === modelId;
+                    const installed = installedModels[model.id];
+                    const disabled = modelLoading || !installed;
                     return (
                       <Pressable
                         key={model.id}
-                        onPress={() => onChangeModel(model.id)}
-                        disabled={modelLoading}
+                        onPress={() => {
+                          if (installed) onChangeModel(model.id);
+                        }}
+                        disabled={disabled}
                         style={({ pressed }) => [
                           styles.modelChoice,
                           selected && styles.modelChoiceSelected,
-                          modelLoading && styles.modelChoiceDisabled,
-                          pressed && !modelLoading && styles.pressed,
+                          disabled && styles.modelChoiceDisabled,
+                          pressed && !disabled && styles.pressed,
                         ]}
                         accessibilityRole="radio"
                         accessibilityState={{
                           selected,
-                          disabled: modelLoading,
+                          disabled,
                         }}
                       >
                         <View style={styles.modelChoiceCopy}>
@@ -304,7 +439,9 @@ export function ChatSettingsModal({
                             {model.label}
                           </Text>
                           <Text style={styles.modelChoiceDetail}>
-                            {model.detail}
+                            {installed
+                              ? model.detail
+                              : `${model.detail} · Scarica in Aggiuntive`}
                           </Text>
                         </View>
                         <Ionicons
@@ -337,8 +474,35 @@ export function ChatSettingsModal({
                   </Text>
                 </View>
                 <Text style={styles.appearanceDescription}>
-                  Scegli due tonalità scure, salvate solo su questo dispositivo.
+                  Scegli colori o foto dalla libreria. Ogni immagine viene
+                  copiata nello spazio privato del telefono e deve pesare al
+                  massimo 10 MB.
                 </Text>
+                <BackgroundImageControl
+                  label="Foto per lo sfondo app"
+                  uri={appearance.appBackgroundImageUri}
+                  busy={backgroundBusy === "appBackgroundImageUri"}
+                  onPick={() => void pickBackground("appBackgroundImageUri")}
+                  onClear={() => {
+                    setBackgroundError("");
+                    onChangeAppearance("appBackgroundImageUri", null);
+                  }}
+                />
+                <BackgroundImageControl
+                  label="Foto per l’area chat"
+                  uri={appearance.chatBackgroundImageUri}
+                  busy={backgroundBusy === "chatBackgroundImageUri"}
+                  onPick={() => void pickBackground("chatBackgroundImageUri")}
+                  onClear={() => {
+                    setBackgroundError("");
+                    onChangeAppearance("chatBackgroundImageUri", null);
+                  }}
+                />
+                {!!backgroundError && (
+                  <Text style={styles.backgroundError} accessibilityRole="alert">
+                    {backgroundError}
+                  </Text>
+                )}
                 <AppearancePalette
                   label="Sfondo app"
                   options={APP_BACKGROUND_PRESETS}
@@ -356,6 +520,37 @@ export function ChatSettingsModal({
                   }
                 />
               </View>
+
+              <Pressable
+                onPress={() => {
+                  onClose();
+                  router.push("/additional");
+                }}
+                style={styles.shortcutCard}
+                accessibilityRole="link"
+              >
+                <Ionicons name="download-outline" size={18} color="#55D6AC" />
+                <View style={styles.legalLinkCopy}>
+                  <Text style={styles.legalLinkTitle}>Aggiuntive</Text>
+                  <Text style={styles.legalLinkUrl}>Scarica e gestisci i modelli locali</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  onClose();
+                  router.push("/online");
+                }}
+                style={styles.shortcutCard}
+                accessibilityRole="link"
+              >
+                <Ionicons name="cloud-outline" size={18} color="#C3C0FF" />
+                <View style={styles.legalLinkCopy}>
+                  <Text style={styles.legalLinkTitle}>Modalità online</Text>
+                  <Text style={styles.legalLinkUrl}>Prossimamente</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+              </Pressable>
 
               <Pressable
                 onPress={() => setLicenseExpanded((expanded) => !expanded)}
@@ -382,9 +577,10 @@ export function ChatSettingsModal({
               {licenseExpanded && (
                 <View style={styles.licenseCard}>
                   <Text style={styles.licenseBody}>
-                    L’app include Llama 3.2 (1B Instruct) di Meta e
-                    ORIONORT-lite. La chat utilizza il modello selezionato nelle
-                    impostazioni.
+                    L’app permette di scaricare separatamente Llama 3.2 (1B
+                    Instruct) di Meta e ORIONORT-lite dalla sezione Aggiuntive.
+                    I file GGUF non sono inclusi nell’APK. La chat utilizza il
+                    modello selezionato nelle impostazioni.
                   </Text>
                   <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
                   <Text style={styles.licenseSubheading}>
@@ -705,6 +901,52 @@ const styles = {
     lineHeight: 16,
     marginTop: 6,
   },
+  backgroundControl: {
+    minHeight: 56,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 9,
+    marginTop: 11,
+    padding: 8,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#303B4E",
+    backgroundColor: "#141E2D",
+  },
+  backgroundThumbnail: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: "#0B1220",
+  },
+  backgroundThumbnailEmpty: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: "#0B1220",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  backgroundCopy: { flex: 1 },
+  backgroundTitle: { color: "#D9DEEA", fontSize: 10, fontWeight: "700" as const },
+  backgroundSubtitle: { color: "#8792A7", fontSize: 9, lineHeight: 13, marginTop: 3 },
+  backgroundIconButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: "#2A1D27",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  backgroundPickButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: "#272543",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  backgroundError: { color: "#FF9EA9", fontSize: 10, lineHeight: 15, marginTop: 8 },
   paletteGroup: { marginTop: 14 },
   paletteLabel: {
     color: "#D9DEEA",
@@ -786,6 +1028,18 @@ const styles = {
     gap: 10,
   },
   legalLinkCopy: { flex: 1 },
+  shortcutCard: {
+    minHeight: 52,
+    marginTop: 9,
+    paddingHorizontal: 12,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#303B4E",
+    backgroundColor: "#141E2D",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 10,
+  },
   legalLinkTitle: {
     color: "#E7EAF4",
     fontSize: 12,

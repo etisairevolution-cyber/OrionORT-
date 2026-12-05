@@ -6,12 +6,30 @@ import {
   buildWebSearchPrompt,
   type WebSearchResult,
 } from "../lib/web-search";
+import {
+  getJinaUsageDate,
+  JINA_DAILY_SEARCH_LIMIT,
+  JINA_QUOTA_TIME_ZONE,
+} from "../server/db";
 
 const results: WebSearchResult[] = Array.from({ length: 7 }, (_, index) => ({
   title: `Fonte ${index + 1}`,
   url: `https://example.com/${index + 1}`,
   content: `Contenuto della pagina ${index + 1}`,
 }));
+
+describe("Jina daily quota", () => {
+  it("uses a 20-search allowance and the Europe/Rome calendar date", () => {
+    expect(JINA_DAILY_SEARCH_LIMIT).toBe(20);
+    expect(JINA_QUOTA_TIME_ZONE).toBe("Europe/Rome");
+    expect(getJinaUsageDate(new Date("2026-12-05T23:30:00.000Z"))).toBe(
+      "2026-12-06",
+    );
+    expect(getJinaUsageDate(new Date("2026-07-01T22:30:00.000Z"))).toBe(
+      "2026-07-02",
+    );
+  });
+});
 
 describe("web search context", () => {
   it("preserves the exact question and includes short excerpts from up to five results", () => {

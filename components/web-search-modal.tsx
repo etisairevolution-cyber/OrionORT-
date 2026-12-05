@@ -18,6 +18,7 @@ interface WebSearchModalProps {
   error: string;
   onClose: () => void;
   onSearch: (question: string) => void;
+  onOpenProfile: () => void;
 }
 
 export function WebSearchModal({
@@ -26,6 +27,7 @@ export function WebSearchModal({
   error,
   onClose,
   onSearch,
+  onOpenProfile,
 }: WebSearchModalProps) {
   const insets = useSafeAreaInsets();
   const [question, setQuestion] = useState("");
@@ -101,7 +103,20 @@ export function WebSearchModal({
           {!!error && (
             <View style={styles.errorBox} accessibilityRole="alert">
               <Ionicons name="alert-circle-outline" size={17} color="#FF9BA6" />
-              <Text style={styles.errorText}>{error}</Text>
+              <View style={styles.errorCopy}>
+                <Text style={styles.errorText}>{error}</Text>
+                {/accedere|accedi/i.test(error) && (
+                  <Pressable
+                    onPress={onOpenProfile}
+                    style={styles.profileLink}
+                    accessibilityRole="link"
+                    accessibilityLabel="Apri il profilo per accedere"
+                  >
+                    <Text style={styles.profileLinkText}>Apri il profilo</Text>
+                    <Ionicons name="arrow-forward" size={13} color="#C3C0FF" />
+                  </Pressable>
+                )}
+              </View>
             </View>
           )}
           <View style={styles.actions}>
@@ -235,7 +250,16 @@ const styles = {
     borderColor: "#69414B",
     backgroundColor: "#281A22",
   },
-  errorText: { flex: 1, color: "#FFB4BC", fontSize: 11, lineHeight: 16 },
+  errorCopy: { flex: 1 },
+  errorText: { color: "#FFB4BC", fontSize: 11, lineHeight: 16 },
+  profileLink: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 5,
+    alignSelf: "flex-start" as const,
+    marginTop: 7,
+  },
+  profileLinkText: { color: "#C3C0FF", fontSize: 11, fontWeight: "700" as const },
   actions: {
     flexDirection: "row" as const,
     justifyContent: "flex-end" as const,

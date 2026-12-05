@@ -12,27 +12,6 @@ const { pipeline } = require("node:stream/promises");
 
 const BUNDLED_MODELS = [
   {
-    label: "Llama 3.2 1B Instruct",
-    filename: "llama-3.2-1b-instruct-q4_k_m.gguf",
-    url: "https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/39ba0224812e8139187a155573a27d1004ef716f/llama-3.2-1b-instruct-q4_k_m.gguf",
-    bytes: 807690656,
-    sha256: "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3",
-  },
-  {
-    label: "ORIONORT-lite",
-    filename: "orionort-lite.gguf",
-    sourceParts: [
-      "assets/models/orionort-lite.gguf.chunk-aa",
-      "assets/models/orionort-lite.gguf.chunk-ab",
-      "assets/models/orionort-lite.gguf.chunk-ac",
-      "assets/models/orionort-lite.gguf.chunk-ad",
-      "assets/models/orionort-lite.gguf.chunk-ae",
-      "assets/models/orionort-lite.gguf.chunk-af",
-    ],
-    bytes: 119993760,
-    sha256: "694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684",
-  },
-  {
     label: "Whisper tiny multilingue",
     filename: "ggml-tiny-q5_1.bin",
     url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/f281eb45af861ab5e5297d23694b7d46e090c02c/ggml-tiny-q5_1.bin",
@@ -195,6 +174,39 @@ async function ensureBundledAsset(projectRoot, model) {
   }
 }
 
+async function removeBundledGgufAssets(projectRoot) {
+  const assetsRoot = path.join(
+    projectRoot,
+    "android",
+    "app",
+    "src",
+    "main",
+    "assets",
+  );
+
+  async function visit(directory) {
+    let entries;
+    try {
+      entries = await fs.readdir(directory, { withFileTypes: true });
+    } catch (error) {
+      if (error && error.code === "ENOENT") return;
+      throw error;
+    }
+
+    for (const entry of entries) {
+      const target = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        await visit(target);
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".gguf")) {
+        await fs.rm(target, { force: true });
+        console.log(`Rimosso GGUF residuo dagli asset Android: ${target}`);
+      }
+    }
+  }
+
+  await visit(assetsRoot);
+}
+
 async function ensureWhisperProguardRule(projectRoot) {
   const proguardPath = path.join(
     projectRoot,
@@ -318,6 +330,7 @@ module.exports = function withBundledModel(config) {
     async (modConfig) => {
       const projectRoot = modConfig.modRequest.projectRoot;
       await ensureOrionOrtLiteNativeSupport(projectRoot);
+      await removeBundledGgufAssets(projectRoot);
       for (const model of BUNDLED_MODELS) {
         await ensureBundledAsset(projectRoot, model);
       }

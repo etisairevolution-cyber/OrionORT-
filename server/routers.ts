@@ -3,6 +3,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { protectedProcedure } from "./_core/trpc";
+import { consumeJinaSearch, getJinaDailyUsage } from "./db";
 
 interface JinaSearchEntry {
   title?: unknown;
@@ -94,7 +96,17 @@ export const appRouter = router({
   }),
 
   webSearch: router({
-    search: publicProcedure
+    usage: protectedProcedure.query(async ({ ctx }) => {
+      try {
+        return await getJinaDailyUsage(ctx.user.id);
+      } catch {
+        throw new TRPCError({
+          code: "SERVICE_UNAVAILABLE",
+          message: "La quota di ricerca non è al momento disponibile.",
+        });
+      }
+    }),
+    search: protectedProcedure
       .input(z.object({ question: z.string().min(1).max(1000) }))
       .mutation(async ({ input, ctx }) => {
         enforceSearchRateLimit(
@@ -105,6 +117,23 @@ export const appRouter = router({
           throw new TRPCError({
             code: "SERVICE_UNAVAILABLE",
             message: "La ricerca web non è configurata sul server.",
+          });
+        }
+
+        let quota;
+        try {
+          quota = await consumeJinaSearch(ctx.user.id);
+        } catch {
+          throw new TRPCError({
+            code: "SERVICE_UNAVAILABLE",
+            message: "La quota di ricerca non è al momento disponibile.",
+          });
+        }
+        if (!quota.allowed) {
+          throw new TRPCError({
+            code: "TOO_MANY_REQUESTS",
+            message:
+              "Hai esaurito le 20 ricerche web di oggi. La quota si rinnova a mezzanotte, ora italiana.",
           });
         }
 
@@ -189,7 +218,7 @@ export const appRouter = router({
           });
         }
 
-        return { query: input.question, results };
+        return { query: input.question, results, usage: quota };
       }),
   }),
 

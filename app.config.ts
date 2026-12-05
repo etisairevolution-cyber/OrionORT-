@@ -115,6 +115,14 @@ const config: ExpoConfig & { logoUrl: string } = {
       },
     ],
     [
+      "expo-image-picker",
+      {
+        photosPermission:
+          "OrionORT usa la libreria solo per impostare uno sfondo privato sul dispositivo.",
+        cameraPermission: false,
+      },
+    ],
+    [
       "expo-video",
       {
         supportsBackgroundPlayback: true,
