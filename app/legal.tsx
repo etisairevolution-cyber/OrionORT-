@@ -33,6 +33,7 @@ type LicenseCatalog = {
   novaLicense: {
     title: string;
     sourceUrl: string;
+    copyright: string;
     text: string;
   };
   novaModelNotice: {
@@ -159,7 +160,8 @@ const COPY = {
     thirdPartyLead:
       "I testi originali qui sotto sono separati dalle condizioni OrionORT. Controlla le fonti ufficiali per eventuali aggiornamenti.",
     metaPolicy: "Apri la Acceptable Use Policy ufficiale di Meta",
-    fullMetaLicense: "Leggi il testo integrale della Llama 3.2 Community License",
+    fullMetaLicense:
+      "Leggi il testo integrale della Llama 3.2 Community License",
     sourceTitle: "Riferimenti normativi ufficiali UE",
     sourceLead:
       "Questi collegamenti sono riferimenti per la revisione, non attestano da soli la conformità dell’app o del suo titolare.",
@@ -289,7 +291,9 @@ function DocumentSection({
 }) {
   return (
     <View style={styles.documentSection}>
-      <Text style={styles.sectionNumber}>{String(index + 1).padStart(2, "0")}</Text>
+      <Text style={styles.sectionNumber}>
+        {String(index + 1).padStart(2, "0")}
+      </Text>
       <View style={styles.sectionCopy}>
         <Text style={styles.sectionTitle}>{title}</Text>
         <Text style={styles.bodyText}>{body}</Text>
@@ -320,7 +324,10 @@ export default function LegalPage() {
     >
       <View style={styles.container}>
         <View style={styles.topBar}>
-          <Pressable onPress={() => router.replace("/")} style={styles.backButton}>
+          <Pressable
+            onPress={() => router.replace("/")}
+            style={styles.backButton}
+          >
             <Text style={styles.backText}>← {copy.back}</Text>
           </Pressable>
           <View style={styles.languageSwitch} accessibilityRole="tablist">
@@ -476,7 +483,12 @@ export default function LegalPage() {
                   ORIONORT-Nova · 4B · Apache 2.0
                 </Text>
                 <Text style={styles.thirdPartyMeta}>
-                  4.022.468.096 parametri · {CATALOG.novaModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {CATALOG.novaModelNotice.sha256}
+                  4.022.468.096 parametri ·{" "}
+                  {CATALOG.novaModelNotice.bytes.toLocaleString("it-IT")} byte ·
+                  SHA-256 {CATALOG.novaModelNotice.sha256}
+                </Text>
+                <Text style={styles.copyright}>
+                  {CATALOG.novaLicense.copyright}
                 </Text>
               </View>
               <Pressable
@@ -495,7 +507,11 @@ export default function LegalPage() {
               </Pressable>
             </View>
             <Text style={styles.bodyText}>
-              Metadati upstream: {CATALOG.novaModelNotice.upstreamName}. È una nota di provenienza tecnica e licenza, non un’affiliazione o una dichiarazione di prodotto ufficiale. {CATALOG.novaModelNotice.modificationNotice} {CATALOG.novaModelNotice.relationshipNotice}
+              Metadati upstream: {CATALOG.novaModelNotice.upstreamName}. È una
+              nota di provenienza tecnica e licenza, non un’affiliazione o una
+              dichiarazione di prodotto ufficiale.{" "}
+              {CATALOG.novaModelNotice.modificationNotice}{" "}
+              {CATALOG.novaModelNotice.relationshipNotice}
             </Text>
             {expandedLicenses.includes("nova-apache") && (
               <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>
@@ -627,7 +643,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#27304A",
   },
-  languageOption: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 12 },
+  languageOption: {
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
   languageSelected: { backgroundColor: "#3945B8" },
   languageText: { color: "#AAB5CD", fontSize: 12, fontWeight: "700" },
   languageTextSelected: { color: "#FFFFFF" },
@@ -659,9 +679,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 9,
   },
-  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#F1B644" },
-  draftLabel: { color: "#FFD98A", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
-  draftDescription: { color: "#F2DDB5", fontSize: 14, lineHeight: 21, marginTop: -8 },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#F1B644",
+  },
+  draftLabel: {
+    color: "#FFD98A",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  draftDescription: {
+    color: "#F2DDB5",
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: -8,
+  },
   ownerCard: {
     padding: 18,
     borderRadius: 18,
@@ -680,8 +715,18 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   documentHeader: { gap: 8, paddingBottom: 8 },
-  documentKicker: { color: "#9B98FF", fontSize: 11, fontWeight: "800", letterSpacing: 1.7 },
-  documentTitle: { color: "#F3F5FF", fontSize: 22, lineHeight: 29, fontWeight: "800" },
+  documentKicker: {
+    color: "#9B98FF",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.7,
+  },
+  documentTitle: {
+    color: "#F3F5FF",
+    fontSize: 22,
+    lineHeight: 29,
+    fontWeight: "800",
+  },
   documentLead: { color: "#AEB8D0", fontSize: 14, lineHeight: 22 },
   documentSection: {
     flexDirection: "row",
@@ -690,9 +735,19 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#222B42",
   },
-  sectionNumber: { color: "#777ED0", fontSize: 12, fontWeight: "800", paddingTop: 2 },
+  sectionNumber: {
+    color: "#777ED0",
+    fontSize: 12,
+    fontWeight: "800",
+    paddingTop: 2,
+  },
   sectionCopy: { flex: 1, gap: 6 },
-  sectionTitle: { color: "#E5E9F7", fontSize: 15, lineHeight: 21, fontWeight: "700" },
+  sectionTitle: {
+    color: "#E5E9F7",
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: "700",
+  },
   bodyText: { color: "#B9C3D7", fontSize: 14, lineHeight: 22 },
   linkButton: {
     flexDirection: "row",
@@ -706,7 +761,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#303B5C",
   },
-  linkButtonText: { flex: 1, color: "#DDE3FF", fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  linkButtonText: {
+    flex: 1,
+    color: "#DDE3FF",
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600",
+  },
   linkArrow: { color: "#A8A4FF", fontSize: 18, fontWeight: "700" },
   thirdPartyCard: {
     padding: 15,
@@ -723,7 +784,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   thirdPartyCopy: { flex: 1, gap: 5 },
-  thirdPartyTitle: { color: "#E9EDFF", fontSize: 14, fontWeight: "700", lineHeight: 20 },
+  thirdPartyTitle: {
+    color: "#E9EDFF",
+    fontSize: 14,
+    fontWeight: "700",
+    lineHeight: 20,
+  },
   thirdPartyMeta: { color: "#9BA7C2", fontSize: 12, lineHeight: 18 },
   copyright: { color: "#AAB5CD", fontSize: 11, lineHeight: 16 },
   smallAction: {
@@ -757,5 +823,10 @@ const styles = StyleSheet.create({
     gap: 13,
   },
   footerText: { color: "#929DB4", fontSize: 12, lineHeight: 19 },
-  footerBrand: { color: "#6E7891", fontSize: 10, fontWeight: "800", letterSpacing: 1.4 },
+  footerBrand: {
+    color: "#6E7891",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.4,
+  },
 });

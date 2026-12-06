@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 interface OpenSourceLicense {
@@ -19,7 +21,12 @@ interface LicenseCatalog {
     text: string;
   };
   acceptableUsePolicyUrl: string;
-  novaLicense: { title: string; sourceUrl: string; text: string };
+  novaLicense: {
+    title: string;
+    sourceUrl: string;
+    copyright: string;
+    text: string;
+  };
   novaModelNotice: {
     displayName: string;
     parameters: number;
@@ -80,21 +87,35 @@ describe("model and open-source license catalog", () => {
   it("retains Nova provenance, Apache 2.0, integrity and non-endorsement notices", () => {
     expect(catalog.novaLicense.title).toBe("Apache License, Version 2.0");
     expect(catalog.novaLicense.sourceUrl).toBe(
-      "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/LICENSE",
     );
+    expect(catalog.novaLicense.copyright).toBe("Copyright 2024 Alibaba Cloud");
     expect(catalog.novaLicense.text).toContain(
       "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
     );
     expect(catalog.novaLicense.text).toContain("END OF TERMS AND CONDITIONS");
+    expect(catalog.novaLicense.text).toContain("Copyright 2024 Alibaba Cloud");
+    expect(catalog.novaLicense.text).toContain(
+      "9. Accepting Warranty or Additional Liability.",
+    );
+    expect(
+      readFileSync(
+        resolve(process.cwd(), "docs/licenses/Apache-2.0.txt"),
+        "utf8",
+      ),
+    ).toBe(catalog.novaLicense.text);
     expect(catalog.novaModelNotice).toMatchObject({
       displayName: "ORIONORT-Nova · 4B",
       parameters: 4022468096,
       bytes: 2497280736,
-      sha256: "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+      sha256:
+        "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
       upstreamName: "Qwen3 4B Instruct 2507",
       upstreamLicense: "Apache-2.0",
     });
-    expect(catalog.novaModelNotice.modificationNotice).toMatch(/senza modifiche/i);
+    expect(catalog.novaModelNotice.modificationNotice).toMatch(
+      /senza modifiche/i,
+    );
     expect(catalog.novaModelNotice.relationshipNotice).toMatch(
       /non è presentato come prodotto ufficiale/i,
     );
@@ -109,8 +130,12 @@ describe("model and open-source license catalog", () => {
     expect(notice).toContain(catalog.llamaLicense.text.trim());
     expect(notice).toContain(catalog.acceptableUsePolicyUrl);
     expect(notice).toContain(catalog.novaLicense.text.trim());
+    expect(notice).toContain(catalog.novaLicense.copyright);
     expect(notice).toContain(catalog.novaModelNotice.sha256);
     expect(notice).toContain(catalog.novaModelNotice.upstreamName);
+    expect(notice).toContain("not an official product");
+    expect(notice).toContain("Qwen, UTTER, or EuroLLM");
+    expect(notice).toContain("No responsibility for OrionORT or its outputs");
 
     for (const entry of catalog.openSource) {
       expect(notice).toContain(entry.text.trim());

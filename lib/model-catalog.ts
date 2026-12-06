@@ -42,7 +42,8 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
   {
     id: "orionort-nova",
     label: "ORIONORT-Nova · 4B",
-    detail: "4.022.468.096 parametri · Apache 2.0 · download separato, offline dopo l’installazione",
+    detail:
+      "Q4_K_M · 4.022.468.096 parametri · Apache 2.0 · contesto app 4096 token · download separato",
     filename: "orionort-nova-4b.gguf",
     bytes: 2497280736,
     downloadUrl:

@@ -230,8 +230,10 @@ function createNoticeText(catalog) {
   if (
     !catalog?.llamaLicense?.text ||
     !catalog?.novaLicense?.text ||
+    !catalog?.novaLicense?.copyright ||
     !catalog?.novaModelNotice?.upstreamName ||
     !catalog?.novaModelNotice?.sha256 ||
+    !catalog?.novaModelNotice?.relationshipNotice ||
     !catalog.acceptableUsePolicyUrl ||
     !Array.isArray(catalog.openSource) ||
     catalog.openSource.some((entry) => !entry?.text || !entry?.copyright)
@@ -243,9 +245,10 @@ function createNoticeText(catalog) {
     [
       "ORIONORT-NOVA MODEL NOTICE",
       `${catalog.novaModelNotice.displayName} contains ${catalog.novaModelNotice.parameters.toLocaleString("en-US")} parameters and is distributed as a separate download (${catalog.novaModelNotice.bytes} bytes; SHA-256 ${catalog.novaModelNotice.sha256}).`,
-      `The GGUF metadata identifies the upstream model as ${catalog.novaModelNotice.upstreamName}. This provenance and license attribution does not indicate affiliation, endorsement, or an official product. No responsibility for OrionORT or its outputs is attributed to the upstream authors.`,
+      `The GGUF metadata identifies the upstream model as ${catalog.novaModelNotice.upstreamName}. This is technical provenance and license attribution only. ORIONORT-Nova is not an official product of, affiliated with, or endorsed by Qwen, UTTER, or EuroLLM. No responsibility for OrionORT or its outputs is attributed to those parties or authors.`,
       catalog.novaModelNotice.modificationNotice,
       `Upstream license declared in GGUF metadata: ${catalog.novaModelNotice.upstreamLicense} (${catalog.novaModelNotice.upstreamLicenseUrl}).`,
+      catalog.novaLicense.copyright,
       "",
       catalog.novaLicense.text.trim(),
     ].join("\n"),
