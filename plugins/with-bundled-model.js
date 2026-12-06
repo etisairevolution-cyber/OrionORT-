@@ -229,6 +229,9 @@ async function ensureWhisperProguardRule(projectRoot) {
 function createNoticeText(catalog) {
   if (
     !catalog?.llamaLicense?.text ||
+    !catalog?.novaLicense?.text ||
+    !catalog?.novaModelNotice?.upstreamName ||
+    !catalog?.novaModelNotice?.sha256 ||
     !catalog.acceptableUsePolicyUrl ||
     !Array.isArray(catalog.openSource) ||
     catalog.openSource.some((entry) => !entry?.text || !entry?.copyright)
@@ -237,6 +240,15 @@ function createNoticeText(catalog) {
   }
 
   const sections = [
+    [
+      "ORIONORT-NOVA MODEL NOTICE",
+      `${catalog.novaModelNotice.displayName} contains ${catalog.novaModelNotice.parameters.toLocaleString("en-US")} parameters and is distributed as a separate download (${catalog.novaModelNotice.bytes} bytes; SHA-256 ${catalog.novaModelNotice.sha256}).`,
+      `The GGUF metadata identifies the upstream model as ${catalog.novaModelNotice.upstreamName}. This provenance and license attribution does not indicate affiliation, endorsement, or an official product. No responsibility for OrionORT or its outputs is attributed to the upstream authors.`,
+      catalog.novaModelNotice.modificationNotice,
+      `Upstream license declared in GGUF metadata: ${catalog.novaModelNotice.upstreamLicense} (${catalog.novaModelNotice.upstreamLicenseUrl}).`,
+      "",
+      catalog.novaLicense.text.trim(),
+    ].join("\n"),
     [
       "ORIONORT-LITE MODEL NOTICE",
       "The ORIONORT-lite GGUF file was supplied for inclusion in OrionORT. Its GGUF metadata does not declare a license. Verify redistribution rights with the model rights holder.",

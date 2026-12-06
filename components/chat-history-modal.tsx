@@ -12,6 +12,8 @@ interface ChatHistoryModalProps {
   onClose: () => void;
   onSelect: (conversationId: string) => void;
   onNewChat: () => void;
+  onOpenSettings: () => void;
+  settingsDisabled?: boolean;
   onDelete: (conversationId: string) => void;
 }
 
@@ -36,6 +38,8 @@ export function ChatHistoryModal({
   onClose,
   onSelect,
   onNewChat,
+  onOpenSettings,
+  settingsDisabled = false,
   onDelete,
 }: ChatHistoryModalProps) {
   const sortedConversations = [...conversations].sort(
@@ -52,7 +56,7 @@ export function ChatHistoryModal({
       <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
         <View style={styles.header}>
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>LE TUE CONVERSAZIONI</Text>
+            <Text style={styles.eyebrow}>CRONOLOGIA · IMPOSTAZIONI</Text>
             <Text style={styles.title}>Chat</Text>
           </View>
           <Pressable
@@ -138,20 +142,36 @@ export function ChatHistoryModal({
           )}
         </ScrollView>
 
-        <Pressable
-          onPress={onNewChat}
-          disabled={disabled}
-          style={({ pressed }) => [
-            styles.newChatButton,
-            disabled && styles.disabled,
-            pressed && styles.pressed,
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel="Crea nuova chat"
-        >
-          <Ionicons name="create-outline" size={22} color="#11131A" />
-          <Text style={styles.newChatText}>Nuova chat</Text>
-        </Pressable>
+        <View style={styles.menuActions}>
+          <Pressable
+            onPress={onNewChat}
+            disabled={disabled}
+            style={({ pressed }) => [
+              styles.newChatButton,
+              disabled && styles.disabled,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Crea nuova chat"
+          >
+            <Ionicons name="create-outline" size={19} color="#11131A" />
+            <Text style={styles.newChatText}>Nuova chat</Text>
+          </Pressable>
+          <Pressable
+            onPress={onOpenSettings}
+            disabled={disabled || settingsDisabled}
+            style={({ pressed }) => [
+              styles.settingsButton,
+              (disabled || settingsDisabled) && styles.disabled,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Apri impostazioni chat"
+          >
+            <Ionicons name="settings-outline" size={18} color="#D9DEEA" />
+            <Text style={styles.settingsText}>Impostazioni</Text>
+          </Pressable>
+        </View>
         <View style={styles.footer}>
           <Ionicons name="phone-portrait-outline" size={13} color="#657188" />
           <Text style={styles.footerText}>
@@ -254,17 +274,31 @@ const styles = {
     textAlign: "center" as const,
     marginTop: 6,
   },
+  menuActions: { flexDirection: "row" as const, gap: 9, marginTop: 12 },
   newChatButton: {
-    minHeight: 58,
+    minHeight: 54,
+    flex: 1,
     borderRadius: 20,
     backgroundColor: "#FFD43B",
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: "center" as const,
     gap: 11,
-    marginTop: 12,
   },
-  newChatText: { color: "#11131A", fontSize: 16, fontWeight: "700" as const },
+  newChatText: { color: "#11131A", fontSize: 14, fontWeight: "700" as const },
+  settingsButton: {
+    minHeight: 54,
+    flex: 1,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: "#344056",
+    backgroundColor: "#182235",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    gap: 8,
+  },
+  settingsText: { color: "#D9DEEA", fontSize: 13, fontWeight: "700" as const },
   disabled: { opacity: 0.4 },
   footer: {
     flexDirection: "row" as const,

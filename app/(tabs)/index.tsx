@@ -811,16 +811,30 @@ export default function HomeScreen() {
   const canSendMessage =
     modelStatus === "ready" || modelStatus === "unsupported";
   const selectedModelMissing = /non è installato/i.test(modelError);
+  const fullScreenWallpaperUri =
+    appearance.chatBackgroundImageUri ?? appearance.appBackgroundImageUri;
+
+  const openSettingsFromMenu = () => {
+    setHistoryVisible(false);
+    setTimeout(() => setSettingsVisible(true), 300);
+  };
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: appearance.appBackground }]}
+      style={[
+        styles.safeArea,
+        {
+          backgroundColor: fullScreenWallpaperUri
+            ? "transparent"
+            : appearance.appBackground,
+        },
+      ]}
       edges={["top", "left", "right"]}
     >
-      {appearance.appBackgroundImageUri && (
+      {fullScreenWallpaperUri && (
         <>
           <Image
-            source={{ uri: appearance.appBackgroundImageUri }}
+            source={{ uri: fullScreenWallpaperUri }}
             style={styles.fullscreenBackground}
             resizeMode="cover"
             accessible={false}
@@ -832,7 +846,7 @@ export default function HomeScreen() {
         style={[
           styles.screen,
           {
-            backgroundColor: appearance.appBackgroundImageUri
+            backgroundColor: fullScreenWallpaperUri
               ? "transparent"
               : appearance.appBackground,
           },
@@ -872,18 +886,6 @@ export default function HomeScreen() {
           </Pressable>
           <Pressable
             onPress={() => setHistoryVisible(true)}
-            disabled={isGenerating || voiceBusy}
-            style={({ pressed }) => [
-              styles.headerButton,
-              (isGenerating || voiceBusy) && styles.headerButtonDisabled,
-              pressed && styles.pressed,
-            ]}
-            accessibilityLabel="Apri cronologia chat"
-          >
-            <Ionicons name="time-outline" size={20} color="#D7DCEC" />
-          </Pressable>
-          <Pressable
-            onPress={() => setSettingsVisible(true)}
             disabled={isGenerating || voiceBusy || modelStatus === "loading"}
             style={({ pressed }) => [
               styles.headerButton,
@@ -891,21 +893,10 @@ export default function HomeScreen() {
                 styles.headerButtonDisabled,
               pressed && styles.pressed,
             ]}
-            accessibilityLabel="Apri impostazioni chat"
+            accessibilityRole="button"
+            accessibilityLabel="Apri menu chat: cronologia, impostazioni e nuova chat"
           >
-            <Ionicons name="settings-outline" size={20} color="#D7DCEC" />
-          </Pressable>
-          <Pressable
-            onPress={startNewChat}
-            disabled={isGenerating || voiceBusy}
-            style={({ pressed }) => [
-              styles.headerButton,
-              (isGenerating || voiceBusy) && styles.headerButtonDisabled,
-              pressed && styles.pressed,
-            ]}
-            accessibilityLabel="Nuova chat"
-          >
-            <Ionicons name="add" size={23} color="#D7DCEC" />
+            <Ionicons name="menu-outline" size={23} color="#D7DCEC" />
           </Pressable>
         </View>
 
@@ -960,20 +951,13 @@ export default function HomeScreen() {
         <View
           style={[
             styles.messagesSurface,
-            { backgroundColor: appearance.chatBackground },
+            {
+              backgroundColor: appearance.chatBackgroundImageUri
+                ? "transparent"
+                : appearance.chatBackground,
+            },
           ]}
         >
-          {appearance.chatBackgroundImageUri && (
-            <>
-              <Image
-                source={{ uri: appearance.chatBackgroundImageUri }}
-                style={styles.chatBackgroundImage}
-                resizeMode="cover"
-                accessible={false}
-              />
-              <View pointerEvents="none" style={styles.chatBackgroundShade} />
-            </>
-          )}
           <ScrollView
           ref={scrollRef}
           style={styles.messagesScroll}
@@ -1055,9 +1039,11 @@ export default function HomeScreen() {
           style={[
             styles.composerArea,
             {
-              backgroundColor: appearance.appBackgroundImageUri
-                ? "rgba(9, 15, 27, 0.78)"
-                : appearance.appBackground,
+              backgroundColor: appearance.chatBackgroundImageUri
+                ? "transparent"
+                : appearance.appBackgroundImageUri
+                  ? "rgba(9, 15, 27, 0.78)"
+                  : appearance.appBackground,
               paddingBottom: Math.max(insets.bottom, 10),
             },
           ]}
@@ -1167,7 +1153,9 @@ export default function HomeScreen() {
           <Text style={styles.footerAttribution} numberOfLines={1}>
             {selectedModelId === "llama"
               ? "Built with Llama · 3.2 1B Instruct"
-              : "ORIONORT-lite · modello locale"}
+              : selectedModelId === "orionort-lite"
+                ? "ORIONORT-lite · modello locale"
+                : "ORIONORT-Nova · 4B · modello locale"}
           </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
@@ -1182,13 +1170,6 @@ export default function HomeScreen() {
                 ? "Cronologia non salvata · controlla lo spazio disponibile"
                 : "Offline per progettazione · cronologia solo su questo dispositivo"}
             </Text>
-            <Pressable
-              onPress={() => setHistoryVisible(true)}
-              style={styles.footerHistory}
-              accessibilityLabel="Apri cronologia chat"
-            >
-              <Text style={styles.footerHistoryText}>Cronologia</Text>
-            </Pressable>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -1224,6 +1205,8 @@ export default function HomeScreen() {
         onClose={() => setHistoryVisible(false)}
         onSelect={selectConversation}
         onNewChat={startNewChat}
+        onOpenSettings={openSettingsFromMenu}
+        settingsDisabled={modelStatus === "loading"}
         onDelete={confirmDeleteConversation}
       />
       <AccountPromptModal
@@ -1333,23 +1316,6 @@ const styles = {
     paddingTop: 6,
   },
   messagesSurface: { flex: 1 as const, overflow: "hidden" as const },
-  chatBackgroundImage: {
-    position: "absolute" as const,
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: "100%" as const,
-    height: "100%" as const,
-  },
-  chatBackgroundShade: {
-    position: "absolute" as const,
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: "rgba(5, 9, 18, 0.63)",
-  },
   messagesScroll: { flex: 1 as const, backgroundColor: "transparent" as const },
   emptyContent: {
     flexGrow: 1,
@@ -1521,11 +1487,5 @@ const styles = {
   },
   footerText: { flex: 1, color: "#68758A", fontSize: 10 },
   footerErrorText: { color: "#FF8290" },
-  footerHistory: { paddingVertical: 4, paddingLeft: 4 },
-  footerHistoryText: {
-    color: "#A6A5F4",
-    fontSize: 10,
-    fontWeight: "700" as const,
-  },
   pressed: { opacity: 0.74 },
 };

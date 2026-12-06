@@ -1,4 +1,4 @@
-export type LocalModelId = "llama" | "orionort-lite";
+export type LocalModelId = "llama" | "orionort-lite" | "orionort-nova";
 
 export interface LocalModelOption {
   id: LocalModelId;
@@ -9,6 +9,7 @@ export interface LocalModelOption {
   downloadUrl: string;
   sha256: string;
   contextSize: number;
+  parameters?: number;
 }
 
 export const MODEL_SELECTION_STORAGE_KEY = "orionort.model-selection.v1";
@@ -36,11 +37,26 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
       "https://llamachat-8pqom7fb.manus.space/manus-storage/public/orionort-lite-30m-download_6ada95be.gguf",
     sha256: "694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684",
     contextSize: 512,
+    parameters: 29994281,
+  },
+  {
+    id: "orionort-nova",
+    label: "ORIONORT-Nova · 4B",
+    detail: "4.022.468.096 parametri · Apache 2.0 · download separato, offline dopo l’installazione",
+    filename: "orionort-nova-4b.gguf",
+    bytes: 2497280736,
+    downloadUrl:
+      "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/CJRuVysoHRaAVuxr",
+    sha256: "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+    contextSize: 4096,
+    parameters: 4022468096,
   },
 ];
 
 export function restoreLocalModelId(value: string | null): LocalModelId {
-  return value === "orionort-lite" ? "orionort-lite" : DEFAULT_LOCAL_MODEL_ID;
+  return value === "orionort-lite" || value === "orionort-nova"
+    ? value
+    : DEFAULT_LOCAL_MODEL_ID;
 }
 
 export function getLocalModelOption(modelId: LocalModelId): LocalModelOption {

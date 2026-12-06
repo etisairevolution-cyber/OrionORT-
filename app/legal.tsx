@@ -30,6 +30,22 @@ type LicenseCatalog = {
     repositoryUrl: string;
     text: string;
   };
+  novaLicense: {
+    title: string;
+    sourceUrl: string;
+    text: string;
+  };
+  novaModelNotice: {
+    displayName: string;
+    parameters: number;
+    bytes: number;
+    sha256: string;
+    upstreamName: string;
+    upstreamLicense: string;
+    upstreamLicenseUrl: string;
+    modificationNotice: string;
+    relationshipNotice: string;
+  };
   acceptableUsePolicyUrl: string;
   openSource: ThirdPartyLicense[];
 };
@@ -448,6 +464,53 @@ export default function LegalPage() {
             >
               <Text style={styles.sourceButtonText}>
                 {copy.metaPolicy}: {CATALOG.acceptableUsePolicyUrl}
+              </Text>
+              <Text style={styles.linkArrow}>↗</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.thirdPartyCard}>
+            <View style={styles.thirdPartyHeader}>
+              <View style={styles.thirdPartyCopy}>
+                <Text style={styles.thirdPartyTitle}>
+                  ORIONORT-Nova · 4B · Apache 2.0
+                </Text>
+                <Text style={styles.thirdPartyMeta}>
+                  4.022.468.096 parametri · {CATALOG.novaModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {CATALOG.novaModelNotice.sha256}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => toggleLicense("nova-apache")}
+                style={styles.smallAction}
+                accessibilityRole="button"
+                accessibilityState={{
+                  expanded: expandedLicenses.includes("nova-apache"),
+                }}
+              >
+                <Text style={styles.smallActionText}>
+                  {expandedLicenses.includes("nova-apache")
+                    ? copy.close
+                    : copy.open}
+                </Text>
+              </Pressable>
+            </View>
+            <Text style={styles.bodyText}>
+              Metadati upstream: {CATALOG.novaModelNotice.upstreamName}. È una nota di provenienza tecnica e licenza, non un’affiliazione o una dichiarazione di prodotto ufficiale. {CATALOG.novaModelNotice.modificationNotice} {CATALOG.novaModelNotice.relationshipNotice}
+            </Text>
+            {expandedLicenses.includes("nova-apache") && (
+              <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>
+                <Text selectable style={styles.licenseText}>
+                  {CATALOG.novaLicense.text}
+                </Text>
+              </ScrollView>
+            )}
+            <Pressable
+              onPress={() => openExternal(CATALOG.novaLicense.sourceUrl)}
+              style={styles.sourceButton}
+              accessibilityRole="link"
+            >
+              <Text style={styles.sourceButtonText}>
+                {copy.source}: {CATALOG.novaLicense.sourceUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>

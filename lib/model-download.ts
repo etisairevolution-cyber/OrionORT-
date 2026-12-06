@@ -4,7 +4,7 @@ import {
   getLocalModelOption,
   LOCAL_MODELS,
   type LocalModelId,
-} from "@/lib/model-catalog";
+} from "./model-catalog";
 
 export type ModelDownloadProgress = {
   bytesWritten: number;
@@ -13,6 +13,10 @@ export type ModelDownloadProgress = {
 };
 
 const activeDownloads = new Map<LocalModelId, DownloadTask>();
+const verifiedFileSnapshots = new Map<
+  string,
+  { size: number; modificationTime: number }
+>();
 
 function modelFile(modelId: LocalModelId): File {
   return new File(Paths.document, getLocalModelOption(modelId).filename);
@@ -48,30 +52,41 @@ export async function getVerifiedLocalModelFile(
   const file = modelFile(modelId);
   if (!file.exists) return null;
 
-  const size = file.info().size;
+  const info = file.info();
+  const size = info.size;
   if (size !== model.bytes) {
+    verifiedFileSnapshots.delete(file.uri);
     removeIfPresent(file);
     removeIfPresent(verificationFile(modelId));
     return null;
   }
 
-  const marker = verificationFile(modelId);
-  if (marker.exists) {
-    try {
-      if ((await marker.text()).trim() === model.sha256) return file;
-    } catch {
-      // Recalculate the digest when the private marker cannot be read.
+  if (typeof info.modificationTime === "number") {
+    const cached = verifiedFileSnapshots.get(file.uri);
+    if (
+      cached?.size === size &&
+      cached.modificationTime === info.modificationTime
+    ) {
+      return file;
     }
   }
 
+  const marker = verificationFile(modelId);
   const actualHash = await file.digest("SHA-256");
   if (actualHash.toLowerCase() !== model.sha256.toLowerCase()) {
+    verifiedFileSnapshots.delete(file.uri);
     removeIfPresent(file);
     removeIfPresent(marker);
     return null;
   }
 
   await marker.write(`${model.sha256}\n`);
+  if (typeof info.modificationTime === "number") {
+    verifiedFileSnapshots.set(file.uri, {
+      size,
+      modificationTime: info.modificationTime,
+    });
+  }
   return file;
 }
 
@@ -146,6 +161,13 @@ export async function downloadLocalModel(
     await downloadedFile.move(destination, { overwrite: true });
     const marker = verificationFile(modelId);
     await marker.write(`${model.sha256}\n`);
+    const installedInfo = destination.info();
+    if (typeof installedInfo.modificationTime === "number") {
+      verifiedFileSnapshots.set(destination.uri, {
+        size: installedInfo.size ?? model.bytes,
+        modificationTime: installedInfo.modificationTime,
+      });
+    }
   } catch (error) {
     removeIfPresent(temporaryFile);
     throw error;
@@ -165,4 +187,5 @@ export async function removeLocalModel(modelId: LocalModelId): Promise<void> {
   }
   removeIfPresent(modelFile(modelId));
   removeIfPresent(verificationFile(modelId));
+  verifiedFileSnapshots.delete(modelFile(modelId).uri);
 }

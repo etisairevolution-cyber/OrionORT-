@@ -19,6 +19,18 @@ interface LicenseCatalog {
     text: string;
   };
   acceptableUsePolicyUrl: string;
+  novaLicense: { title: string; sourceUrl: string; text: string };
+  novaModelNotice: {
+    displayName: string;
+    parameters: number;
+    bytes: number;
+    sha256: string;
+    upstreamName: string;
+    upstreamLicense: string;
+    upstreamLicenseUrl: string;
+    modificationNotice: string;
+    relationshipNotice: string;
+  };
   openSource: OpenSourceLicense[];
 }
 
@@ -65,7 +77,30 @@ describe("model and open-source license catalog", () => {
     }
   });
 
-  it("builds the Android NOTICE with the full agreement and every MIT license", () => {
+  it("retains Nova provenance, Apache 2.0, integrity and non-endorsement notices", () => {
+    expect(catalog.novaLicense.title).toBe("Apache License, Version 2.0");
+    expect(catalog.novaLicense.sourceUrl).toBe(
+      "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    );
+    expect(catalog.novaLicense.text).toContain(
+      "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
+    );
+    expect(catalog.novaLicense.text).toContain("END OF TERMS AND CONDITIONS");
+    expect(catalog.novaModelNotice).toMatchObject({
+      displayName: "ORIONORT-Nova · 4B",
+      parameters: 4022468096,
+      bytes: 2497280736,
+      sha256: "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+      upstreamName: "Qwen3 4B Instruct 2507",
+      upstreamLicense: "Apache-2.0",
+    });
+    expect(catalog.novaModelNotice.modificationNotice).toMatch(/senza modifiche/i);
+    expect(catalog.novaModelNotice.relationshipNotice).toMatch(
+      /non è presentato come prodotto ufficiale/i,
+    );
+  });
+
+  it("builds the Android NOTICE with the complete Llama, Apache and MIT licenses", () => {
     const notice = bundledModelPlugin.createNoticeText(catalog);
 
     expect(notice).toContain(
@@ -73,6 +108,9 @@ describe("model and open-source license catalog", () => {
     );
     expect(notice).toContain(catalog.llamaLicense.text.trim());
     expect(notice).toContain(catalog.acceptableUsePolicyUrl);
+    expect(notice).toContain(catalog.novaLicense.text.trim());
+    expect(notice).toContain(catalog.novaModelNotice.sha256);
+    expect(notice).toContain(catalog.novaModelNotice.upstreamName);
 
     for (const entry of catalog.openSource) {
       expect(notice).toContain(entry.text.trim());

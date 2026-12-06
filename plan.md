@@ -6,7 +6,7 @@ Aggiornare l'app mobile esistente, preservando la chat locale e lo stile visivo 
 
 Applicare **20 ricerche web per giorno di calendario in Europe/Rome per account autenticato**, contando una domanda inviata alla ricerca come una richiesta. Questo è un tetto interno dell'app, non una quota Jina assegnata a ogni account Google: Jina continua a usare la chiave e il saldo condivisi lato server. Il backend persiste il contatore giornaliero per l'ID stabile `openId`/utente, controlla e incrementa in modo atomico, espone consumo e reset al profilo e blocca prima di chiamare Jina quando la quota è finita. Conservare una protezione breve anti-burst per evitare raffiche verso il provider.
 
-Aggiungere due sfondi fotografici (app e area chat) importabili dalla libreria del dispositivo, ciascuno con limite di 10.000.000 byte (10 MB decimali). Salvare una copia nello spazio documenti privato dell'app e le sole URI/dati di preferenza in AsyncStorage; non caricare immagini personali sul server. Aggiungere una sezione **Aggiuntive** per scaricare o rimuovere separatamente Llama e ORIONORT-lite, visualizzando dimensione e avanzamento; i pesi non devono essere inclusi nell'APK. Llama usa la revisione Hugging Face fissata e verificata già presente nel progetto; ORIONORT-lite è stato ricomposto e verificato, quindi caricato su storage pubblico immutabile del progetto. Mantenere nel pacchetto l'attribuzione e la licenza Llama già previste.
+Aggiornare questa decisione con la sezione `Aggiornamento richiesto il 6 dicembre 2026` in fondo al piano: il catalogo ora include anche ORIONORT-Nova scaricabile, senza GGUF negli asset Android o nel repository.
 
 Aggiungere una schermata **Modalità online** accessibile dalla navigazione profilo, chiaramente etichettata **Prossimamente**. Non simulare inferenza: il backend di sviluppo non carica al momento un modello ORIONORT cloud; la chat online reale è fuori da questo checkpoint.
 
@@ -15,7 +15,7 @@ Aggiungere una schermata **Modalità online** accessibile dalla navigazione prof
 - `app/(tabs)/index.tsx`: stato account/uso, richiesta login facoltativa al primo avvio, protezione della ricerca senza sessione, pulsante profilo e navigazione; presentazione dei due sfondi, inclusa leggibilità del testo.
 - `app/profile.tsx` e `components/account-prompt-modal.tsx`: identità autenticata, ingresso/uscita, uso giornaliero Jina e richiesta di accesso al primo avvio con possibilità di continuare offline.
 - `components/chat-settings-modal.tsx`, `lib/chat-appearance.ts`, `lib/chat-backgrounds.ts`: importatore immagini con verifica dimensione, copia in memoria privata, stato persistente e aspetto; i colori esistenti restano utilizzabili.
-- `app/additional.tsx`, `lib/model-catalog.ts`, `lib/model-download.ts`: catalogo dei due GGUF, download su file temporaneo, controllo dimensione e SHA-256, sostituzione atomica, avanzamento, annullamento/eliminazione e scelta del modello solo dopo il download.
+- `app/additional.tsx`, `lib/model-catalog.ts`, `lib/model-download.ts`: catalogo dei GGUF scaricabili, download su file temporaneo, controllo dimensione e SHA-256, sostituzione atomica, avanzamento, annullamento/eliminazione e scelta del modello solo dopo il download.
 - `app/online.tsx`: schermata informativa “Prossimamente”, senza chiamate o modelli fittizi.
 - `server/routers.ts`, `server/db.ts`, `drizzle/schema.ts` e una migrazione additiva: ricerca protetta e quota persistente 20/giorno per utente; query del consumo per il profilo; mantenere la chiave Jina esclusivamente lato server.
 - `plugins/with-bundled-model.js` e `lib/llama-runtime.android.ts`: mantenere le modifiche native necessarie a llama.cpp/ORIONORT-lite e il NOTICE legale, rimuovendo soltanto il packaging dei file di peso; all'avvio il runtime locale verifica la presenza del modello scaricato e porta a Aggiuntive se manca.
@@ -44,3 +44,12 @@ Il backend resta il server/API già gestito e il database MySQL condiviso tra sv
 ## Precisazioni per l’implementazione
 
 La soglia per le fotografie è **10.000.000 byte** (10 MB decimali), così da non superare il massimo indicato dall’utente. La documentazione ufficiale Jina specifica che i propri limiti RPM/TPM sono per IP o chiave API e, con chiave presente, vengono applicati alla chiave: la quota OrionORT di 20 ricerche al giorno va quindi applicata separatamente nel database dell’app, per l’account OAuth, senza promettere crediti Jina individuali. Fonte: [Jina API pricing e rate limits](https://jina.ai/api-dashboard/pricing/).
+
+## Aggiornamento richiesto il 6 dicembre 2026
+
+- Aggiungere `ORIONORT-Nova · 4B` nel catalogo dei modelli locali con 4.022.468.096 parametri, dimensione GGUF e SHA-256 verificati, download separato da **Aggiuntive**, selezione persistente e inferenza Qwen3 Chat Template tramite llama.cpp. Il modello si usa offline dopo il download; il file non va aggiunto al repository o al pacchetto APK. Contesto applicativo prudente: 4096 token, distinto dal valore massimo dichiarato nei metadati del GGUF.
+- Conservare l'identificazione upstream riportata nei metadati e i relativi avvisi senza presentare Nova come prodotto ufficiale di Qwen, UTTER o EuroLLM, senza attribuire loro responsabilità per output e senza modificare o fine-tunare il GGUF. Includere il testo integrale Apache 2.0 nell'app, nel NOTICE Android e nella documentazione.
+- Sostituire i pulsanti separati di cronologia, impostazioni e nuova chat con un'unica icona hamburger che apre un solo menu contenente tutte e tre le azioni.
+- Fare in modo che la foto impostata per lo sfondo chat riempia l'intera superficie dell'app, mantenendo messaggi, composer e controlli in primo piano e leggibili.
+- Indicare nella modalità online che il progetto è previsto per fine dicembre; non dichiarare effettivamente cambiato il titolo visualizzato nel portale OAuth finché la pagina hosted non conferma `ORIONORT`.
+- Non avviare né consegnare build APK/EAS in questo intervento: il progetto si arresta al codice verificato e al checkpoint su `origin/main`, in attesa dell'autorizzazione successiva dell'utente.

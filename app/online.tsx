@@ -27,7 +27,7 @@ export default function OnlineModeScreen() {
           </View>
           <Text style={styles.title}>Un nuovo spazio per OrionORT.</Text>
           <Text style={styles.description}>
-            La modalità online è in preparazione. Quando sarà disponibile, permetterà di chattare con ORIONORT tramite server cloud. Per ora non è attiva: nessuna chat viene simulata.
+            La modalità online è in preparazione. La previsione attuale è per fine dicembre; la data può cambiare durante lo sviluppo. Quando sarà disponibile, permetterà di chattare con ORIONORT tramite server cloud. Per ora non è attiva: nessuna chat viene simulata.
           </Text>
           <View style={styles.localNote}>
             <Ionicons name="phone-portrait-outline" size={17} color="#55D6AC" />

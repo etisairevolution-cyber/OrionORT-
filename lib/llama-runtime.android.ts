@@ -26,7 +26,14 @@ export type {
   PromptMessage,
 } from "./llama-runtime";
 
-const STOP_TOKENS = ["<|eot_id|>", "<|end_of_text|>", "<|end|>", "</s>"];
+const STOP_TOKENS = [
+  "<|eot_id|>",
+  "<|end_of_text|>",
+  "<|end|>",
+  "<|im_end|>",
+  "<|fim_suffix|>",
+  "</s>",
+];
 
 function formatPlainTextPrompt(messages: PromptMessage[]): string {
   const turns = messages.map((message) => {

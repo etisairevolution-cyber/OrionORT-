@@ -49,6 +49,22 @@ interface LicenseCatalog {
     text: string;
   };
   acceptableUsePolicyUrl: string;
+  novaLicense: {
+    title: string;
+    sourceUrl: string;
+    text: string;
+  };
+  novaModelNotice: {
+    displayName: string;
+    parameters: number;
+    bytes: number;
+    sha256: string;
+    upstreamName: string;
+    upstreamLicense: string;
+    upstreamLicenseUrl: string;
+    modificationNotice: string;
+    relationshipNotice: string;
+  };
   openSource: OpenSourceLicense[];
 }
 
@@ -207,7 +223,7 @@ export function ChatSettingsModal({
   );
   const [installedModels, setInstalledModels] = useState<
     Record<LocalModelId, boolean>
-  >({ llama: false, "orionort-lite": false });
+  >({ llama: false, "orionort-lite": false, "orionort-nova": false });
 
   useEffect(() => {
     if (!visible || Platform.OS === "web") return;
@@ -217,7 +233,13 @@ export function ChatSettingsModal({
         if (active) setInstalledModels(installed);
       })
       .catch(() => {
-        if (active) setInstalledModels({ llama: false, "orionort-lite": false });
+        if (active) {
+          setInstalledModels({
+            llama: false,
+            "orionort-lite": false,
+            "orionort-nova": false,
+          });
+        }
       });
     return () => {
       active = false;
@@ -275,6 +297,14 @@ export function ChatSettingsModal({
       title: "Llama 3.2 Community License",
       text: LICENSE_CATALOG.llamaLicense.text,
       sourceUrl: LICENSE_CATALOG.llamaLicense.sourceUrl,
+    });
+  };
+
+  const openNovaLicense = () => {
+    setActiveDocument({
+      title: LICENSE_CATALOG.novaLicense.title,
+      text: LICENSE_CATALOG.novaLicense.text,
+      sourceUrl: LICENSE_CATALOG.novaLicense.sourceUrl,
     });
   };
 
@@ -578,7 +608,7 @@ export function ChatSettingsModal({
                 <View style={styles.licenseCard}>
                   <Text style={styles.licenseBody}>
                     L’app permette di scaricare separatamente Llama 3.2 (1B
-                    Instruct) di Meta e ORIONORT-lite dalla sezione Aggiuntive.
+                    Instruct) di Meta, ORIONORT-lite e ORIONORT-Nova dalla sezione Aggiuntive.
                     I file GGUF non sono inclusi nell’APK. La chat utilizza il
                     modello selezionato nelle impostazioni.
                   </Text>
@@ -590,6 +620,26 @@ export function ChatSettingsModal({
                     Llama 3.2 is licensed under the Llama 3.2 Community License,
                     Copyright © Meta Platforms, Inc. All Rights Reserved.
                   </Text>
+                  <Text style={styles.licenseSubheading}>ORIONORT-Nova · 4B</Text>
+                  <Text style={styles.licenseBody}>
+                    4.022.468.096 parametri · {LICENSE_CATALOG.novaModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {LICENSE_CATALOG.novaModelNotice.sha256}. Il nome upstream presente nei metadati è {LICENSE_CATALOG.novaModelNotice.upstreamName}; è riportato solo come provenienza e attribuzione della licenza, non come affiliazione o approvazione. {LICENSE_CATALOG.novaModelNotice.modificationNotice} {LICENSE_CATALOG.novaModelNotice.relationshipNotice}
+                  </Text>
+                  <Pressable
+                    onPress={openNovaLicense}
+                    style={styles.legalLinkButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="Leggi il testo integrale della Apache License 2.0 per Nova"
+                  >
+                    <View style={styles.legalLinkCopy}>
+                      <Text style={styles.legalLinkTitle}>
+                        Leggi la licenza Apache 2.0 completa
+                      </Text>
+                      <Text style={styles.legalLinkUrl}>
+                        {LICENSE_CATALOG.novaLicense.sourceUrl}
+                      </Text>
+                    </View>
+                    <Ionicons name="document-text-outline" size={18} color="#A6A5F4" />
+                  </Pressable>
                   <Text style={styles.licenseSubheading}>Condizioni d’uso</Text>
                   <Text style={styles.licenseBody}>
                     L’utilizzo del modello è soggetto ai termini della Llama 3.2
@@ -715,7 +765,7 @@ export function ChatSettingsModal({
                   </View>
                   <Text style={styles.noticeHint}>
                     Nel pacchetto Android è incluso anche un file NOTICE con
-                    l’attribuzione Llama e le copie dei testi di licenza.
+                    l’attribuzione Llama e i testi completi Apache 2.0 e MIT.
                   </Text>
                   <Text
                     style={[styles.licenseSubheading, styles.openSourceHeading]}

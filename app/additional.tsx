@@ -29,7 +29,11 @@ import {
   removeLocalModel,
 } from "@/lib/model-download";
 
-const initialInstalled = { llama: false, "orionort-lite": false };
+const initialInstalled: Record<LocalModelId, boolean> = {
+  llama: false,
+  "orionort-lite": false,
+  "orionort-nova": false,
+};
 
 type DownloadState = {
   modelId: LocalModelId;
