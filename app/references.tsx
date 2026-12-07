@@ -491,16 +491,15 @@ export default function ReferencesScreen() {
 
         <InfoCard
           icon="document-text-outline"
-          eyebrow="TRASPARENZA SUI DATI"
-          title="La licenza del dizionario va verificata"
+          eyebrow="ORIGINE DEL PROGETTO"
+          title="Creato e addestrato da Camigliano"
           delay={620}
         >
           <Text style={styles.paragraph}>
-            I metadati del dizionario indicano che deriva da Wiktionary e citano
-            reader.dict. La licenza completa non è stata verificata: va
-            controllata prima di ridistribuire il modello o il corpus. La
-            presenza del modello nell’app non significa che i diritti sui dati
-            di origine siano già stati accertati.
+            ORIONORT-lite è un modello originale, creato e addestrato da zero da
+            Camigliano. La versione 30M è un prototipo sperimentale; le sue
+            risposte vanno verificate e non sono adatte da sole a decisioni
+            importanti.
           </Text>
         </InfoCard>
 
