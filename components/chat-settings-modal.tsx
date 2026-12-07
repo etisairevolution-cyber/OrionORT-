@@ -243,6 +243,7 @@ export function ChatSettingsModal({
     "orionort-lite": false,
     "orionort-nova": false,
     "qwen35-9b": false,
+    "eurollm-9b": false,
   });
 
   useEffect(() => {
@@ -259,6 +260,7 @@ export function ChatSettingsModal({
             "orionort-lite": false,
             "orionort-nova": false,
             "qwen35-9b": false,
+            "eurollm-9b": false,
           });
         }
       });
@@ -638,7 +640,7 @@ export function ChatSettingsModal({
                   <Text style={styles.licenseBody}>
                     L’app permette di scaricare separatamente Llama 3.2 (1B
                     Instruct) di Meta, ORIONORT-lite, Qwen3-4B-Instruct-2507 e
-                    Qwen3.5-9B dalla sezione Aggiuntive. I file GGUF non sono
+                    Qwen3.5-9B e EuroLLM-9B-Instruct dalla sezione Aggiuntive. I file GGUF non sono
                     inclusi nell’APK. La chat utilizza il modello selezionato.
                   </Text>
                   <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>

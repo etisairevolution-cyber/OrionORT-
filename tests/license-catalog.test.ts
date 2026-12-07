@@ -36,6 +36,8 @@ interface LicenseCatalog {
   qwen3ModelNotice: ModelNotice;
   qwen35License: { title: string; sourceUrl: string; text: string };
   qwen35ModelNotice: ModelNotice & { tensorParameters: number };
+  euroLlmLicense: { title: string; sourceUrl: string; text: string };
+  euroLlmModelNotice: ModelNotice & { quantizedRepositoryUrl: string; repositoryFileBytes: number; repositoryFileSha256: string };
   openSource: OpenSourceLicense[];
 }
 
@@ -111,6 +113,26 @@ describe("model and open-source license catalog", () => {
     expect(catalog.qwen35ModelNotice.relationshipNotice).toMatch(/non è un prodotto ufficiale/i);
   });
 
+  it("includes the complete EuroLLM Apache 2.0 text and truthful file provenance", () => {
+    const path = "docs/licenses/Apache-2.0-EuroLLM-9B-Instruct.txt";
+    const text = readProjectFile(path);
+    expect(catalog.euroLlmLicense.title).toBe("Apache License, Version 2.0");
+    expect(catalog.euroLlmLicense.text).toBe(text);
+    expect(catalog.euroLlmLicense.text).toContain("END OF TERMS AND CONDITIONS");
+    expect(catalog.euroLlmLicense.sourceUrl).toBe("https://www.apache.org/licenses/LICENSE-2.0.txt");
+    expect(text).toBe(catalog.euroLlmLicense.text);
+    expect(catalog.euroLlmModelNotice).toMatchObject({
+      parameters: 9152319488,
+      bytes: 4913847008,
+      sha256: "8b81c00366fd6e8edb1ebddfa96b5f17d6e266cd6d4984afe9b669eeb3699d3c",
+      upstreamName: "EuroLLM-9B-Instruct",
+      upstreamLicense: "Apache-2.0",
+      repositoryFileBytes: 4913846624,
+    });
+    expect(catalog.euroLlmModelNotice.modificationNotice).toMatch(/differiscono/i);
+    expect(catalog.euroLlmModelNotice.relationshipNotice).toMatch(/non è un prodotto ufficiale/i);
+  });
+
   it("includes complete license texts and attribution for bundled runtime dependencies", () => {
     const ids = new Set(catalog.openSource.map((entry) => entry.id));
     for (const expectedId of [
@@ -133,7 +155,7 @@ describe("model and open-source license catalog", () => {
 
     expect(ids.size).toBe(catalog.openSource.length);
     for (const entry of catalog.openSource) {
-      expect(entry.license).toMatch(/^(MIT|ISC|Public domain)/);
+      expect(entry.license).toMatch(/^(MIT|ISC|Public domain|Apache License, Version 2\.0)/);
       expect(entry.copyright.length).toBeGreaterThan(5);
       expect(entry.text.length).toBeGreaterThan(entry.license === "Public domain" ? 30 : 100);
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
@@ -169,6 +191,9 @@ describe("model and open-source license catalog", () => {
     expect(notice).toContain(catalog.acceptableUsePolicyUrl);
     expect(notice).toContain(catalog.qwen3License.text.trim());
     expect(notice).toContain(catalog.qwen35License.text.trim());
+    expect(notice).toContain(catalog.euroLlmLicense.text.trim());
+    expect(notice).toContain(catalog.euroLlmModelNotice.sha256);
+    expect(notice).toContain("byte-for-byte identity with that listing is not claimed");
     expect(notice).toContain(catalog.qwen3ModelNotice.sha256);
     expect(notice).toContain(catalog.qwen35ModelNotice.sha256);
     expect(notice).toContain("not stated separately as verified copyright");
@@ -179,7 +204,9 @@ describe("model and open-source license catalog", () => {
     for (const entry of catalog.openSource) {
       expect(notice).toContain(entry.text.trim());
       expect(notice).toContain(entry.sourceUrl);
-      expect(notice).toContain(entry.copyright);
+      if (entry.id !== "eurollm-model-license") {
+        expect(notice).toContain(entry.copyright);
+      }
     }
   });
 

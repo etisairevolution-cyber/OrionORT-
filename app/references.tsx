@@ -248,11 +248,11 @@ export default function ReferencesScreen() {
           delay={100}
         >
           <Text style={styles.paragraph}>
-            OrionORT è un’app di chat che permette di scegliere fra quattro
+            OrionORT è un’app di chat che permette di scegliere fra cinque
             modelli locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite</Text>,{" "}
             <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text> e{" "}
-            <Text style={styles.strong}>Qwen3.5-9B</Text>. La cronologia delle
+            <Text style={styles.strong}>Qwen3.5-9B</Text> e <Text style={styles.strong}>EuroLLM-9B-Instruct</Text>. La cronologia delle
             conversazioni, la dettatura vocale e la personalizzazione dei colori
             completano l’esperienza.
           </Text>
@@ -265,7 +265,7 @@ export default function ReferencesScreen() {
           </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
-            <Tag>Quattro modelli</Tag>
+            <Tag>Cinque modelli</Tag>
             <Tag>Progetto in sviluppo</Tag>
           </View>
         </InfoCard>
@@ -517,9 +517,44 @@ export default function ReferencesScreen() {
 
         <InfoCard
           icon="hardware-chip-outline"
+          eyebrow="MODELLO LOCALE · EUROPEO · APACHE 2.0"
+          title="EuroLLM-9B-Instruct Q3_K_L"
+          delay={320}
+        >
+          <Text style={styles.paragraph}>
+            EuroLLM-9B-Instruct è un modello linguistico Instruct europeo. La scheda upstream dichiara circa <Text style={styles.strong}>9,154 miliardi di parametri</Text> e supporto per <Text style={styles.strong}>35 lingue</Text>, incluso l’italiano. L’architettura documentata è un Transformer denso con 42 layer, embedding 4.096, FFN 12.288, GQA (32 teste Q e 8 KV), SwiGLU, RMSNorm e RoPE theta 10.000. La scheda upstream riporta contesto nativo di 4.096 token.
+          </Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}><Text style={styles.statValue}>9,15B</Text><Text style={styles.statLabel}>parametri circa upstream</Text></View>
+            <View style={styles.stat}><Text style={styles.statValue}>42</Text><Text style={styles.statLabel}>layer</Text></View>
+            <View style={styles.stat}><Text style={styles.statValue}>4.096</Text><Text style={styles.statLabel}>contesto app</Text></View>
+          </View>
+          <Text style={styles.paragraph}>
+            Il GGUF allegato è v3, architettura <Text style={styles.code}>llama</Text>, 381 tensori e 9.152.319.488 parametri sommando le forme dei tensori. <Text style={styles.code}>general.file_type=13</Text> corrisponde a Q3_K_L in llama.cpp. Il file è di <Text style={styles.strong}>4.913.847.008 byte</Text> (circa 4,91 GB / 4,58 GiB); SHA-256 <Text style={styles.code}>8b81c00366fd6e8edb1ebddfa96b5f17d6e266cd6d4984afe9b669eeb3699d3c</Text>. La verifica SHA-256 e dei byte identifica l’allegato scaricabile.
+          </Text>
+          <Text style={styles.paragraph}>
+            Il metadato GGUF e le schede dei repository upstream dichiarano <Text style={styles.strong}>Apache 2.0</Text>; il testo integrale e il relativo avviso sono inclusi nelle informazioni legali e nel NOTICE. Il file allegato non coincide byte-per-byte con il file Q3_K_L elencato da QuantFactory (dimensione e SHA-256 diversi), quindi non lo presentiamo come copia verificata di quella specifica release. La scheda del GGUF indica QuantFactory come quantizzatore di riferimento e il GGUF rinvia al modello originale UTTER.
+          </Text>
+          <View style={styles.notice}>
+            <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
+            <Text style={styles.noticeText}>Il GGUF occupa circa 4,58 GiB, oltre al fabbisogno di memoria di contesto e runtime. Prestazioni, memoria effettiva e inferenza non sono state provate su telefono; su dispositivi con memoria limitata il caricamento può fallire o essere lento.</Text>
+          </View>
+          <Text style={styles.paragraph}>
+            Il modello è testuale e il runtime Android usa il template chat memorizzato nel GGUF. La compatibilità di architettura e formato non dimostra da sola che l’inferenza funzioni su ogni dispositivo. OrionORT non è un prodotto ufficiale o approvato da UTTER, QuantFactory o EuroLLM.
+          </Text>
+          <View style={styles.formatRow}><Tag>GGUF v3</Tag><Tag>Q3_K_L</Tag><Tag>Apache 2.0</Tag><Tag>Contesto app · 4096</Tag><Tag>Solo testo</Tag></View>
+          <ExternalSourceLink label="Scheda ufficiale EuroLLM-9B-Instruct" url="https://huggingface.co/utter-project/EuroLLM-9B-Instruct" />
+          <ExternalSourceLink label="Repository quantizzazione GGUF · QuantFactory" url="https://huggingface.co/QuantFactory/EuroLLM-9B-Instruct-GGUF" />
+          <ExternalSourceLink label="Report tecnico EuroLLM" url="https://arxiv.org/abs/2506.04079" />
+          <ExternalSourceLink label="Apache License 2.0 integrale" url="https://www.apache.org/licenses/LICENSE-2.0.txt" />
+          <ExternalSourceLink label="Q3_K_L = file_type 13 in llama.cpp" url="https://github.com/ggml-org/llama.cpp/blob/master/include/llama.h" />
+        </InfoCard>
+
+        <InfoCard
+          icon="hardware-chip-outline"
           eyebrow="MODELLO LOCALE · PROTOTIPO"
           title="ORIONORT-lite: un piccolo modello linguistico italiano"
-          delay={340}
+          delay={380}
         >
           <Text style={styles.paragraph}>
             <Text style={styles.strong}>ORIONORT-lite</Text> è un progetto

@@ -237,6 +237,9 @@ function createNoticeText(catalog) {
     !catalog?.qwen35ModelNotice?.upstreamName ||
     !catalog?.qwen35ModelNotice?.sha256 ||
     !catalog?.qwen35ModelNotice?.relationshipNotice ||
+    !catalog?.euroLlmLicense?.text ||
+    !catalog?.euroLlmModelNotice?.sha256 ||
+    !catalog?.euroLlmModelNotice?.relationshipNotice ||
     !catalog.acceptableUsePolicyUrl ||
     !Array.isArray(catalog.openSource) ||
     catalog.openSource.some((entry) => !entry?.text || !entry?.copyright)
@@ -260,6 +263,13 @@ function createNoticeText(catalog) {
       `${catalog.qwen35ModelNotice.relationshipNotice} The “Copyright 2026 Alibaba Cloud” line in the Apache appendix is example boilerplate retained in the complete license text; it is not stated separately as verified copyright of this GGUF. The supplied GGUF has no vision tensors and the app supports text chat only; image/video input and tool calling are not enabled.`,
       "",
       catalog.qwen35License.text.trim(),
+    ].join("\n"),
+    [
+      "EUROLLM-9B-INSTRUCT MODEL NOTICE",
+      `${catalog.euroLlmModelNotice.upstreamName}: ${catalog.euroLlmModelNotice.parameters.toLocaleString("en-US")} parameters from supplied GGUF tensor shapes; separately downloadable file (${catalog.euroLlmModelNotice.bytes} bytes; SHA-256 ${catalog.euroLlmModelNotice.sha256}). Declared model license: ${catalog.euroLlmModelNotice.upstreamLicense} (${catalog.euroLlmModelNotice.upstreamLicenseUrl}). ${catalog.euroLlmModelNotice.modificationNotice}`,
+      `${catalog.euroLlmModelNotice.relationshipNotice} The supplied file differs in size and SHA-256 from the Q3_K_L listing in the QuantFactory repository (${catalog.euroLlmModelNotice.quantizedRepositoryUrl}); byte-for-byte identity with that listing is not claimed.`,
+      "",
+      catalog.euroLlmLicense.text.trim(),
     ].join("\n"),
     [
       "ORIONORT-LITE MODEL NOTICE",
@@ -300,7 +310,7 @@ async function ensureBundledNotice(projectRoot) {
   const noticeText = createNoticeText(catalog);
   await fs.writeFile(noticePath, noticeText, "utf8");
   console.log(
-    `NOTICE.txt con licenze Llama, Qwen, pesi Whisper e componenti open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
+    `NOTICE.txt con licenze Llama, Qwen, EuroLLM, pesi Whisper e componenti open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
   );
 }
 

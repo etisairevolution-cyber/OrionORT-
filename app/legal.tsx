@@ -50,6 +50,7 @@ type LicenseCatalog = {
     sourceUrl: string;
     text: string;
   };
+  euroLlmLicense: { title: string; sourceUrl: string; text: string };
   qwen35ModelNotice: {
     parameters: number;
     tensorParameters: number;

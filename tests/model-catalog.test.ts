@@ -51,6 +51,21 @@ describe("offline model catalog", () => {
     );
   });
 
+  it("catalogs the attached EuroLLM GGUF with exact size, hash, and app context", () => {
+    expect(restoreLocalModelId("eurollm-9b")).toBe("eurollm-9b");
+    expect(getLocalModelOption("eurollm-9b")).toMatchObject({
+      label: "EuroLLM-9B-Instruct · Q3_K_L",
+      filename: "eurollm-9b-instruct-q3_k_l.gguf",
+      bytes: 4913847008,
+      sha256: "8b81c00366fd6e8edb1ebddfa96b5f17d6e266cd6d4984afe9b669eeb3699d3c",
+      contextSize: 4096,
+      parameters: 9152319488,
+    });
+    expect(getLocalModelOption("eurollm-9b").downloadUrl).toMatch(
+      /^https:\/\/llamachat-8pqom7fb\.manus\.space\/manus-storage\/public\//,
+    );
+  });
+
   it("keeps separate IDs, filenames, and model contexts", () => {
     expect(getLocalModelOption("llama")).toMatchObject({
       filename: "llama-3.2-1b-instruct-q4_k_m.gguf",
@@ -62,7 +77,8 @@ describe("offline model catalog", () => {
       "orionort-lite",
       "orionort-nova",
       "qwen35-9b",
+      "eurollm-9b",
     ]);
-    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(4);
+    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(5);
   });
 });

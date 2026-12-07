@@ -34,6 +34,7 @@ const initialInstalled: Record<LocalModelId, boolean> = {
   "orionort-lite": false,
   "orionort-nova": false,
   "qwen35-9b": false,
+  "eurollm-9b": false,
 };
 
 type DownloadState = {
@@ -219,7 +220,7 @@ export default function AdditionalScreen() {
                   )}
                 </View>
 
-                {model.id === "qwen35-9b" ? (
+                {model.id === "qwen35-9b" || model.id === "eurollm-9b" ? (
                   <View style={[styles.infoBanner, styles.largeModelWarning]}>
                     <Ionicons
                       name="warning-outline"
@@ -227,10 +228,7 @@ export default function AdditionalScreen() {
                       color="#F2C875"
                     />
                     <Text style={styles.infoText}>
-                      Il file occupa circa 4,35 GiB. L’esecuzione può richiedere
-                      molta memoria libera e risultare lenta: prestazioni e
-                      compatibilità non sono state testate sui telefoni. In
-                      questa app è supportata solo la chat testuale.
+                      Il file occupa circa {model.id === "eurollm-9b" ? "4,58" : "4,35"} GiB. L’esecuzione può richiedere molta memoria libera e risultare lenta: prestazioni e compatibilità non sono state testate sui telefoni. La chat dell’app è solo testuale.
                     </Text>
                   </View>
                 ) : null}

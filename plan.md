@@ -68,3 +68,8 @@ La soglia per le fotografie è **10.000.000 byte** (10 MB decimali), così da no
 ## Esito del controllo licenze — 7 dicembre 2026
 
 Il catalogo comprende testi integrali e attribuzioni per 13 componenti open source runtime/asset e i due testi Apache 2.0 Qwen. La UI legale e le impostazioni leggono `openSource` dal catalogo; `plugins/with-bundled-model.js` genera il NOTICE Android con tutte le voci. `docs/licenses/NOTICE.txt` conserva lo stesso output e viene confrontato byte per byte nei test. Non si attribuisce separatamente al GGUF Qwen il boilerplate di esempio nell’appendice Apache; sono escluse dal perimetro le varianti OpenCL e xxHash non selezionate. Qwen3.5 è compatibile a livello architetturale secondo i binari disponibili, ma l’inferenza su dispositivo non è stata provata. Non è stata avviata build APK/EAS né pubblicazione; i dati contrattuali mancanti ORIONORT-lite restano da completare e non è indicata una data certa per la modalità online.
+
+
+## Aggiunta modello EuroLLM — 7 dicembre 2026
+
+Aggiungere EuroLLM-9B-Instruct Q3_K_L come quinto modello locale nel catalogo esistente. L’allegato è in storage pubblico durevole, ma resta escluso da Git e dagli asset APK; il download riusa il verificatore SHA-256/byte già esistente. L’ID del modello abilita la selezione persistente e il contesto locale resta 4096 token. Documentare separatamente i metadati del file, i dati upstream e la compatibilità non ancora provata su dispositivo. Integrare il testo Apache 2.0 completo e il notice, specificando che hash/dimensione dell’allegato differiscono dal file Q3_K_L nel repository QuantFactory e non affermando identità byte-per-byte. Nessuna build, prebuild o pubblicazione in questo intervento.

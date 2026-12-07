@@ -2,7 +2,8 @@ export type LocalModelId =
   | "llama"
   | "orionort-lite"
   | "orionort-nova"
-  | "qwen35-9b";
+  | "qwen35-9b"
+  | "eurollm-9b";
 
 export interface LocalModelOption {
   id: LocalModelId;
@@ -69,12 +70,24 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     contextSize: 4096,
     parameters: 8953803264,
   },
+  {
+    id: "eurollm-9b",
+    label: "EuroLLM-9B-Instruct · Q3_K_L",
+    detail: "GGUF · 4,91 GB · Apache 2.0 · contesto app 4096 token · testo · download separato",
+    filename: "eurollm-9b-instruct-q3_k_l.gguf",
+    bytes: 4913847008,
+    downloadUrl: "https://llamachat-8pqom7fb.manus.space/manus-storage/public/EuroLLM-9B-Instruct-Q3_K_L_81645fae.gguf",
+    sha256: "8b81c00366fd6e8edb1ebddfa96b5f17d6e266cd6d4984afe9b669eeb3699d3c",
+    contextSize: 4096,
+    parameters: 9152319488,
+  },
 ];
 
 export function restoreLocalModelId(value: string | null): LocalModelId {
   return value === "orionort-lite" ||
     value === "orionort-nova" ||
-    value === "qwen35-9b"
+    value === "qwen35-9b" ||
+    value === "eurollm-9b"
     ? value
     : DEFAULT_LOCAL_MODEL_ID;
 }
