@@ -656,6 +656,7 @@ export default function HomeScreen() {
     setIsGenerating(true);
 
     let streamedText = "";
+    let streamedReasoning = "";
     try {
       const activeConversation = conversationsRef.current.find(
         (conversation) => conversation.id === activeConversationIdRef.current,
@@ -724,17 +725,26 @@ export default function HomeScreen() {
           temperature: CHAT_RUNTIME_SETTINGS.temperature,
           topP: CHAT_RUNTIME_SETTINGS.topP,
         },
-        (token) => {
-          streamedText += token;
+        (output) => {
+          streamedText = output.content;
+          streamedReasoning = output.reasoningContent ?? "";
           const next = messagesRef.current.map((message) =>
             message.id === assistantId
-              ? { ...message, content: streamedText }
+              ? {
+                  ...message,
+                  content: streamedText,
+                  reasoningContent: streamedReasoning || undefined,
+                }
               : message,
           );
           replaceMessages(next);
         },
       );
-      const generatedText = response.trim() || streamedText.trim();
+      const reasoningContent =
+        response.reasoningContent?.trim() || streamedReasoning.trim();
+      const generatedText =
+        response.content.trim() ||
+        (reasoningContent ? "" : streamedText.trim());
       const finalText = webResults?.length
         ? appendWebSources(
             generatedText || "Non è stata generata una risposta.",
@@ -746,6 +756,7 @@ export default function HomeScreen() {
           ? {
               ...message,
               content: finalText || "Non è stata generata una risposta.",
+              reasoningContent: reasoningContent || undefined,
             }
           : message,
       );

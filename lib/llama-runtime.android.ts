@@ -8,10 +8,12 @@ import {
   getVerifiedLocalModelUri,
   LocalModelNotInstalledError,
 } from "./model-download";
+import { splitThinkingContent } from "./chat-reasoning";
 
 import type {
   GenerationParameters,
   InitializationProgress,
+  LocalModelOutput,
   LocalModelSession,
   PromptMessage,
 } from "./llama-runtime";
@@ -21,6 +23,7 @@ export type {
   ChatRole,
   GenerationParameters,
   InitializationProgress,
+  LocalModelOutput,
   LocalModelId,
   LocalModelSession,
   PromptMessage,
@@ -100,6 +103,7 @@ export async function loadLocalModel(
     tokenize: async (text) => (await context.tokenize(text)).tokens,
     detokenize: (tokens) => context.detokenize(tokens),
     complete: async (messages, parameters, onToken) => {
+      let rawStream = "";
       const completionInput =
         modelId === "orionort-lite"
           ? { prompt: formatPlainTextPrompt(messages) }
@@ -112,16 +116,49 @@ export async function loadLocalModel(
           n_predict: parameters.maxTokens,
           temperature: parameters.temperature,
           top_p: parameters.topP,
+          ...(modelId === "qwen35-9b"
+            ? { enable_thinking: true, reasoning_format: "auto" as const }
+            : {}),
           stop:
             modelId === "orionort-lite"
               ? [...STOP_TOKENS, "\n\nUtente:"]
               : STOP_TOKENS,
         },
         (data) => {
-          if (data.token) onToken(data.token);
+          if (
+            typeof data.content === "string" ||
+            typeof data.reasoning_content === "string"
+          ) {
+            const parsed = splitThinkingContent(data.content ?? "");
+            const reasoningContent =
+              data.reasoning_content?.trim() || parsed.reasoningContent;
+            onToken({
+              content: parsed.content,
+              reasoningContent,
+            });
+            return;
+          }
+
+          if (data.token) {
+            rawStream += data.token;
+            onToken(splitThinkingContent(rawStream));
+          }
         },
       );
-      return result.text ?? "";
+      const hasParsedChatOutput =
+        modelId !== "orionort-lite" &&
+        (typeof result.content === "string" ||
+          typeof result.reasoning_content === "string");
+      const parsed = splitThinkingContent(
+        hasParsedChatOutput ? (result.content ?? "") : (result.text ?? ""),
+      );
+      const reasoningContent =
+        result.reasoning_content?.trim() || parsed.reasoningContent;
+      const output: LocalModelOutput = {
+        content: parsed.content,
+        ...(reasoningContent ? { reasoningContent } : {}),
+      };
+      return output;
     },
     stop: () => context.stopCompletion(),
     release: () => context.release(),

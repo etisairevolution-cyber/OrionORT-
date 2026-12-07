@@ -33,8 +33,8 @@ function createMockSession() {
     async complete(messages, parameters, onToken) {
       calls.push({ messages, ...parameters });
       const summary = "Memoria aggiornata: obiettivi, fatti e decisioni utili.";
-      onToken(summary);
-      return summary;
+      onToken({ content: summary });
+      return { content: summary };
     },
     async stop() {},
     async release() {},
@@ -71,8 +71,8 @@ function createByteMockSession() {
         maxTokens: parameters.maxTokens,
       });
       const summary = "Memoria breve: fatti e decisioni conservati.";
-      onToken(summary);
-      return summary;
+      onToken({ content: summary });
+      return { content: summary };
     },
     async stop() {},
     async release() {},

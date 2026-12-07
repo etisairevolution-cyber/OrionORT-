@@ -5,6 +5,7 @@ export interface ChatMessage {
   id: string;
   role: ChatRole;
   content: string;
+  reasoningContent?: string;
   failed?: boolean;
 }
 
@@ -19,14 +20,19 @@ export interface GenerationParameters {
   topP: number;
 }
 
+export interface LocalModelOutput {
+  content: string;
+  reasoningContent?: string;
+}
+
 export interface LocalModelSession {
   tokenize(text: string): Promise<number[]>;
   detokenize(tokens: number[]): Promise<string>;
   complete(
     messages: PromptMessage[],
     parameters: GenerationParameters,
-    onToken: (token: string) => void,
-  ): Promise<string>;
+    onToken: (output: LocalModelOutput) => void,
+  ): Promise<LocalModelOutput>;
   stop(): Promise<void>;
   release(): Promise<void>;
 }

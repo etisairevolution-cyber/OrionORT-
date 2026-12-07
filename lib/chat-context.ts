@@ -102,7 +102,8 @@ async function createSummary(
       },
       () => undefined,
     );
-    const summary = result.trim() || fallbackSummary(previousSummary, messages);
+    const summary =
+      result.content.trim() || fallbackSummary(previousSummary, messages);
     return fitSummaryLength(session, summary, summaryTokenLimit);
   } catch {
     return fitSummaryLength(

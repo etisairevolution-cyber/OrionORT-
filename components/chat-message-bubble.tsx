@@ -1,12 +1,28 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
+import { splitThinkingContent } from "@/lib/chat-reasoning";
 import type { ChatMessage } from "@/lib/llama-runtime";
 
 export function ChatMessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
+  const [reasoningExpanded, setReasoningExpanded] = useState(true);
+  const parsedContent = isUser
+    ? { content: message.content }
+    : splitThinkingContent(message.content);
+  const content = parsedContent.content;
+  const reasoning =
+    message.reasoningContent?.trim() || parsedContent.reasoningContent;
 
-  if (message.role === "assistant" && !message.content && !message.failed) return null;
+  if (
+    message.role === "assistant" &&
+    !content &&
+    !reasoning &&
+    !message.failed
+  ) {
+    return null;
+  }
 
   return (
     <View style={[styles.row, isUser ? styles.userRow : styles.assistantRow]}>
@@ -22,7 +38,35 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
           message.failed && styles.errorBubble,
         ]}
       >
-        <Text style={[styles.message, isUser && styles.userMessage]}>{message.content}</Text>
+        {reasoning ? (
+          <View style={[
+            styles.reasoningCard,
+            content.trim() ? styles.reasoningCardWithAnswer : undefined,
+          ]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: reasoningExpanded }}
+              onPress={() => setReasoningExpanded((expanded) => !expanded)}
+              style={styles.reasoningHeader}
+            >
+              <Ionicons name="bulb-outline" size={15} color="#C6BFFF" />
+              <Text style={styles.reasoningTitle}>Processo di ragionamento</Text>
+              <Ionicons
+                name={reasoningExpanded ? "chevron-up" : "chevron-down"}
+                size={16}
+                color="#AFAEF2"
+              />
+            </Pressable>
+            {reasoningExpanded && (
+              <Text style={styles.reasoningText}>{reasoning}</Text>
+            )}
+          </View>
+        ) : null}
+        {content ? (
+          <Text style={[styles.message, isUser && styles.userMessage]}>
+            {content}
+          </Text>
+        ) : null}
         {message.failed && <Text style={styles.errorCaption}>Risposta non completata</Text>}
       </View>
     </View>
@@ -65,6 +109,32 @@ const styles = {
     borderBottomLeftRadius: 6,
   },
   errorBubble: { borderColor: "#8F4B56" },
+  reasoningCard: {
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: "#211F37",
+    borderColor: "#49436F",
+    borderWidth: 1,
+  },
+  reasoningCardWithAnswer: { marginBottom: 10 },
+  reasoningHeader: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 7,
+    minHeight: 22,
+  },
+  reasoningTitle: {
+    flex: 1,
+    color: "#D6D1FF",
+    fontSize: 12,
+    fontWeight: "600" as const,
+  },
+  reasoningText: {
+    color: "#D2D0E5",
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 8,
+  },
   message: {
     color: "#E8ECF5",
     fontSize: 15,
