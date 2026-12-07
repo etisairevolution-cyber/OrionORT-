@@ -30,15 +30,29 @@ type LicenseCatalog = {
     repositoryUrl: string;
     text: string;
   };
-  novaLicense: {
+  qwen3License: {
     title: string;
     sourceUrl: string;
-    copyright: string;
     text: string;
   };
-  novaModelNotice: {
-    displayName: string;
+  qwen3ModelNotice: {
     parameters: number;
+    bytes: number;
+    sha256: string;
+    upstreamName: string;
+    upstreamLicense: string;
+    upstreamLicenseUrl: string;
+    modificationNotice: string;
+    relationshipNotice: string;
+  };
+  qwen35License: {
+    title: string;
+    sourceUrl: string;
+    text: string;
+  };
+  qwen35ModelNotice: {
+    parameters: number;
+    tensorParameters: number;
     bytes: number;
     sha256: string;
     upstreamName: string;
@@ -77,7 +91,7 @@ const COPY = {
       "Questi testi devono essere completati e sottoposti a revisione legale prima di essere distribuiti o presentati come condizioni vincolanti. I campi tra parentesi quadre richiedono i dati reali del titolare. Questa pagina non è una certificazione di conformità.",
     owner: "Titolare e contatti",
     ownerBody:
-      "Creatore indicato del progetto: Camigliano. E-mail di contatto: etis.ai.revolution@gmail.com. [DA COMPLETARE: nome legale del titolare, indirizzo, data di efficacia e Stato di stabilimento]. La versione prevalente in caso di divergenza tra italiano e inglese è [DA DEFINIRE].",
+      "Camigliano dichiara di aver creato e addestrato ORIONORT-lite da zero. E-mail di contatto: etis.ai.revolution@gmail.com. [DA COMPLETARE: denominazione legale e indirizzo del titolare, data di efficacia e Stato di stabilimento]. La versione prevalente in caso di divergenza tra italiano e inglese è [DA DEFINIRE].",
     aupTitle: "Acceptable Use Policy OrionORT",
     aupLead:
       "Questa policy disciplina l’uso dell’app e dei modelli selezionabili. OrionORT è progettata per l’esecuzione locale; questa policy non implica che l’app monitori o filtri da remoto le conversazioni.",
@@ -117,11 +131,11 @@ const COPY = {
     ],
     licenseTitle: "Licenza OrionORT",
     licenseLead:
-      "Questa licenza riguarda il software OrionORT e, solo dopo conferma dei relativi diritti, il modello ORIONORT-lite 30M. Non concede diritti sui materiali Meta, sulle librerie open source o su opere di terzi, disciplinati dalle rispettive licenze.",
+      "Questa licenza riguarda il software OrionORT e il modello ORIONORT-lite 30M, che Camigliano dichiara di aver creato e addestrato da zero. Non concede diritti sui materiali Meta, sulle librerie open source o su opere di terzi, disciplinati dalle rispettive licenze.",
     licenseSections: [
       {
         title: "1. Titolare, oggetto e decorrenza",
-        body: "Licenziante: [NOME LEGALE DEL TITOLARE DA COMPLETARE], con sede in [INDIRIZZO DA COMPLETARE]. Questa licenza riguarda soltanto gli elementi originali OrionORT che il Licenziante è legittimato a concedere, inclusi il software, l’interfaccia e il modello ORIONORT-lite 30M (GGUF SHA-256: 694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684). Entra in vigore solo dalla data [DATA DA COMPLETARE] e dopo una modalità di accettazione valida. Finché titolarità, campi e procedura non sono verificati e completati, queste condizioni non sono efficaci e non concedono diritti. Contatto: etis.ai.revolution@gmail.com.",
+        body: "Licenziante: [DENOMINAZIONE LEGALE DEL TITOLARE DA COMPLETARE], con sede in [INDIRIZZO DA COMPLETARE]. Questa licenza riguarda il software, l’interfaccia e il modello ORIONORT-lite 30M, che Camigliano dichiara di aver creato e addestrato da zero (GGUF SHA-256: 694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684). Entra in vigore solo dalla data [DATA DA COMPLETARE] e dopo l’attuazione di una modalità di accettazione valida. Fino al completamento dei dati contrattuali mancanti e della procedura di accettazione, queste condizioni non sono efficaci e non concedono diritti. Contatto: etis.ai.revolution@gmail.com.",
       },
       {
         title: "2. Permesso d’uso",
@@ -133,7 +147,7 @@ const COPY = {
       },
       {
         title: "4. Titolarità e componenti di terze parti",
-        body: "I diritti sugli elementi originali OrionORT restano al rispettivo titolare, da identificare nel campo sopra. Questa licenza non trasferisce la proprietà intellettuale. Llama 3.2 è regolato dalla licenza Meta qui riportata integralmente e dalla AUP Meta; llama.cpp, llama.rn, whisper.cpp e whisper.rn sono soggetti ai rispettivi avvisi MIT. In caso di conflitto, i termini della licenza di terza parte governano il relativo componente. Lo stato dei diritti sul file ORIONORT-lite deve essere verificato e documentato prima della pubblicazione.",
+        body: "I diritti sugli elementi originali OrionORT restano al titolare, i cui dati contrattuali sono indicati sopra e devono essere completati. Camigliano dichiara di aver creato e addestrato ORIONORT-lite da zero. Questa licenza non trasferisce la proprietà intellettuale. Llama 3.2 è regolato dalla licenza Meta qui riportata integralmente e dalla AUP Meta; i componenti open source sono soggetti ai rispettivi avvisi e licenze. In caso di conflitto, i termini della licenza di terza parte governano il relativo componente.",
       },
       {
         title: "5. Aggiornamenti e disponibilità",
@@ -170,7 +184,7 @@ const COPY = {
     close: "Nascondi testo",
     source: "Fonte",
     draftFooter:
-      "Prima della distribuzione: identificare il titolare e i diritti su ORIONORT-lite, completare indirizzo e data, scegliere legge/foro e lingua prevalente, definire la procedura di accettazione e far revisionare i testi da un professionista legale. Questa pagina non è un parere legale.",
+      "Prima della distribuzione: completare i dati contrattuali del titolare (denominazione legale, indirizzo e Stato), la data di efficacia, legge e foro applicabili, la lingua prevalente e la procedura di accettazione; sottoporre i testi a revisione legale. Questa pagina non è un parere legale.",
   },
   en: {
     title: "OrionORT legal documents",
@@ -180,7 +194,7 @@ const COPY = {
       "These terms must be completed and reviewed by a qualified lawyer before distribution or presentation as binding conditions. Bracketed fields require the rights holder’s real details. This page is not a compliance certification.",
     owner: "Rights holder and contact",
     ownerBody:
-      "Project creator: Camigliano. Contact email: etis.ai.revolution@gmail.com. [TO COMPLETE: legal name of rights holder, address, effective date and country of establishment]. Controlling language in case of a discrepancy between Italian and English: [TO BE DEFINED].",
+      "Camigliano states that he created and trained ORIONORT-lite from scratch. Contact email: etis.ai.revolution@gmail.com. [TO COMPLETE: legal name and address of the rights holder, effective date and country of establishment]. Controlling language in case of a discrepancy between Italian and English: [TO BE DEFINED].",
     aupTitle: "OrionORT Acceptable Use Policy",
     aupLead:
       "This policy governs use of the app and selectable models. OrionORT is designed to run locally; this policy does not imply that the app remotely monitors or filters conversations.",
@@ -220,11 +234,11 @@ const COPY = {
     ],
     licenseTitle: "OrionORT licence",
     licenseLead:
-      "These terms cover OrionORT software and, only after rights are confirmed, the ORIONORT-lite 30M model. They grant no rights to Meta materials, open-source libraries or third-party works, which remain governed by their own licences.",
+      "These terms cover OrionORT software and the ORIONORT-lite 30M model, which Camigliano states he created and trained from scratch. They grant no rights to Meta materials, open-source libraries or third-party works, which remain governed by their own licences.",
     licenseSections: [
       {
         title: "1. Rights holder, scope and effective date",
-        body: "Licensor: [LEGAL NAME TO BE COMPLETED], established at [ADDRESS TO BE COMPLETED]. This licence applies only to original OrionORT elements the Licensor is entitled to license, including software, interface and the ORIONORT-lite 30M model (GGUF SHA-256: 694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684). It takes effect only from [DATE TO BE COMPLETED] and after a valid acceptance method is implemented. Until ownership, required details and the acceptance process are verified and completed, these terms are not effective and grant no rights. Contact: etis.ai.revolution@gmail.com.",
+        body: "Licensor: [LEGAL NAME TO BE COMPLETED], established at [ADDRESS TO BE COMPLETED]. This licence covers the OrionORT software, interface and ORIONORT-lite 30M model, which Camigliano states he created and trained from scratch (GGUF SHA-256: 694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684). It takes effect only from [DATE TO BE COMPLETED] and after a valid acceptance method is implemented. These terms are not effective and grant no rights until the missing contractual details and acceptance process are completed. Contact: etis.ai.revolution@gmail.com.",
       },
       {
         title: "2. Permission to use",
@@ -236,7 +250,7 @@ const COPY = {
       },
       {
         title: "4. Ownership and third-party components",
-        body: "Rights in original OrionORT elements remain with their respective rights holder, to be identified above. This licence does not transfer intellectual-property ownership. Llama 3.2 is governed by Meta’s licence reproduced below and Meta’s AUP; llama.cpp, llama.rn, whisper.cpp and whisper.rn are governed by their respective MIT notices. If terms conflict, the third-party licence controls its component. Rights in the ORIONORT-lite file must be verified and documented before publication.",
+        body: "Rights in original OrionORT elements remain with the rights holder whose contractual details are to be completed above. Camigliano states that he created and trained ORIONORT-lite from scratch. This licence does not transfer intellectual-property ownership. Llama 3.2 is governed by Meta’s licence reproduced below and Meta’s AUP; open-source components are governed by their respective notices and licences. If terms conflict, the third-party licence controls its component.",
       },
       {
         title: "5. Updates and availability",
@@ -272,7 +286,7 @@ const COPY = {
     close: "Hide text",
     source: "Source",
     draftFooter:
-      "Before distribution: identify the rights holder and rights in ORIONORT-lite, complete the address and date, choose governing law/venue and controlling language, define an acceptance flow, and obtain legal review. This page is not legal advice.",
+      "Before distribution: complete the rights holder’s contractual details (legal name, address and country), effective date, governing law and venue, controlling language, and acceptance flow; obtain legal review. This page is not legal advice.",
   },
 } as const;
 
@@ -480,53 +494,95 @@ export default function LegalPage() {
             <View style={styles.thirdPartyHeader}>
               <View style={styles.thirdPartyCopy}>
                 <Text style={styles.thirdPartyTitle}>
-                  ORIONORT-Nova · 4B · Apache 2.0
+                  Qwen3-4B-Instruct-2507 · 4B · Apache 2.0
                 </Text>
                 <Text style={styles.thirdPartyMeta}>
-                  4.022.468.096 parametri ·{" "}
-                  {CATALOG.novaModelNotice.bytes.toLocaleString("it-IT")} byte ·
-                  SHA-256 {CATALOG.novaModelNotice.sha256}
-                </Text>
-                <Text style={styles.copyright}>
-                  {CATALOG.novaLicense.copyright}
+                  {CATALOG.qwen3ModelNotice.parameters.toLocaleString("it-IT")} parametri nel file ·{" "}
+                  {CATALOG.qwen3ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {CATALOG.qwen3ModelNotice.sha256}
                 </Text>
               </View>
               <Pressable
-                onPress={() => toggleLicense("nova-apache")}
+                onPress={() => toggleLicense("qwen3-apache")}
                 style={styles.smallAction}
                 accessibilityRole="button"
                 accessibilityState={{
-                  expanded: expandedLicenses.includes("nova-apache"),
+                  expanded: expandedLicenses.includes("qwen3-apache"),
                 }}
               >
                 <Text style={styles.smallActionText}>
-                  {expandedLicenses.includes("nova-apache")
+                  {expandedLicenses.includes("qwen3-apache")
                     ? copy.close
                     : copy.open}
                 </Text>
               </Pressable>
             </View>
             <Text style={styles.bodyText}>
-              Metadati upstream: {CATALOG.novaModelNotice.upstreamName}. È una
-              nota di provenienza tecnica e licenza, non un’affiliazione o una
-              dichiarazione di prodotto ufficiale.{" "}
-              {CATALOG.novaModelNotice.modificationNotice}{" "}
-              {CATALOG.novaModelNotice.relationshipNotice}
+              Metadati upstream: {CATALOG.qwen3ModelNotice.upstreamName} · licenza {CATALOG.qwen3ModelNotice.upstreamLicense}.{" "}
+              {CATALOG.qwen3ModelNotice.modificationNotice}{" "}
+              {CATALOG.qwen3ModelNotice.relationshipNotice} La riga “Copyright 2024 Alibaba Cloud” presente nell’appendice del testo Apache è boilerplate: viene conservata nella licenza integrale, ma non è presentata come attribuzione autonoma verificata di questo GGUF.
             </Text>
-            {expandedLicenses.includes("nova-apache") && (
+            {expandedLicenses.includes("qwen3-apache") && (
               <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>
                 <Text selectable style={styles.licenseText}>
-                  {CATALOG.novaLicense.text}
+                  {CATALOG.qwen3License.text}
                 </Text>
               </ScrollView>
             )}
             <Pressable
-              onPress={() => openExternal(CATALOG.novaLicense.sourceUrl)}
+              onPress={() => openExternal(CATALOG.qwen3License.sourceUrl)}
               style={styles.sourceButton}
               accessibilityRole="link"
             >
               <Text style={styles.sourceButtonText}>
-                {copy.source}: {CATALOG.novaLicense.sourceUrl}
+                {copy.source}: {CATALOG.qwen3License.sourceUrl}
+              </Text>
+              <Text style={styles.linkArrow}>↗</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.thirdPartyCard}>
+            <View style={styles.thirdPartyHeader}>
+              <View style={styles.thirdPartyCopy}>
+                <Text style={styles.thirdPartyTitle}>
+                  Qwen3.5-9B · Q3_K_M · Apache 2.0
+                </Text>
+                <Text style={styles.thirdPartyMeta}>
+                  {CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString("it-IT")} parametri nel GGUF ·{" "}
+                  {CATALOG.qwen35ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {CATALOG.qwen35ModelNotice.sha256}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => toggleLicense("qwen35-apache")}
+                style={styles.smallAction}
+                accessibilityRole="button"
+                accessibilityState={{
+                  expanded: expandedLicenses.includes("qwen35-apache"),
+                }}
+              >
+                <Text style={styles.smallActionText}>
+                  {expandedLicenses.includes("qwen35-apache")
+                    ? copy.close
+                    : copy.open}
+                </Text>
+              </Pressable>
+            </View>
+            <Text style={styles.bodyText}>
+              Metadati upstream: {CATALOG.qwen35ModelNotice.upstreamName}, con {CATALOG.qwen35ModelNotice.parameters.toLocaleString("it-IT")} parametri linguistici dichiarati, licenza {CATALOG.qwen35ModelNotice.upstreamLicense}. Questo GGUF è limitato alla chat testuale nell’app; non include tensori vision e non abilita tool calling. {CATALOG.qwen35ModelNotice.modificationNotice} {CATALOG.qwen35ModelNotice.relationshipNotice} La riga “Copyright 2026 Alibaba Cloud” presente nell’appendice del testo Apache è boilerplate: viene conservata nella licenza integrale, ma non è presentata come attribuzione autonoma verificata del GGUF.
+            </Text>
+            {expandedLicenses.includes("qwen35-apache") && (
+              <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>
+                <Text selectable style={styles.licenseText}>
+                  {CATALOG.qwen35License.text}
+                </Text>
+              </ScrollView>
+            )}
+            <Pressable
+              onPress={() => openExternal(CATALOG.qwen35License.sourceUrl)}
+              style={styles.sourceButton}
+              accessibilityRole="link"
+            >
+              <Text style={styles.sourceButtonText}>
+                {copy.source}: {CATALOG.qwen35License.sourceUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>

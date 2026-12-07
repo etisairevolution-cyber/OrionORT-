@@ -235,8 +235,8 @@ export default function ReferencesScreen() {
           <Text style={styles.brand}>ORIONORT</Text>
           <Text style={styles.heroTitle}>Riferimenti & modelli</Text>
           <Text style={styles.heroSubtitle}>
-            Un progetto di intelligenza artificiale da esplorare, capire e usare
-            con consapevolezza.
+            Scopri cosa c’è dietro ogni modello e quali limiti ha davvero
+            nell’app.
           </Text>
           <View style={styles.heroRule} />
         </Animated.View>
@@ -245,94 +245,138 @@ export default function ReferencesScreen() {
           icon="sparkles-outline"
           eyebrow="L’APPLICAZIONE"
           title="OrionORT, AI sul tuo dispositivo"
-          delay={120}
+          delay={100}
         >
           <Text style={styles.paragraph}>
-            OrionORT è un’app di chat che permette di scegliere tra tre modelli
-            locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text> di
-            Meta, <Text style={styles.strong}>ORIONORT-lite</Text> e il modello
-            Qwen3 presentato nell’app con il nome{" "}
-            <Text style={styles.strong}>ORIONORT-Nova</Text>. Sono disponibili
-            la cronologia delle conversazioni, la dettatura vocale e la
-            personalizzazione dei colori.
+            OrionORT è un’app di chat che permette di scegliere fra quattro
+            modelli locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text>,{" "}
+            <Text style={styles.strong}>ORIONORT-lite</Text>,{" "}
+            <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text> e{" "}
+            <Text style={styles.strong}>Qwen3.5-9B</Text>. La cronologia delle
+            conversazioni, la dettatura vocale e la personalizzazione dei colori
+            completano l’esperienza.
           </Text>
           <Text style={styles.paragraph}>
             Nell’app Android i modelli vengono scaricati separatamente ed
-            elaborati sul dispositivo; dopo il download possono essere usati
-            offline. I file GGUF non sono inclusi nell’APK. La Preview Web non
-            esegue i modelli GGUF e non rappresenta un’inferenza reale.
+            elaborati sul dispositivo. Dopo il download verificato possono
+            essere usati offline. I GGUF non sono inclusi negli asset Android o
+            nell’APK. La Preview Web non esegue i modelli GGUF e non rappresenta
+            un’inferenza reale.
           </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
-            <Tag>Tre modelli selezionabili</Tag>
+            <Tag>Quattro modelli</Tag>
             <Tag>Progetto in sviluppo</Tag>
           </View>
         </InfoCard>
 
         <InfoCard
           icon="hardware-chip-outline"
-          eyebrow="MODELLO LOCALE · FASCIA 4B"
-          title="Qwen3-4B-Instruct-2507 Q4_K_M"
-          delay={180}
+          eyebrow="MODELLO LOCALE · META"
+          title="Llama 3.2 1B Instruct"
+          delay={160}
         >
           <Text style={styles.paragraph}>
-            <Text style={styles.strong}>ORIONORT-Nova</Text> è il nome
-            descrittivo scelto per questo modello nell’app: il nome del modello
-            di base è <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text>.
-            Il file GGUF fornito per OrionORT è una versione quantizzata Q4_K_M,
-            distribuita come download separato.
+            La scheda ufficiale Meta indica circa{" "}
+            <Text style={styles.strong}>1,23 miliardi di parametri</Text> per la
+            taglia 1B. È un modello Transformer autoregressivo con attenzione{" "}
+            <Text style={styles.strong}>GQA</Text>, addestrato per input e output
+            testuali. Meta elenca otto lingue supportate, tra cui l’italiano, e
+            riporta un cutoff di conoscenza a dicembre 2023.
           </Text>
           <View style={styles.statRow}>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>4.022.468.096</Text>
-              <Text style={styles.statLabel}>parametri del file</Text>
+              <Text style={styles.statValue}>1,23B</Text>
+              <Text style={styles.statLabel}>parametri dichiarati da Meta</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>2,33 GiB</Text>
-              <Text style={styles.statLabel}>dimensione GGUF</Text>
+              <Text style={styles.statValue}>128k</Text>
+              <Text style={styles.statLabel}>contesto standard upstream</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>262.144</Text>
-              <Text style={styles.statLabel}>contesto nativo dichiarato</Text>
+              <Text style={styles.statValue}>4.096</Text>
+              <Text style={styles.statLabel}>contesto impostato nell’app</Text>
             </View>
           </View>
           <Text style={styles.paragraph}>
-            La scheda upstream descrive un modello linguistico causale Instruct,
-            addestrato in pretraining e post-training. Riporta circa 4,0
-            miliardi di parametri complessivi e 3,6 miliardi esclusi gli
-            embedding, 36 layer, dimensione degli embedding 2.560 e attenzione
-            GQA con 32 teste Q e 8 teste KV. La scheda indica BF16 per il
-            modello base e specifica che la versione 2507 opera in modalità
-            non-thinking.
+            Meta indica 128k token per il modello standard e 8k per i modelli
+            quantizzati. L’integrazione OrionORT usa invece un contesto prudente
+            di <Text style={styles.strong}>4.096 token</Text>: il contesto
+            upstream completo non è esposto nell’app.
           </Text>
           <Text style={styles.paragraph}>
-            Il GGUF originale è versione 3 e contiene 398 tensori. Il metadato
-            <Text style={styles.code}> general.file_type=15</Text> corrisponde a
-            Q4_K_M nella definizione di{" "}
-            <Text style={styles.strong}>llama.cpp</Text>. Il file misura
-            esattamente 2.497.280.736 byte e il suo SHA-256 è
+            Il file selezionabile è un GGUF Q4_K_M da{" "}
+            <Text style={styles.strong}>807.690.656 byte</Text>. Il suo SHA-256 è{" "}
             <Text style={styles.code}>
-              {" "}
-              2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e
+              1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3
             </Text>
-            .
+            . È una conversione quantizzata separata dal checkpoint Meta.
           </Text>
           <Text style={styles.paragraph}>
-            Qwen dichiara un contesto nativo fino a 262.144 token; nell’app il
-            limite è prudenzialmente{" "}
-            <Text style={styles.strong}>4.096 token</Text>
-            per contenere l’uso di memoria sul telefono. Non significa che il
-            contesto massimo ufficiale sia disponibile nell’integrazione mobile.
-            La quantizzazione riduce la precisione dei pesi rispetto alla
-            versione originale BF16 e non equivale a una nuova valutazione del
-            modello.
+            L’uso del modello è soggetto alla Llama 3.2 Community License e alla
+            Acceptable Use Policy di Meta. L’accordo completo e l’attribuzione{" "}
+            <Text style={styles.strong}>Built with Llama</Text> sono inclusi
+            nell’app e nel NOTICE Android.
+          </Text>
+          <View style={styles.formatRow}>
+            <Tag>Testo in / testo out</Tag>
+            <Tag>GQA</Tag>
+            <Tag>Q4_K_M</Tag>
+            <Tag>Contesto app · 4096</Tag>
+          </View>
+          <ExternalSourceLink
+            label="Model card ufficiale Meta Llama 3.2"
+            url="https://raw.githubusercontent.com/meta-llama/llama-models/main/models/llama3_2/MODEL_CARD.md"
+          />
+          <ExternalSourceLink
+            label="Acceptable Use Policy ufficiale"
+            url="https://www.llama.com/llama3_2/use-policy"
+          />
+        </InfoCard>
+
+        <InfoCard
+          icon="hardware-chip-outline"
+          eyebrow="MODELLO LOCALE · QWEN"
+          title="Qwen3-4B-Instruct-2507 Q4_K_M"
+          delay={220}
+        >
+          <Text style={styles.paragraph}>
+            La scheda upstream descrive un modello linguistico Instruct causale
+            con circa <Text style={styles.strong}>4,0 miliardi di parametri</Text>,{" "}
+            di cui 3,6 miliardi esclusi gli embedding. La versione 2507 è
+            indicata come non-thinking. Le specifiche pubblicate riportano{" "}
+            <Text style={styles.strong}>36 layer</Text>, dimensione degli
+            embedding 2.560, attenzione GQA con 32 teste Q e 8 teste KV, pesi
+            base BF16 e una finestra nativa fino a 262.144 token.
+          </Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>4,0B</Text>
+              <Text style={styles.statLabel}>parametri upstream</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>36</Text>
+              <Text style={styles.statLabel}>layer dichiarati</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>4.096</Text>
+              <Text style={styles.statLabel}>contesto impostato nell’app</Text>
+            </View>
+          </View>
+          <Text style={styles.paragraph}>
+            Il file fornito è GGUF v3 con 398 tensori e contiene{" "}
+            <Text style={styles.strong}>4.022.468.096 parametri</Text>. I
+            metadati riportano <Text style={styles.code}>general.file_type=15</Text>,
+            che corrisponde a Q4_K_M in llama.cpp. Il file misura{" "}
+            <Text style={styles.strong}>2.497.280.736 byte</Text> e il suo
+            SHA-256 è <Text style={styles.code}>2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e</Text>.
           </Text>
           <Text style={styles.paragraph}>
-            La scheda Qwen riporta miglioramenti in instruction following,
-            ragionamento, comprensione, matematica, scienze, programmazione, uso
-            di strumenti e contesti lunghi; sono dichiarazioni del progetto
-            upstream, non risultati di test indipendenti eseguiti da OrionORT.
-            Il modello da solo non naviga sul web né consulta servizi esterni.
+            Il contesto nativo dichiarato da Qwen non è quello usato qui:
+            l’integrazione mobile limita il contesto a{" "}
+            <Text style={styles.strong}>4.096 token</Text> per contenere la
+            memoria. Il file ricevuto è mantenuto byte per byte; OrionORT non ne
+            ha modificato i pesi e non ha eseguito fine-tuning.
           </Text>
           <View style={styles.notice}>
             <Ionicons
@@ -341,19 +385,19 @@ export default function ReferencesScreen() {
               color="#FFCE7A"
             />
             <Text style={styles.noticeText}>
-              Il file ricevuto è mantenuto byte per byte: OrionORT non ha
-              modificato i pesi né eseguito fine-tuning. ORIONORT-Nova non è un
-              prodotto ufficiale o approvato da Qwen, UTTER o EuroLLM; a tali
-              autori non è attribuita responsabilità per l’app o i suoi output.
+              Qwen3-4B-Instruct-2507 è il nome del modello di base, non un
+              prodotto ufficiale o approvato da Qwen, UTTER o EuroLLM. Non si
+              attribuisce a tali soggetti responsabilità per l’app o i suoi
+              output.
             </Text>
           </View>
           <Text style={styles.paragraph}>
             Licenza del modello: <Text style={styles.strong}>Apache 2.0</Text>.
-            Il testo upstream integrale e il copyright
-            <Text style={styles.strong}> Copyright 2024 Alibaba Cloud</Text>
-            sono inclusi in Informazioni sul modello AI, nella documentazione e
-            nel NOTICE Android generato. Dopo il download, il modello è
-            utilizzabile offline; i pesi non sono inclusi nell’APK.
+            La copia integrale upstream è disponibile nelle informazioni legali
+            dell’app, nella documentazione e nel NOTICE Android. Il testo
+            dell’appendice contiene una riga boilerplate “Copyright 2024 Alibaba
+            Cloud”, conservata nel documento integrale e non usata come
+            attribuzione autonoma verificata del file quantizzato.
           </Text>
           <View style={styles.formatRow}>
             <Tag>GGUF v3</Tag>
@@ -377,18 +421,113 @@ export default function ReferencesScreen() {
 
         <InfoCard
           icon="hardware-chip-outline"
-          eyebrow="IL MODELLO"
+          eyebrow="MODELLO LOCALE · QWEN"
+          title="Qwen3.5-9B Q3_K_M"
+          delay={280}
+        >
+          <Text style={styles.paragraph}>
+            Qwen presenta la versione upstream come modello linguistico da{" "}
+            <Text style={styles.strong}>9 miliardi di parametri</Text>. La scheda
+            upstream descrive un’architettura ibrida di 32 layer organizzati in
+            otto gruppi: tre blocchi Gated DeltaNet seguiti da un blocco Gated
+            Attention, ciascuno con FFN. Per l’attenzione lineare riporta 32 teste
+            Value e 16 teste Query-Key di dimensione 128; per quella standard
+            GQA con 16 teste Query e 4 Key-Value di dimensione 256. Le altre
+            specifiche pubblicate includono hidden size 4.096, FFN 12.288 con
+            SwiGLU, RMSNorm, RoPE con theta 10.000.000 e vocabolario di 248.320
+            token. La scheda dichiara Multi-Token Prediction, supporto per 201
+            lingue e dialetti e Thinking attivo per impostazione predefinita.
+          </Text>
+          <Text style={styles.paragraph}>
+            Il contesto upstream è 262.144 token ed è dichiarato estendibile fino
+            a 1.010.000 con scaling YaRN. Questi massimi non sono quelli usati
+            dall’app, che limita la finestra a 4.096 token.
+          </Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>9B</Text>
+              <Text style={styles.statLabel}>parametri linguistici dichiarati upstream</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>262k</Text>
+              <Text style={styles.statLabel}>contesto upstream dichiarato</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>4.096</Text>
+              <Text style={styles.statLabel}>contesto impostato nell’app</Text>
+            </View>
+          </View>
+          <Text style={styles.paragraph}>
+            Il file ricevuto è GGUF v3, architettura <Text style={styles.code}>qwen35</Text>,
+            con 427 tensori. La somma delle forme dei tensori è{" "}
+            <Text style={styles.strong}>8.953.803.264 parametri</Text>; il
+            metadato <Text style={styles.code}>general.file_type=12</Text>
+            corrisponde a Q3_K_M in llama.cpp. La dimensione è{" "}
+            <Text style={styles.strong}>4.673.643.744 byte</Text> (circa 4,35
+            GiB) e lo SHA-256 è{" "}
+            <Text style={styles.code}>8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393</Text>.
+          </Text>
+          <Text style={styles.paragraph}>
+            La scheda upstream descrive capacità multimodali e uso di strumenti
+            per il modello originale. Tuttavia, il GGUF fornito non contiene
+            tensori per la visione e l’app non offre input di immagini o video né
+            tool calling. In questa integrazione è supportata soltanto la chat
+            testuale. Non attribuiamo al file la ripartizione 9,7B/450M vision,
+            che non è stata verificata nelle fonti upstream.
+          </Text>
+          <View style={styles.notice}>
+            <Ionicons
+              name="warning-outline"
+              size={19}
+              color="#FFCE7A"
+            />
+            <Text style={styles.noticeText}>
+              Il download occupa circa 4,35 GiB. Memoria richiesta, velocità e
+              compatibilità non sono state testate sui telefoni; l’esecuzione
+              potrebbe essere lenta o non riuscire su dispositivi con memoria
+              insufficiente.
+            </Text>
+          </View>
+          <Text style={styles.paragraph}>
+            Licenza: <Text style={styles.strong}>Apache 2.0</Text>. Il testo
+            completo è incluso nell’app, nella documentazione e nel NOTICE
+            Android. L’eventuale riga di copyright del boilerplate di
+            un’appendice non viene presentata come titolarità separata
+            verificata del GGUF.
+          </Text>
+          <View style={styles.formatRow}>
+            <Tag>GGUF v3</Tag>
+            <Tag>Q3_K_M</Tag>
+            <Tag>Solo testo nell’app</Tag>
+            <Tag>Contesto app · 4096</Tag>
+          </View>
+          <ExternalSourceLink
+            label="Scheda upstream Qwen3.5-9B"
+            url="https://huggingface.co/Qwen/Qwen3.5-9B"
+          />
+          <ExternalSourceLink
+            label="LICENSE upstream completo · Apache 2.0"
+            url="https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/LICENSE"
+          />
+          <ExternalSourceLink
+            label="Definizione Q3_K_M in llama.cpp"
+            url="https://github.com/ggml-org/llama.cpp/blob/master/include/llama.h"
+          />
+        </InfoCard>
+
+        <InfoCard
+          icon="hardware-chip-outline"
+          eyebrow="MODELLO LOCALE · PROTOTIPO"
           title="ORIONORT-lite: un piccolo modello linguistico italiano"
-          delay={220}
+          delay={340}
         >
           <Text style={styles.paragraph}>
             <Text style={styles.strong}>ORIONORT-lite</Text> è un progetto
             sperimentale di intelligenza artificiale progettato per generare
-            testo. La versione attuale, chiamata{" "}
-            <Text style={styles.strong}>30M</Text>, ha circa 30 milioni di
-            parametri: è quindi molto più compatta dei grandi assistenti online
-            e può essere studiata o integrata in un’app, usando il programma
-            adatto a eseguire il modello.
+            testo. La versione attuale è la <Text style={styles.strong}>30M</Text>,
+            un modello compatto con <Text style={styles.strong}>29.994.281 parametri</Text>.
+            È stato creato e addestrato da zero da{" "}
+            <Text style={styles.strong}>Camigliano</Text>.
           </Text>
           <View style={styles.statRow}>
             <View style={styles.stat}>
@@ -405,41 +544,20 @@ export default function ReferencesScreen() {
             </View>
           </View>
           <Text style={styles.paragraph}>
-            Il modello fornito per l’app è in formato{" "}
-            <Text style={styles.strong}>GGUF</Text>. Nei metadati dichiara
-            architettura GPT-2, precisione FP32 e contesto di 512 token. È un
-            file di pesi, non un’app autonoma.
-          </Text>
-        </InfoCard>
-
-        <InfoCard
-          icon="book-outline"
-          eyebrow="DATI E ADATTAMENTO"
-          title="Dalle voci del dizionario agli esempi"
-          delay={320}
-        >
-          <Text style={styles.paragraph}>
             Il modello è stato adattato con un dizionario italiano di{" "}
-            <Text style={styles.strong}>65.798 voci</Text>. Durante
-            l’addestramento, le voci sono state trasformate in esempi di domanda
-            e risposta, come «Definisci casa» seguito dalla definizione.
+            <Text style={styles.strong}>65.798 voci</Text>, trasformate in esempi
+            domanda-risposta, come «Definisci casa» seguito dalla definizione.
+            Il fine-tuning è stato completato per 3.000 passi con learning rate{" "}
+            <Text style={styles.code}>5e-5</Text> e batch size{" "}
+            <Text style={styles.code}>2</Text>. I metadati del dizionario
+            citano Wiktionary e reader.dict.
           </Text>
           <Text style={styles.paragraph}>
-            Il fine-tuning è stato completato per{" "}
-            <Text style={styles.strong}>3.000 passi</Text>, con learning rate{" "}
-            <Text style={styles.code}>5e-5</Text> e batch size{" "}
-            <Text style={styles.code}>2</Text>. La misura dell’errore sui dati
-            di addestramento è migliorata, ma questo non garantisce risposte
-            corrette a domande mai viste prima.
+            La misura dell’errore sui dati di addestramento è migliorata, ma non
+            garantisce risposte corrette a domande mai viste. In una prova il
+            modello ha prodotto una definizione solo parzialmente coerente; non è
+            stata completata una valutazione indipendente su dati separati.
           </Text>
-        </InfoCard>
-
-        <InfoCard
-          icon="flask-outline"
-          eyebrow="STATO E LIMITI"
-          title="Un prototipo da valutare con spirito critico"
-          delay={420}
-        >
           <View style={styles.notice}>
             <Ionicons
               name="information-circle-outline"
@@ -447,63 +565,38 @@ export default function ReferencesScreen() {
               color="#FFCE7A"
             />
             <Text style={styles.noticeText}>
-              ORIONORT-lite è un prototipo sperimentale, non un assistente
-              pronto per l’uso quotidiano o per informazioni importanti.
+              ORIONORT-lite è un prototipo sperimentale, non un assistente pronto
+              per l’uso quotidiano o per informazioni importanti. Le sue risposte
+              vanno controllate.
             </Text>
           </View>
           <Text style={styles.paragraph}>
-            In una prova ha generato una definizione solo parzialmente coerente.
-            Può essere utile per sperimentare, imparare come funzionano i
-            modelli linguistici e provare un’integrazione, ma le sue risposte
-            vanno controllate. Non è stata completata una valutazione
-            indipendente su dati separati.
+            Il modello, da solo, non naviga su internet, non consulta banche dati
+            e non include calcolatrice o generazione video: servirebbero
+            strumenti aggiuntivi collegati all’app. I file sono pesi, non
+            un’applicazione pronta all’uso, e richiedono software compatibile.
+            Sono disponibili formati PyTorch <Text style={styles.strong}>.pt</Text>{" "}
+            e GGUF <Text style={styles.strong}>.gguf</Text>; l’app usa il GGUF.
           </Text>
           <Text style={styles.paragraph}>
-            Il modello, da solo, non naviga su internet, non consulta
-            automaticamente banche dati e non include calcolatrice o generazione
-            video. Queste funzioni richiederebbero strumenti aggiuntivi
-            collegati nell’app. Non affidargli decisioni importanti senza una
-            verifica competente.
+            Il file GGUF usato dall’app dichiara architettura GPT-2, precisione
+            FP32 e contesto 512 token. Misura 119.993.760 byte; SHA-256{" "}
+            <Text style={styles.code}>694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684</Text>.
           </Text>
-        </InfoCard>
-
-        <InfoCard
-          icon="cube-outline"
-          eyebrow="FORMATI E INTEGRAZIONE"
-          title="I pesi non sono un’app pronta all’uso"
-          delay={520}
-        >
           <Text style={styles.paragraph}>
-            Per eseguire i pesi serve un software compatibile. Sono disponibili
-            una versione per <Text style={styles.strong}>PyTorch (.pt)</Text> e
-            una in formato <Text style={styles.strong}>GGUF (.gguf)</Text>. In
-            OrionORT, Llama 3.2 1B Instruct, ORIONORT-lite 30M e ORIONORT-Nova
-            si scaricano separatamente da Aggiuntive: i file GGUF non sono
-            inclusi nell’APK. La versione PyTorch resta un formato distinto e
-            non viene eseguita automaticamente dall’app mobile.
+            Non è un assistente pronto per informazioni importanti. Può essere
+            utile per sperimentare e imparare come funzionano i modelli
+            linguistici, ma gli output vanno verificati.
           </Text>
           <View style={styles.formatRow}>
-            <Tag>PyTorch · .pt</Tag>
             <Tag>GGUF · .gguf</Tag>
-            <Tag>llama.cpp</Tag>
+            <Tag>PyTorch · .pt</Tag>
+            <Tag>Contesto app · 512</Tag>
+            <Tag>Modello originale</Tag>
           </View>
         </InfoCard>
 
-        <InfoCard
-          icon="document-text-outline"
-          eyebrow="ORIGINE DEL PROGETTO"
-          title="Creato e addestrato da Camigliano"
-          delay={620}
-        >
-          <Text style={styles.paragraph}>
-            ORIONORT-lite è un modello originale, creato e addestrato da zero da
-            Camigliano. La versione 30M è un prototipo sperimentale; le sue
-            risposte vanno verificate e non sono adatte da sole a decisioni
-            importanti.
-          </Text>
-        </InfoCard>
-
-        <Reveal delay={720}>
+        <Reveal delay={420}>
           <View style={styles.creatorCard}>
             <View style={styles.creatorIcon}>
               <Ionicons name="person-outline" size={20} color="#B1ADFF" />
@@ -520,7 +613,7 @@ export default function ReferencesScreen() {
                 pressed && styles.pressed,
               ]}
               accessibilityRole="link"
-              accessibilityLabel="Scrivi un'email a etis.ai.revolution@gmail.com con Gmail"
+              accessibilityLabel="Scrivi un’email a etis.ai.revolution@gmail.com con Gmail"
             >
               <Ionicons name="mail-outline" size={18} color="#FFFFFF" />
               <Text style={styles.emailText}>etis.ai.revolution@gmail.com</Text>
@@ -533,8 +626,8 @@ export default function ReferencesScreen() {
         </Reveal>
 
         <Text style={styles.footer}>
-          OrionORT · Riferimenti & modelli · Llama 3.2 · ORIONORT-lite ·
-          ORIONORT-Nova
+          ORIONORT · Riferimenti & modelli · Llama 3.2 · ORIONORT-lite · Qwen3 ·
+          Qwen3.5
         </Text>
       </ScrollView>
     </View>

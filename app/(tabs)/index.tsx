@@ -1155,7 +1155,9 @@ export default function HomeScreen() {
               ? "Built with Llama · 3.2 1B Instruct"
               : selectedModelId === "orionort-lite"
                 ? "ORIONORT-lite · modello locale"
-                : "ORIONORT-Nova · 4B · modello locale"}
+                : selectedModelId === "qwen35-9b"
+                  ? "Qwen3.5-9B · modello locale"
+                  : "Qwen3-4B-Instruct-2507 · modello locale"}
           </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />

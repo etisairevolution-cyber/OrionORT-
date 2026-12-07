@@ -33,6 +33,7 @@ const initialInstalled: Record<LocalModelId, boolean> = {
   llama: false,
   "orionort-lite": false,
   "orionort-nova": false,
+  "qwen35-9b": false,
 };
 
 type DownloadState = {
@@ -41,6 +42,7 @@ type DownloadState = {
 } | null;
 
 function formatModelSize(bytes: number): string {
+  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
   return `${(bytes / 1_000_000).toFixed(bytes >= 100_000_000 ? 0 : 1)} MB`;
 }
 
@@ -217,6 +219,22 @@ export default function AdditionalScreen() {
                   )}
                 </View>
 
+                {model.id === "qwen35-9b" ? (
+                  <View style={[styles.infoBanner, styles.largeModelWarning]}>
+                    <Ionicons
+                      name="warning-outline"
+                      size={17}
+                      color="#F2C875"
+                    />
+                    <Text style={styles.infoText}>
+                      Il file occupa circa 4,35 GiB. L’esecuzione può richiedere
+                      molta memoria libera e risultare lenta: prestazioni e
+                      compatibilità non sono state testate sui telefoni. In
+                      questa app è supportata solo la chat testuale.
+                    </Text>
+                  </View>
+                ) : null}
+
                 {isDownloading ? (
                   <View style={styles.progressBlock}>
                     <View style={styles.progressTrack}>
@@ -300,6 +318,7 @@ const styles = {
   introText: { color: "#9BA6B8", fontSize: 12, lineHeight: 18, marginTop: 6 },
   infoBanner: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8, padding: 12, borderRadius: 13, backgroundColor: "#272315" },
   infoText: { flex: 1, color: "#E8D5A2", fontSize: 11, lineHeight: 16 },
+  largeModelWarning: { marginTop: 12 },
   errorBanner: { color: "#FFADB5", fontSize: 12, lineHeight: 17, padding: 12, borderRadius: 12, backgroundColor: "#321A24" },
   successBanner: { color: "#76E1BB", fontSize: 12, lineHeight: 17, padding: 12, borderRadius: 12, backgroundColor: "#142E29" },
   checkingRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 9, paddingVertical: 6 },

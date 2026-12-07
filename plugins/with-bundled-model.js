@@ -229,11 +229,14 @@ async function ensureWhisperProguardRule(projectRoot) {
 function createNoticeText(catalog) {
   if (
     !catalog?.llamaLicense?.text ||
-    !catalog?.novaLicense?.text ||
-    !catalog?.novaLicense?.copyright ||
-    !catalog?.novaModelNotice?.upstreamName ||
-    !catalog?.novaModelNotice?.sha256 ||
-    !catalog?.novaModelNotice?.relationshipNotice ||
+    !catalog?.qwen3License?.text ||
+    !catalog?.qwen3ModelNotice?.upstreamName ||
+    !catalog?.qwen3ModelNotice?.sha256 ||
+    !catalog?.qwen3ModelNotice?.relationshipNotice ||
+    !catalog?.qwen35License?.text ||
+    !catalog?.qwen35ModelNotice?.upstreamName ||
+    !catalog?.qwen35ModelNotice?.sha256 ||
+    !catalog?.qwen35ModelNotice?.relationshipNotice ||
     !catalog.acceptableUsePolicyUrl ||
     !Array.isArray(catalog.openSource) ||
     catalog.openSource.some((entry) => !entry?.text || !entry?.copyright)
@@ -243,18 +246,24 @@ function createNoticeText(catalog) {
 
   const sections = [
     [
-      "ORIONORT-NOVA MODEL NOTICE",
-      `${catalog.novaModelNotice.displayName} contains ${catalog.novaModelNotice.parameters.toLocaleString("en-US")} parameters and is distributed as a separate download (${catalog.novaModelNotice.bytes} bytes; SHA-256 ${catalog.novaModelNotice.sha256}).`,
-      `The GGUF metadata identifies the upstream model as ${catalog.novaModelNotice.upstreamName}. This is technical provenance and license attribution only. ORIONORT-Nova is not an official product of, affiliated with, or endorsed by Qwen, UTTER, or EuroLLM. No responsibility for OrionORT or its outputs is attributed to those parties or authors.`,
-      catalog.novaModelNotice.modificationNotice,
-      `Upstream license declared in GGUF metadata: ${catalog.novaModelNotice.upstreamLicense} (${catalog.novaModelNotice.upstreamLicenseUrl}).`,
-      catalog.novaLicense.copyright,
+      "QWEN3-4B-INSTRUCT-2507 MODEL NOTICE",
+      `${catalog.qwen3ModelNotice.upstreamName}: ${catalog.qwen3ModelNotice.parameters.toLocaleString("en-US")} parameters in the supplied GGUF; distributed as a separate download (${catalog.qwen3ModelNotice.bytes} bytes; SHA-256 ${catalog.qwen3ModelNotice.sha256}).`,
+      `Upstream license declared for the model: ${catalog.qwen3ModelNotice.upstreamLicense} (${catalog.qwen3ModelNotice.upstreamLicenseUrl}). ${catalog.qwen3ModelNotice.modificationNotice}`,
+      `${catalog.qwen3ModelNotice.relationshipNotice} The “Copyright 2024 Alibaba Cloud” line in the Apache appendix is example boilerplate retained in the complete license text; it is not stated separately as verified copyright of this GGUF.`,
       "",
-      catalog.novaLicense.text.trim(),
+      catalog.qwen3License.text.trim(),
+    ].join("\n"),
+    [
+      "QWEN3.5-9B MODEL NOTICE",
+      `${catalog.qwen35ModelNotice.upstreamName}: ${catalog.qwen35ModelNotice.parameters.toLocaleString("en-US")} upstream language-model parameters; the supplied GGUF tensor shapes sum to ${catalog.qwen35ModelNotice.tensorParameters.toLocaleString("en-US")} parameters. The file is distributed separately (${catalog.qwen35ModelNotice.bytes} bytes; SHA-256 ${catalog.qwen35ModelNotice.sha256}).`,
+      `Upstream license declared for the model: ${catalog.qwen35ModelNotice.upstreamLicense} (${catalog.qwen35ModelNotice.upstreamLicenseUrl}). ${catalog.qwen35ModelNotice.modificationNotice}`,
+      `${catalog.qwen35ModelNotice.relationshipNotice} The “Copyright 2026 Alibaba Cloud” line in the Apache appendix is example boilerplate retained in the complete license text; it is not stated separately as verified copyright of this GGUF. The supplied GGUF has no vision tensors and the app supports text chat only; image/video input and tool calling are not enabled.`,
+      "",
+      catalog.qwen35License.text.trim(),
     ].join("\n"),
     [
       "ORIONORT-LITE MODEL NOTICE",
-      "The ORIONORT-lite GGUF file was supplied for inclusion in OrionORT. Its GGUF metadata does not declare a license. Verify redistribution rights with the model rights holder.",
+      "Camigliano states that he created and trained ORIONORT-lite from scratch. The app's separate contractual terms are marked under review only for completion of contractual details such as the rights holder's legal name, address, effective date, governing law and acceptance process.",
     ].join("\n"),
     [
       "LLAMA 3.2 MODEL NOTICE",
@@ -291,7 +300,7 @@ async function ensureBundledNotice(projectRoot) {
   const noticeText = createNoticeText(catalog);
   await fs.writeFile(noticePath, noticeText, "utf8");
   console.log(
-    `NOTICE.txt con accordo Llama e licenze open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
+    `NOTICE.txt con licenze Llama, Qwen, pesi Whisper e componenti open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
   );
 }
 

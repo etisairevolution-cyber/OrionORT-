@@ -1,4 +1,8 @@
-export type LocalModelId = "llama" | "orionort-lite" | "orionort-nova";
+export type LocalModelId =
+  | "llama"
+  | "orionort-lite"
+  | "orionort-nova"
+  | "qwen35-9b";
 
 export interface LocalModelOption {
   id: LocalModelId;
@@ -41,7 +45,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
   },
   {
     id: "orionort-nova",
-    label: "ORIONORT-Nova · 4B",
+    label: "Qwen3-4B-Instruct-2507 · 4B",
     detail:
       "Q4_K_M · 4.022.468.096 parametri · Apache 2.0 · contesto app 4096 token · download separato",
     filename: "orionort-nova-4b.gguf",
@@ -52,10 +56,25 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     contextSize: 4096,
     parameters: 4022468096,
   },
+  {
+    id: "qwen35-9b",
+    label: "Qwen3.5-9B · Q3_K_M",
+    detail:
+      "GGUF · 4,35 GiB · contesto app 4096 token · solo testo · download separato",
+    filename: "qwen3.5-9b-q3_k_m.gguf",
+    bytes: 4673643744,
+    downloadUrl:
+      "https://llamachat-8pqom7fb.manus.space/manus-storage/public/Qwen3.5-9B-Q3_K_M_2d3766da.gguf",
+    sha256: "8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393",
+    contextSize: 4096,
+    parameters: 8953803264,
+  },
 ];
 
 export function restoreLocalModelId(value: string | null): LocalModelId {
-  return value === "orionort-lite" || value === "orionort-nova"
+  return value === "orionort-lite" ||
+    value === "orionort-nova" ||
+    value === "qwen35-9b"
     ? value
     : DEFAULT_LOCAL_MODEL_ID;
 }

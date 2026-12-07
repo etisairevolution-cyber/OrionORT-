@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +12,17 @@ interface OpenSourceLicense {
   text: string;
 }
 
+interface ModelNotice {
+  parameters: number;
+  bytes: number;
+  sha256: string;
+  upstreamName: string;
+  upstreamLicense: string;
+  upstreamLicenseUrl: string;
+  modificationNotice: string;
+  relationshipNotice: string;
+}
+
 interface LicenseCatalog {
   llamaLicense: {
     title: string;
@@ -21,23 +32,10 @@ interface LicenseCatalog {
     text: string;
   };
   acceptableUsePolicyUrl: string;
-  novaLicense: {
-    title: string;
-    sourceUrl: string;
-    copyright: string;
-    text: string;
-  };
-  novaModelNotice: {
-    displayName: string;
-    parameters: number;
-    bytes: number;
-    sha256: string;
-    upstreamName: string;
-    upstreamLicense: string;
-    upstreamLicenseUrl: string;
-    modificationNotice: string;
-    relationshipNotice: string;
-  };
+  qwen3License: { title: string; sourceUrl: string; text: string };
+  qwen3ModelNotice: ModelNotice;
+  qwen35License: { title: string; sourceUrl: string; text: string };
+  qwen35ModelNotice: ModelNotice & { tensorParameters: number };
   openSource: OpenSourceLicense[];
 }
 
@@ -45,6 +43,9 @@ const catalog = require("../assets/license-catalog.json") as LicenseCatalog;
 const bundledModelPlugin = require("../plugins/with-bundled-model.js") as {
   createNoticeText: (value: LicenseCatalog) => string;
 };
+
+const readProjectFile = (path: string) =>
+  readFileSync(resolve(process.cwd(), path), "utf8");
 
 describe("model and open-source license catalog", () => {
   it("contains the complete Llama 3.2 agreement and official sources", () => {
@@ -65,81 +66,146 @@ describe("model and open-source license catalog", () => {
     );
   });
 
-  it("includes full MIT texts and notices for the native engines and bindings", () => {
-    expect(catalog.openSource.map((entry) => entry.id)).toEqual([
-      "llama-cpp",
-      "llama-rn",
-      "whisper-cpp",
-      "whisper-rn",
-    ]);
+  it("includes the complete Apache 2.0 texts for both Qwen GGUFs", () => {
+    const qwen3Path =
+      "docs/licenses/Apache-2.0-Qwen3-4B-Instruct-2507.txt";
+    const qwen35Path = "docs/licenses/Apache-2.0-Qwen3.5-9B.txt";
+    const qwen3File = readProjectFile(qwen3Path);
+    const qwen35File = readProjectFile(qwen35Path);
 
-    for (const entry of catalog.openSource) {
-      expect(entry.license).toMatch(/^MIT/);
-      expect(entry.copyright).toContain("Copyright");
-      expect(entry.text).toContain(
-        "Permission is hereby granted, free of charge",
-      );
-      expect(entry.text).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
-      expect(entry.sourceUrl).toMatch(/^https:\/\//);
+    expect(catalog.qwen3License.title).toBe("Apache License, Version 2.0");
+    expect(catalog.qwen35License.title).toBe("Apache License, Version 2.0");
+    expect(catalog.qwen3License.sourceUrl).toMatch(/^https:\/\//);
+    expect(catalog.qwen35License.sourceUrl).toMatch(/^https:\/\//);
+    for (const text of [catalog.qwen3License.text, catalog.qwen35License.text]) {
+      expect(text).toContain("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION");
+      expect(text).toContain("END OF TERMS AND CONDITIONS");
+      expect(text).toContain("9. Accepting Warranty or Additional Liability.");
+      expect(text).toContain("APPENDIX: How to apply the Apache License to your work.");
+      expect(text).toContain("Unless required by applicable law");
     }
-  });
+    expect(qwen3File).toBe(catalog.qwen3License.text);
+    expect(qwen35File).toBe(catalog.qwen35License.text);
 
-  it("retains Nova provenance, Apache 2.0, integrity and non-endorsement notices", () => {
-    expect(catalog.novaLicense.title).toBe("Apache License, Version 2.0");
-    expect(catalog.novaLicense.sourceUrl).toBe(
-      "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/LICENSE",
-    );
-    expect(catalog.novaLicense.copyright).toBe("Copyright 2024 Alibaba Cloud");
-    expect(catalog.novaLicense.text).toContain(
-      "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
-    );
-    expect(catalog.novaLicense.text).toContain("END OF TERMS AND CONDITIONS");
-    expect(catalog.novaLicense.text).toContain("Copyright 2024 Alibaba Cloud");
-    expect(catalog.novaLicense.text).toContain(
-      "9. Accepting Warranty or Additional Liability.",
-    );
-    expect(
-      readFileSync(
-        resolve(process.cwd(), "docs/licenses/Apache-2.0.txt"),
-        "utf8",
-      ),
-    ).toBe(catalog.novaLicense.text);
-    expect(catalog.novaModelNotice).toMatchObject({
-      displayName: "ORIONORT-Nova · 4B",
+    expect(catalog.qwen3ModelNotice).toMatchObject({
       parameters: 4022468096,
       bytes: 2497280736,
       sha256:
         "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
-      upstreamName: "Qwen3 4B Instruct 2507",
+      upstreamName: "Qwen3-4B-Instruct-2507",
       upstreamLicense: "Apache-2.0",
     });
-    expect(catalog.novaModelNotice.modificationNotice).toMatch(
-      /senza modifiche/i,
-    );
-    expect(catalog.novaModelNotice.relationshipNotice).toMatch(
-      /non è presentato come prodotto ufficiale/i,
-    );
+    expect(catalog.qwen3ModelNotice.modificationNotice).toMatch(/senza modifiche/i);
+    expect(catalog.qwen3ModelNotice.relationshipNotice).toMatch(/non è un prodotto ufficiale/i);
+
+    expect(catalog.qwen35ModelNotice).toMatchObject({
+      parameters: 9000000000,
+      tensorParameters: 8953803264,
+      bytes: 4673643744,
+      sha256:
+        "8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393",
+      upstreamName: "Qwen3.5-9B",
+      upstreamLicense: "Apache-2.0",
+    });
+    expect(catalog.qwen35ModelNotice.modificationNotice).toMatch(/senza modifiche/i);
+    expect(catalog.qwen35ModelNotice.relationshipNotice).toMatch(/non è un prodotto ufficiale/i);
   });
 
-  it("builds the Android NOTICE with the complete Llama, Apache and MIT licenses", () => {
-    const notice = bundledModelPlugin.createNoticeText(catalog);
+  it("includes complete license texts and attribution for bundled runtime dependencies", () => {
+    const ids = new Set(catalog.openSource.map((entry) => entry.id));
+    for (const expectedId of [
+      "llama-cpp",
+      "llama-rn",
+      "whisper-cpp",
+      "whisper-rn",
+      "whisper-tiny-weights",
+      "codec-cpp",
+      "vad-cpp",
+      "nlohmann-json",
+      "rotate-bits",
+      "stb-image",
+      "miniaudio",
+      "anyascii",
+      "sha256",
+    ]) {
+      expect(ids.has(expectedId), `missing license entry: ${expectedId}`).toBe(true);
+    }
 
+    expect(ids.size).toBe(catalog.openSource.length);
+    for (const entry of catalog.openSource) {
+      expect(entry.license).toMatch(/^(MIT|ISC|Public domain)/);
+      expect(entry.copyright.length).toBeGreaterThan(5);
+      expect(entry.text.length).toBeGreaterThan(entry.license === "Public domain" ? 30 : 100);
+      expect(entry.sourceUrl).toMatch(/^https:\/\//);
+    }
+
+    for (const entry of catalog.openSource.filter((item) => item.license.startsWith("MIT"))) {
+      expect(entry.text).toContain("Permission is hereby granted");
+      expect(entry.text).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+    }
+    const whisperWeights = catalog.openSource.find((entry) => entry.id === "whisper-tiny-weights");
+    expect(whisperWeights?.role).toMatch(/distinti dal codice whisper\.cpp/i);
+    expect(catalog.openSource.find((entry) => entry.id === "anyascii")?.text).toContain("ISC License");
+    expect(catalog.openSource.find((entry) => entry.id === "sha256")?.text).toContain("Public domain");
+    expect(catalog.openSource.find((entry) => entry.id === "miniaudio")?.text).toContain("MIT No Attribution");
+  });
+
+  it("builds the Android NOTICE with complete model and runtime licenses", () => {
+    const notice = bundledModelPlugin.createNoticeText(catalog);
+    const checkedInNotice = readProjectFile("docs/licenses/NOTICE.txt");
+
+    expect(checkedInNotice).toBe(notice);
+    const generatedAndroidNoticePath = resolve(
+      process.cwd(),
+      "android/app/src/main/assets/NOTICE.txt",
+    );
+    if (existsSync(generatedAndroidNoticePath)) {
+      expect(readFileSync(generatedAndroidNoticePath, "utf8")).toBe(notice);
+    }
     expect(notice).toContain(
       "Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.",
     );
     expect(notice).toContain(catalog.llamaLicense.text.trim());
     expect(notice).toContain(catalog.acceptableUsePolicyUrl);
-    expect(notice).toContain(catalog.novaLicense.text.trim());
-    expect(notice).toContain(catalog.novaLicense.copyright);
-    expect(notice).toContain(catalog.novaModelNotice.sha256);
-    expect(notice).toContain(catalog.novaModelNotice.upstreamName);
-    expect(notice).toContain("not an official product");
-    expect(notice).toContain("Qwen, UTTER, or EuroLLM");
-    expect(notice).toContain("No responsibility for OrionORT or its outputs");
+    expect(notice).toContain(catalog.qwen3License.text.trim());
+    expect(notice).toContain(catalog.qwen35License.text.trim());
+    expect(notice).toContain(catalog.qwen3ModelNotice.sha256);
+    expect(notice).toContain(catalog.qwen35ModelNotice.sha256);
+    expect(notice).toContain("not stated separately as verified copyright");
+    expect(notice).toContain("no vision tensors");
+    expect(notice).toContain("Camigliano states that he created and trained ORIONORT-lite from scratch");
+    expect(notice).toContain("distinti dal codice whisper.cpp");
 
     for (const entry of catalog.openSource) {
       expect(notice).toContain(entry.text.trim());
       expect(notice).toContain(entry.sourceUrl);
+      expect(notice).toContain(entry.copyright);
     }
+  });
+
+  it("does not expose the historical display nickname in UI or documentation", () => {
+    const displayNickname = new RegExp(["ORIONORT", "Nova"].join("[- ]"), "i");
+    const legacyId = ["orionort", "-nova"].join("");
+    const legacyFilename = ["orionort", "-nova-4b.gguf"].join("");
+    const userFacingFiles = [
+      "app/(tabs)/index.tsx",
+      "app/additional.tsx",
+      "app/legal.tsx",
+      "app/online.tsx",
+      "app/references.tsx",
+      "components/chat-settings-modal.tsx",
+      "README.md",
+      "TODO.md",
+      "plan.md",
+      "docs/licenses/Qwen3-4B-Instruct-2507-NOTICE.md",
+      "docs/licenses/Qwen3.5-9B-NOTICE.md",
+    ];
+    const visibleText = userFacingFiles
+      .map((path) => readProjectFile(path))
+      .join("\n")
+      .replaceAll(legacyFilename, "")
+      .replaceAll(legacyId, "");
+
+    expect(visibleText).not.toMatch(displayNickname);
   });
 });

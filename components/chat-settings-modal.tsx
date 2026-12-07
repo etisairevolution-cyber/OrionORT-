@@ -49,14 +49,29 @@ interface LicenseCatalog {
     text: string;
   };
   acceptableUsePolicyUrl: string;
-  novaLicense: {
+  qwen3License: {
     title: string;
     sourceUrl: string;
     text: string;
   };
-  novaModelNotice: {
-    displayName: string;
+  qwen3ModelNotice: {
     parameters: number;
+    bytes: number;
+    sha256: string;
+    upstreamName: string;
+    upstreamLicense: string;
+    upstreamLicenseUrl: string;
+    modificationNotice: string;
+    relationshipNotice: string;
+  };
+  qwen35License: {
+    title: string;
+    sourceUrl: string;
+    text: string;
+  };
+  qwen35ModelNotice: {
+    parameters: number;
+    tensorParameters: number;
     bytes: number;
     sha256: string;
     upstreamName: string;
@@ -223,7 +238,12 @@ export function ChatSettingsModal({
   );
   const [installedModels, setInstalledModels] = useState<
     Record<LocalModelId, boolean>
-  >({ llama: false, "orionort-lite": false, "orionort-nova": false });
+  >({
+    llama: false,
+    "orionort-lite": false,
+    "orionort-nova": false,
+    "qwen35-9b": false,
+  });
 
   useEffect(() => {
     if (!visible || Platform.OS === "web") return;
@@ -238,6 +258,7 @@ export function ChatSettingsModal({
             llama: false,
             "orionort-lite": false,
             "orionort-nova": false,
+            "qwen35-9b": false,
           });
         }
       });
@@ -300,11 +321,19 @@ export function ChatSettingsModal({
     });
   };
 
-  const openNovaLicense = () => {
+  const openQwen3License = () => {
     setActiveDocument({
-      title: LICENSE_CATALOG.novaLicense.title,
-      text: LICENSE_CATALOG.novaLicense.text,
-      sourceUrl: LICENSE_CATALOG.novaLicense.sourceUrl,
+      title: `${LICENSE_CATALOG.qwen3ModelNotice.upstreamName} — ${LICENSE_CATALOG.qwen3License.title}`,
+      text: LICENSE_CATALOG.qwen3License.text,
+      sourceUrl: LICENSE_CATALOG.qwen3License.sourceUrl,
+    });
+  };
+
+  const openQwen35License = () => {
+    setActiveDocument({
+      title: `${LICENSE_CATALOG.qwen35ModelNotice.upstreamName} — ${LICENSE_CATALOG.qwen35License.title}`,
+      text: LICENSE_CATALOG.qwen35License.text,
+      sourceUrl: LICENSE_CATALOG.qwen35License.sourceUrl,
     });
   };
 
@@ -608,9 +637,9 @@ export function ChatSettingsModal({
                 <View style={styles.licenseCard}>
                   <Text style={styles.licenseBody}>
                     L’app permette di scaricare separatamente Llama 3.2 (1B
-                    Instruct) di Meta, ORIONORT-lite e ORIONORT-Nova dalla sezione Aggiuntive.
-                    I file GGUF non sono inclusi nell’APK. La chat utilizza il
-                    modello selezionato nelle impostazioni.
+                    Instruct) di Meta, ORIONORT-lite, Qwen3-4B-Instruct-2507 e
+                    Qwen3.5-9B dalla sezione Aggiuntive. I file GGUF non sono
+                    inclusi nell’APK. La chat utilizza il modello selezionato.
                   </Text>
                   <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
                   <Text style={styles.licenseSubheading}>
@@ -620,22 +649,42 @@ export function ChatSettingsModal({
                     Llama 3.2 is licensed under the Llama 3.2 Community License,
                     Copyright © Meta Platforms, Inc. All Rights Reserved.
                   </Text>
-                  <Text style={styles.licenseSubheading}>ORIONORT-Nova · 4B</Text>
+                  <Text style={styles.licenseSubheading}>Qwen3-4B-Instruct-2507</Text>
                   <Text style={styles.licenseBody}>
-                    4.022.468.096 parametri · {LICENSE_CATALOG.novaModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {LICENSE_CATALOG.novaModelNotice.sha256}. Il nome upstream presente nei metadati è {LICENSE_CATALOG.novaModelNotice.upstreamName}; è riportato solo come provenienza e attribuzione della licenza, non come affiliazione o approvazione. {LICENSE_CATALOG.novaModelNotice.modificationNotice} {LICENSE_CATALOG.novaModelNotice.relationshipNotice}
+                    {LICENSE_CATALOG.qwen3ModelNotice.parameters.toLocaleString("it-IT")} parametri · {LICENSE_CATALOG.qwen3ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {LICENSE_CATALOG.qwen3ModelNotice.sha256}. Provenienza tecnica e licenza: {LICENSE_CATALOG.qwen3ModelNotice.upstreamName}. {LICENSE_CATALOG.qwen3ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen3ModelNotice.relationshipNotice} La riga Copyright Alibaba Cloud nell’appendice della licenza è conservata nel testo integrale, ma non viene dichiarata come attribuzione di copyright verificata del singolo GGUF.
                   </Text>
                   <Pressable
-                    onPress={openNovaLicense}
+                    onPress={openQwen3License}
                     style={styles.legalLinkButton}
                     accessibilityRole="button"
-                    accessibilityLabel="Leggi il testo integrale della Apache License 2.0 per Nova"
+                    accessibilityLabel="Leggi la licenza Apache 2.0 completa per Qwen3-4B-Instruct-2507"
                   >
                     <View style={styles.legalLinkCopy}>
                       <Text style={styles.legalLinkTitle}>
                         Leggi la licenza Apache 2.0 completa
                       </Text>
                       <Text style={styles.legalLinkUrl}>
-                        {LICENSE_CATALOG.novaLicense.sourceUrl}
+                        {LICENSE_CATALOG.qwen3License.sourceUrl}
+                      </Text>
+                    </View>
+                    <Ionicons name="document-text-outline" size={18} color="#A6A5F4" />
+                  </Pressable>
+                  <Text style={styles.licenseSubheading}>Qwen3.5-9B</Text>
+                  <Text style={styles.licenseBody}>
+                    {LICENSE_CATALOG.qwen35ModelNotice.parameters.toLocaleString("it-IT")} parametri linguistici upstream; le forme dei tensori nel GGUF fornito sommano {LICENSE_CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString("it-IT")} parametri · {LICENSE_CATALOG.qwen35ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {LICENSE_CATALOG.qwen35ModelNotice.sha256}. {LICENSE_CATALOG.qwen35ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen35ModelNotice.relationshipNotice} Il GGUF fornito non contiene tensori vision; nell’app è supportata solo la chat testuale, non input immagine/video o tool calling. La riga Copyright Alibaba Cloud nell’appendice è mantenuta nella copia integrale, non come attribuzione verificata del singolo GGUF.
+                  </Text>
+                  <Pressable
+                    onPress={openQwen35License}
+                    style={styles.legalLinkButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="Leggi la licenza Apache 2.0 completa per Qwen3.5-9B"
+                  >
+                    <View style={styles.legalLinkCopy}>
+                      <Text style={styles.legalLinkTitle}>
+                        Leggi la licenza Apache 2.0 completa
+                      </Text>
+                      <Text style={styles.legalLinkUrl}>
+                        {LICENSE_CATALOG.qwen35License.sourceUrl}
                       </Text>
                     </View>
                     <Ionicons name="document-text-outline" size={18} color="#A6A5F4" />
