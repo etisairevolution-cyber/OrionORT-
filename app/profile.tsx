@@ -182,6 +182,12 @@ export default function ProfileScreen() {
           )}
 
           {authError && auth.isAuthenticated ? <Text style={styles.errorText}>{authError}</Text> : null}
+          <Text style={styles.sectionLabel}>PRIVACY E MEMORIA</Text>
+          <Pressable onPress={() => router.push("/ai-memory")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Ionicons name="bulb-outline" size={18} color="#C3C0FF" /></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Memoria AI</Text><Text style={styles.linkSubtitle}>Ricordi, note e riepiloghi solo sul telefono</Text></View>
+            <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+          </Pressable>
           <Text style={styles.sectionLabel}>ALTRE FUNZIONI</Text>
           <Pressable onPress={() => router.push("/additional")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="download-outline" size={18} color="#55D6AC" /></View>

@@ -76,6 +76,7 @@ const config: ExpoConfig & { logoUrl: string } = {
     },
   },
   android: {
+    allowBackup: false,
     adaptiveIcon: {
       backgroundColor: "#050610",
       foregroundImage: "./assets/images/android-icon-foreground.png",
