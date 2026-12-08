@@ -1,0 +1,7 @@
+packages:
+  - .
+onlyBuiltDependencies:
+  - esbuild
+  - llama.rn
+  - whisper.rn
+  - unrs-resolver
