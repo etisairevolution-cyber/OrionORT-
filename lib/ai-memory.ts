@@ -1,11 +1,45 @@
 import type { ChatConversation } from "./chat-history";
 import type { LocalModelSession, PromptMessage } from "./llama-runtime";
+import { markdownToPlainText } from "./chat-markdown";
 
 export const AI_MEMORY_STORAGE_KEY = "orionort.ai-memory.v1";
 export const CHAT_HISTORY_STORAGE_KEY = "llama-chat.conversations.v2";
 export const AI_MEMORY_CLEARED_CHAT_SUMMARIES_KEY = "orionort.ai-memory.cleared-chat-summaries.v1";
 export const MAX_USER_MEMORY_ITEMS = 15;
 export const RECENT_SUMMARY_COUNT = 5;
+export const MAX_PERSONALITY_TRAITS = 5;
+
+export const AI_PERSONALITY_TRAITS = [
+  "Intelligente",
+  "Amichevole",
+  "Affettuoso",
+  "Diretto e conciso",
+  "Divertente",
+  "Modalità Bro",
+  "Professionale",
+  "Empatico",
+  "Creativo",
+  "Motivazionale",
+  "Analitico",
+  "Sarcastico / Ironico",
+  "Paziente (stile tutor)",
+  "Entusiasta",
+  "Calmo e riflessivo",
+] as const;
+
+export type AIPersonalityTrait = (typeof AI_PERSONALITY_TRAITS)[number];
+
+export interface AIMemoryIdentity {
+  name: string;
+  surname: string;
+  schoolOrWork: string;
+  birthOrAge: string;
+  hobbiesAndInterests: string;
+}
+
+export function createEmptyAIMemoryIdentity(): AIMemoryIdentity {
+  return { name: "", surname: "", schoolOrWork: "", birthOrAge: "", hobbiesAndInterests: "" };
+}
 
 export interface UserMemoryItem {
   id: string;
@@ -24,6 +58,8 @@ export interface ChatMemorySummary {
 export interface AIMemoryState {
   version: 1;
   enabled: boolean;
+  identity: AIMemoryIdentity;
+  personalityTraits: AIPersonalityTrait[];
   userMemory: UserMemoryItem[];
   chatSummaries: ChatMemorySummary[];
   pendingConversationIds: string[];
@@ -33,6 +69,8 @@ export function createEmptyAIMemory(): AIMemoryState {
   return {
     version: 1,
     enabled: false,
+    identity: createEmptyAIMemoryIdentity(),
+    personalityTraits: [],
     userMemory: [],
     chatSummaries: [],
     pendingConversationIds: [],
@@ -49,6 +87,21 @@ export function restoreAIMemory(raw: string | null): AIMemoryState {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object") return createEmptyAIMemory();
     const candidate = value as Partial<AIMemoryState>;
+    const rawIdentity = candidate.identity && typeof candidate.identity === "object"
+      ? candidate.identity as Partial<AIMemoryIdentity>
+      : {};
+    const identity: AIMemoryIdentity = {
+      name: typeof rawIdentity.name === "string" ? rawIdentity.name.slice(0, 100) : "",
+      surname: typeof rawIdentity.surname === "string" ? rawIdentity.surname.slice(0, 100) : "",
+      schoolOrWork: typeof rawIdentity.schoolOrWork === "string" ? rawIdentity.schoolOrWork.slice(0, 160) : "",
+      birthOrAge: typeof rawIdentity.birthOrAge === "string" ? rawIdentity.birthOrAge.slice(0, 80) : "",
+      hobbiesAndInterests: typeof rawIdentity.hobbiesAndInterests === "string" ? rawIdentity.hobbiesAndInterests.slice(0, 300) : "",
+    };
+    const personalityTraits = Array.isArray(candidate.personalityTraits)
+      ? [...new Set(candidate.personalityTraits.filter((trait): trait is AIPersonalityTrait =>
+          typeof trait === "string" && (AI_PERSONALITY_TRAITS as readonly string[]).includes(trait),
+        ))].slice(0, MAX_PERSONALITY_TRAITS)
+      : [];
     const userMemory = Array.isArray(candidate.userMemory)
       ? candidate.userMemory.filter(
           (item): item is UserMemoryItem =>
@@ -73,6 +126,8 @@ export function restoreAIMemory(raw: string | null): AIMemoryState {
     return {
       version: 1,
       enabled: candidate.enabled === true,
+      identity,
+      personalityTraits,
       userMemory: userMemory.slice(0, MAX_USER_MEMORY_ITEMS),
       chatSummaries: chatSummaries.sort((a, b) => b.updatedAt - a.updatedAt),
       pendingConversationIds: Array.isArray(candidate.pendingConversationIds)
@@ -86,6 +141,29 @@ export function restoreAIMemory(raw: string | null): AIMemoryState {
 
 export function setAIMemoryEnabled(state: AIMemoryState, enabled: boolean): AIMemoryState {
   return { ...state, enabled, pendingConversationIds: enabled ? state.pendingConversationIds : [] };
+}
+
+export function updateAIMemoryIdentity(
+  state: AIMemoryState,
+  identity: AIMemoryIdentity,
+): AIMemoryState {
+  const cleaned = createEmptyAIMemoryIdentity();
+  for (const key of Object.keys(cleaned) as (keyof AIMemoryIdentity)[]) {
+    cleaned[key] = identity[key].replace(/\s+/g, " ").trim().slice(0, key === "hobbiesAndInterests" ? 300 : key === "schoolOrWork" ? 160 : key === "birthOrAge" ? 80 : 100);
+  }
+  return { ...state, identity: cleaned };
+}
+
+export function toggleAIPersonalityTrait(
+  state: AIMemoryState,
+  trait: AIPersonalityTrait,
+): AIMemoryState {
+  const current = state.personalityTraits;
+  if (current.includes(trait)) {
+    return { ...state, personalityTraits: current.filter((item) => item !== trait) };
+  }
+  if (current.length >= MAX_PERSONALITY_TRAITS) return state;
+  return { ...state, personalityTraits: [...current, trait] };
 }
 
 export function addManualMemoryNote(state: AIMemoryState, text: string, now = Date.now()): AIMemoryState {
@@ -153,14 +231,27 @@ export function buildAIMemoryContext(
 ): string {
   if (!state.enabled) return "";
   const sections: string[] = [];
-  if (state.userMemory.length) {
-    sections.push(`Profilo utente: ${state.userMemory.map((item) => item.text).join("; ")}`);
-  }
-
   const summaries = [...state.chatSummaries].sort((a, b) => b.updatedAt - a.updatedAt);
   if (isFirstMessage) {
+    const identityLabels: Record<keyof AIMemoryIdentity, string> = {
+      name: "Nome",
+      surname: "Cognome",
+      schoolOrWork: "Scuola / lavoro",
+      birthOrAge: "Data di nascita / età",
+      hobbiesAndInterests: "Hobby e interessi",
+    };
+    const identityEntries = Object.entries(state.identity)
+      .filter(([, value]) => value.trim())
+      .map(([key, value]) => `${identityLabels[key as keyof AIMemoryIdentity]}: ${value.trim()}`);
+    if (identityEntries.length) sections.push(`Identità utente: ${identityEntries.join("; ")}`);
+    if (state.personalityTraits.length) {
+      sections.push(`Personalità richiesta per l’AI: ${state.personalityTraits.join(", ")}`);
+    }
+    if (state.userMemory.length) {
+      sections.push(`Note e preferenze: ${state.userMemory.map((item) => item.text).join("; ")}`);
+    }
     const recent = summaries.slice(0, RECENT_SUMMARY_COUNT);
-    if (recent.length) sections.push(`Riepilogo ultime chat: ${recent.map((item) => `${formatDate(item.updatedAt)} · ${item.title}: ${item.text}`).join(" | ")}`);
+    if (recent.length) sections.push(`Riepilogo ultime chat: ${recent.map((item) => `${formatDate(item.updatedAt)} · ${item.title}: ${markdownToPlainText(item.text)}`).join(" | ")}`);
   }
 
   if (isExplicitChatRecallRequest(query)) {
@@ -231,7 +322,7 @@ export async function summarizeConversationLocally(
     temperature: 0.2,
     topP: 0.8,
   }, () => undefined);
-  const summaryText = summaryResult.content.replace(/\s+/g, " ").trim().slice(0, 500);
+  const summaryText = markdownToPlainText(summaryResult.content).replace(/\s+/g, " ").trim().slice(0, 500);
   if (!summaryText) throw new Error("Il modello locale non ha prodotto un riepilogo.");
 
   let userMemory = current.userMemory;

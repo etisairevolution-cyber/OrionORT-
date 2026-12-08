@@ -4,14 +4,18 @@ import type { ChatConversation } from "../lib/chat-history";
 import type { LocalModelSession, PromptMessage } from "../lib/llama-runtime";
 import {
   addManualMemoryNote,
+  AI_PERSONALITY_TRAITS,
   buildAIMemoryContext,
   createEmptyAIMemory,
   hasAtLeastTwoExchanges,
   isExplicitChatRecallRequest,
   MAX_USER_MEMORY_ITEMS,
+  MAX_PERSONALITY_TRAITS,
   restoreAIMemory,
   setAIMemoryEnabled,
   summarizeConversationLocally,
+  toggleAIPersonalityTrait,
+  updateAIMemoryIdentity,
 } from "../lib/ai-memory";
 
 function chat(id = "chat-old"): ChatConversation {
@@ -41,12 +45,34 @@ function fakeSession(contents: string[]): LocalModelSession {
 }
 
 describe("Memoria AI locale", () => {
-  it("ripristina in modo fail-safe e resta disattivata se non è attivata dall’utente", () => {
+  it("ripristina in modo fail-safe e resta disattivata se la memoria non è attivata dall’utente", () => {
     expect(restoreAIMemory(null).enabled).toBe(false);
     expect(restoreAIMemory("non json").userMemory).toEqual([]);
     const restored = restoreAIMemory(JSON.stringify({ enabled: true, userMemory: [{ id: "n1", text: "Risposte brevi", source: "manual", createdAt: 1 }], chatSummaries: [] }));
     expect(restored.enabled).toBe(true);
     expect(restored.userMemory[0].text).toBe("Risposte brevi");
+    expect(restored.identity.name).toBe("");
+    expect(restored.personalityTraits).toEqual([]);
+  });
+
+  it("salva identità opzionale e consente al massimo cinque tratti validi", () => {
+    let state = setAIMemoryEnabled(createEmptyAIMemory(), true);
+    state = updateAIMemoryIdentity(state, {
+      name: "  Fede  Mari ",
+      surname: "Camigliano",
+      schoolOrWork: "Founder",
+      birthOrAge: "",
+      hobbiesAndInterests: "AI, musica",
+    });
+    expect(state.identity.name).toBe("Fede Mari");
+    for (const trait of AI_PERSONALITY_TRAITS.slice(0, MAX_PERSONALITY_TRAITS)) {
+      state = toggleAIPersonalityTrait(state, trait);
+    }
+    expect(state.personalityTraits).toHaveLength(5);
+    expect(toggleAIPersonalityTrait(state, AI_PERSONALITY_TRAITS[5])).toBe(state);
+    const restored = restoreAIMemory(JSON.stringify(state));
+    expect(restored.identity.surname).toBe("Camigliano");
+    expect(restored.personalityTraits).toHaveLength(5);
   });
 
   it("limita il profilo a 15 voci e preserva le note manuali eliminabili", () => {
@@ -63,9 +89,30 @@ describe("Memoria AI locale", () => {
     const recent = { ...enabled, chatSummaries: [{ conversationId: conversation.id, title: conversation.title, updatedAt: conversation.updatedAt, text: "Piano di lancio a gennaio." }] };
     const withProfile = addManualMemoryNote(enabled, "Preferisce risposte sintetiche");
     expect(buildAIMemoryContext(recent, "ciao", [conversation], "new", true)).toContain("ultime chat");
-    expect(buildAIMemoryContext(withProfile, "ciao", [conversation], "new", true)).toContain("Profilo utente");
+    expect(buildAIMemoryContext(withProfile, "ciao", [conversation], "new", true)).toContain("Note e preferenze");
     expect(buildAIMemoryContext(enabled, "ciao", [conversation], "new", false)).toBe("");
     expect(buildAIMemoryContext(setAIMemoryEnabled(withProfile, false), "ti ricordi il piano?", [conversation], "new", false)).toBe("");
+  });
+
+  it("combina identità, personalità, note e riepiloghi solo all’inizio di una nuova chat", () => {
+    const conversation = chat();
+    let state = setAIMemoryEnabled(createEmptyAIMemory(), true);
+    state = updateAIMemoryIdentity(state, {
+      name: "Fede", surname: "Camigliano", schoolOrWork: "Imprenditore", birthOrAge: "", hobbiesAndInterests: "AI",
+    });
+    state = toggleAIPersonalityTrait(state, "Diretto e conciso");
+    state = addManualMemoryNote(state, "Preferisce esempi pratici");
+    state = {
+      ...state,
+      chatSummaries: [{ conversationId: "old", title: "AI", updatedAt: conversation.updatedAt, text: "**Discussione** precedente" }],
+    };
+    const context = buildAIMemoryContext(state, "ciao", [], "new", true);
+    expect(context).toContain("Identità utente: Nome: Fede; Cognome: Camigliano");
+    expect(context).toContain("Personalità richiesta per l’AI: Diretto e conciso");
+    expect(context).toContain("Note e preferenze: Preferisce esempi pratici");
+    expect(context).toContain("Riepilogo ultime chat");
+    expect(context).not.toContain("**Discussione**");
+    expect(buildAIMemoryContext(state, "ciao", [], "new", false)).toBe("");
   });
 
   it("riconosce il richiamo esplicito e cerca estratti solo nell’archivio locale", () => {

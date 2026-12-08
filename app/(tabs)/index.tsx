@@ -767,6 +767,7 @@ export default function HomeScreen() {
   const sendMessage = async (
     text = inputValue,
     webResults?: WebSearchResult[],
+    reuseLastUserMessage = false,
   ) => {
     const content = text.trim();
     const session = modelRef.current;
@@ -774,13 +775,24 @@ export default function HomeScreen() {
     if (!session && modelStatus !== "unsupported") return;
     resumeAutoScroll();
 
-    const userMessage: ChatMessage = {
-      id: createMessageId(),
-      role: "user",
-      content,
-    };
+    const sourceMessages = messagesRef.current;
+    let reusedUserIndex = -1;
+    if (reuseLastUserMessage) {
+      for (let index = sourceMessages.length - 1; index >= 0; index -= 1) {
+        if (sourceMessages[index]?.role === "user") {
+          reusedUserIndex = index;
+          break;
+        }
+      }
+      if (reusedUserIndex < 0) return;
+    }
+    const userMessage: ChatMessage = reuseLastUserMessage
+      ? sourceMessages[reusedUserIndex]!
+      : { id: createMessageId(), role: "user", content };
     const assistantId = createMessageId();
-    const beforeMessages = messagesRef.current;
+    const beforeMessages = reuseLastUserMessage
+      ? sourceMessages.slice(0, reusedUserIndex)
+      : sourceMessages;
     if (!session) {
       const previewNotice: ChatMessage = {
         id: assistantId,
@@ -798,7 +810,7 @@ export default function HomeScreen() {
         conversationsRef.current,
         setStorageError,
       );
-      setInputValue("");
+      if (!reuseLastUserMessage) setInputValue("");
       return;
     }
 
@@ -813,7 +825,7 @@ export default function HomeScreen() {
       conversationsRef.current,
       setStorageError,
     );
-    setInputValue("");
+    if (!reuseLastUserMessage) setInputValue("");
     setIsGenerating(true);
     isGeneratingRef.current = true;
 
@@ -952,6 +964,14 @@ export default function HomeScreen() {
     }
   };
 
+  const regenerateLastResponse = () => {
+    const currentMessages = messagesRef.current;
+    const lastMessage = currentMessages[currentMessages.length - 1];
+    if (!lastMessage || lastMessage.role !== "assistant" || lastMessage.failed) return;
+    const lastUserMessage = [...currentMessages].reverse().find((message) => message.role === "user");
+    if (lastUserMessage) void sendMessage(lastUserMessage.content, undefined, true);
+  };
+
   const runWebSearch = async (question: string) => {
     if (!question.trim() || webSearchBusy || isGenerating || memoryWorkerRef.current) return;
     if (!auth.isAuthenticated) {
@@ -999,6 +1019,7 @@ export default function HomeScreen() {
           : "#A6A5F4";
   const canSendMessage =
     modelStatus === "ready" || modelStatus === "unsupported";
+  const latestAssistantMessageId = [...messages].reverse().find((message) => message.role === "assistant")?.id;
   const selectedModelMissing = /non è installato/i.test(modelError);
   const fullScreenWallpaperUri =
     appearance.chatBackgroundImageUri ?? appearance.appBackgroundImageUri;
@@ -1113,6 +1134,16 @@ export default function HomeScreen() {
             >
               {statusText}
             </Text>
+            {aiMemory.enabled && (
+              <Pressable
+                onPress={() => router.push("/ai-memory")}
+                style={styles.memoryActiveBadge}
+                accessibilityRole="button"
+                accessibilityLabel="Memoria AI attiva. Apri le impostazioni della memoria."
+              >
+                <Ionicons name="bulb-outline" size={15} color="#C6C3FF" />
+              </Pressable>
+            )}
             {modelStatus === "error" && (
               <Pressable
                 onPress={() =>
@@ -1217,9 +1248,22 @@ export default function HomeScreen() {
             </View>
           ) : (
             <View style={styles.messageList}>
-              {messages.map((message) => (
-                <ChatMessageBubble key={message.id} message={message} />
-              ))}
+              {messages.map((message) => {
+                const responseIsStreaming = isGenerating && message.id === messages[messages.length - 1]?.id;
+                const canRegenerate = message.id === latestAssistantMessageId &&
+                  modelStatus === "ready" &&
+                  !isGenerating &&
+                  !message.content.includes("Fonti consultate:");
+                return (
+                  <ChatMessageBubble
+                    key={message.id}
+                    message={message}
+                    showActions={message.role === "assistant" && !!message.content.trim() && !message.failed && !responseIsStreaming}
+                    canRegenerate={canRegenerate}
+                    onRegenerate={regenerateLastResponse}
+                  />
+                );
+              })}
               {isGenerating && (
                 <View style={styles.typingRow}>
                   <View style={styles.assistantMark}>
@@ -1533,6 +1577,16 @@ const styles = {
   },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusText: { flex: 1, fontSize: 12, fontWeight: "600" as const },
+  memoryActiveBadge: {
+    width: 27,
+    height: 27,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: "#514C91",
+    backgroundColor: "#252344",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
   retryText: {
     color: "#FFB7BE",
     fontSize: 12,
