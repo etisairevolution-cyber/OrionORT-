@@ -8,6 +8,8 @@ import {
   AppState,
   Image,
   KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   Pressable,
   ScrollView,
@@ -37,6 +39,7 @@ import {
   type ChatAppearanceField,
 } from "@/lib/chat-appearance";
 import { buildPromptWithinContext } from "@/lib/chat-context";
+import { isNearChatBottom } from "@/lib/chat-scroll";
 import { deleteChatBackgroundImage } from "@/lib/chat-backgrounds";
 import {
   AI_MEMORY_STORAGE_KEY,
@@ -142,6 +145,7 @@ export default function HomeScreen() {
   const refreshAuth = auth.refresh;
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const autoScrollEnabledRef = useRef(true);
   const modelRef = useRef<LocalModelSession | null>(null);
   const changeModelRef = useRef<(modelId: LocalModelId) => void>(() => undefined);
   const reloadModelRef = useRef<() => void>(() => undefined);
@@ -175,6 +179,7 @@ export default function HomeScreen() {
   const [modelProgress, setModelProgress] = useState(0);
   const [modelError, setModelError] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [autoScrollPaused, setAutoScrollPaused] = useState(false);
   const [memoryBusy, setMemoryBusy] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [historyVisible, setHistoryVisible] = useState(false);
@@ -326,8 +331,15 @@ export default function HomeScreen() {
   }, [refreshAuth]);
 
   useEffect(() => {
-    scrollRef.current?.scrollToEnd({ animated: true });
+    if (autoScrollEnabledRef.current) {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }
   }, [messages, isGenerating]);
+
+  const resumeAutoScroll = () => {
+    autoScrollEnabledRef.current = true;
+    setAutoScrollPaused(false);
+  };
 
   const replaceConversations = (next: ChatConversation[]) => {
     conversationsRef.current = next;
@@ -534,6 +546,7 @@ export default function HomeScreen() {
 
   const selectConversation = (conversationId: string) => {
     if (isGenerating || voiceBusy) return;
+    resumeAutoScroll();
     scheduleMemorySummary(conversationsRef.current.find((conversation) => conversation.id === activeConversationIdRef.current));
     const selected = conversationsRef.current.find(
       (conversation) => conversation.id === conversationId,
@@ -549,6 +562,7 @@ export default function HomeScreen() {
 
   const startNewChat = () => {
     if (isGenerating || voiceBusy) return;
+    resumeAutoScroll();
     const active = conversationsRef.current.find(
       (conversation) => conversation.id === activeConversationIdRef.current,
     );
@@ -758,6 +772,7 @@ export default function HomeScreen() {
     const session = modelRef.current;
     if (!content || isGenerating || voiceBusy || memoryWorkerRef.current) return;
     if (!session && modelStatus !== "unsupported") return;
+    resumeAutoScroll();
 
     const userMessage: ChatMessage = {
       id: createMessageId(),
@@ -1142,9 +1157,22 @@ export default function HomeScreen() {
             messages.length === 0 ? styles.emptyContent : styles.messagesContent
           }
           keyboardShouldPersistTaps="handled"
-          onContentSizeChange={() =>
-            scrollRef.current?.scrollToEnd({ animated: true })
-          }
+          scrollEventThrottle={16}
+          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            const nearBottom = isNearChatBottom(
+              contentOffset.y,
+              contentSize.height,
+              layoutMeasurement.height,
+            );
+            autoScrollEnabledRef.current = nearBottom;
+            setAutoScrollPaused(!nearBottom);
+          }}
+          onContentSizeChange={() => {
+            if (autoScrollEnabledRef.current) {
+              scrollRef.current?.scrollToEnd({ animated: true });
+            }
+          }}
         >
           {messages.length === 0 ? (
             <View style={styles.emptyState}>
@@ -1210,6 +1238,20 @@ export default function HomeScreen() {
             </View>
           )}
           </ScrollView>
+          {isGenerating && autoScrollPaused && (
+            <Pressable
+              style={styles.scrollToBottomButton}
+              onPress={() => {
+                resumeAutoScroll();
+                scrollRef.current?.scrollToEnd({ animated: true });
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Torna in fondo alla chat"
+              accessibilityHint="Mostra l’ultima riga mentre il modello sta generando."
+            >
+              <Ionicons name="arrow-down" size={19} color="#FFFFFF" />
+            </Pressable>
+          )}
         </View>
 
         {memoryBusy && (
@@ -1505,6 +1547,21 @@ const styles = {
     paddingTop: 6,
   },
   messagesSurface: { flex: 1 as const, overflow: "hidden" as const },
+  scrollToBottomButton: {
+    position: "absolute" as const,
+    right: 20,
+    bottom: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "#7770F3",
+    backgroundColor: "#6259E8",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    elevation: 5,
+    zIndex: 2,
+  },
   messagesScroll: { flex: 1 as const, backgroundColor: "transparent" as const },
   emptyContent: {
     flexGrow: 1,

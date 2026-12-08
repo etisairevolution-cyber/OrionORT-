@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { splitThinkingContent } from "@/lib/chat-reasoning";
 import type { ChatMessage } from "@/lib/llama-runtime";
@@ -35,6 +35,7 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
         style={[
           styles.bubble,
           isUser ? styles.userBubble : styles.assistantBubble,
+          reasoning && styles.assistantBubbleWithReasoning,
           message.failed && styles.errorBubble,
         ]}
       >
@@ -50,7 +51,7 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
               style={styles.reasoningHeader}
             >
               <Ionicons name="bulb-outline" size={15} color="#C6BFFF" />
-              <Text style={styles.reasoningTitle}>Processo di ragionamento</Text>
+              <Text style={styles.reasoningTitle} numberOfLines={1}>Processo di ragionamento</Text>
               <Ionicons
                 name={reasoningExpanded ? "chevron-up" : "chevron-down"}
                 size={16}
@@ -58,7 +59,13 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
               />
             </Pressable>
             {reasoningExpanded && (
-              <Text style={styles.reasoningText}>{reasoning}</Text>
+              <ScrollView
+                style={styles.reasoningScroll}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator
+              >
+                <Text style={styles.reasoningText}>{reasoning}</Text>
+              </ScrollView>
             )}
           </View>
         ) : null}
@@ -108,8 +115,11 @@ const styles = {
     borderWidth: 1,
     borderBottomLeftRadius: 6,
   },
+  assistantBubbleWithReasoning: { flex: 1 as const, minWidth: 0 },
   errorBubble: { borderColor: "#8F4B56" },
   reasoningCard: {
+    width: "100%" as const,
+    alignSelf: "stretch" as const,
     padding: 10,
     borderRadius: 12,
     backgroundColor: "#211F37",
@@ -117,11 +127,13 @@ const styles = {
     borderWidth: 1,
   },
   reasoningCardWithAnswer: { marginBottom: 10 },
+  reasoningScroll: { maxHeight: 220, flexGrow: 0 },
   reasoningHeader: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 7,
     minHeight: 22,
+    width: "100%" as const,
   },
   reasoningTitle: {
     flex: 1,
