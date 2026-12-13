@@ -845,7 +845,8 @@ export default function HomeScreen() {
         beforeMessages.length === 0,
       );
       const selectedSystemPromptBase =
-        selectedModelId === "orionort-lite"
+        selectedModelId === "orionort-lite" ||
+        selectedModelId === "orionort-lite-v2"
           ? ORIONORT_LITE_SYSTEM_PROMPT
           : SYSTEM_PROMPT;
       const selectedSystemPrompt = memoryContext
@@ -1424,7 +1425,9 @@ export default function HomeScreen() {
           <Text style={styles.footerAttribution} numberOfLines={1}>
             {selectedModelId === "llama"
               ? "Built with Llama · 3.2 1B Instruct"
-              : selectedModelId === "orionort-lite"
+              : selectedModelId === "orionort-lite-v2"
+                ? "ORIONORT-lite v2 · modello sperimentale"
+                : selectedModelId === "orionort-lite"
                 ? "ORIONORT-lite · modello locale"
                 : selectedModelId === "eurollm-9b"
                   ? "EuroLLM-9B-Instruct · modello locale"

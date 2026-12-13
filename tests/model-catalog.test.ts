@@ -23,6 +23,21 @@ describe("offline model catalog", () => {
     });
   });
 
+  it("restores ORIONORT-lite v2 as a separate verified GGUF model", () => {
+    expect(restoreLocalModelId("orionort-lite-v2")).toBe("orionort-lite-v2");
+    expect(getLocalModelOption("orionort-lite-v2")).toMatchObject({
+      label: "ORIONORT-lite v2 · 97M",
+      filename: "orionort-lite-v2.gguf",
+      bytes: 197063008,
+      sha256: "1ee5aa8f9938e6bd33b7c2f92d7e0af5ecfd671ea310d8eb6905e30f175e57ac",
+      contextSize: 512,
+      parameters: 97737216,
+    });
+    expect(getLocalModelOption("orionort-lite-v2").downloadUrl).toBe(
+      "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/sBaFidtouANrPrwb",
+    );
+  });
+
   it("keeps the legacy model ID and filename while displaying its official name", () => {
     expect(restoreLocalModelId("orionort-nova")).toBe("orionort-nova");
     expect(getLocalModelOption("orionort-nova")).toMatchObject({
@@ -75,10 +90,11 @@ describe("offline model catalog", () => {
     expect(LOCAL_MODELS.map((model) => model.id)).toEqual([
       "llama",
       "orionort-lite",
+      "orionort-lite-v2",
       "orionort-nova",
       "qwen35-9b",
       "eurollm-9b",
     ]);
-    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(5);
+    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(6);
   });
 });

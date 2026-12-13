@@ -1,6 +1,7 @@
 export type LocalModelId =
   | "llama"
   | "orionort-lite"
+  | "orionort-lite-v2"
   | "orionort-nova"
   | "qwen35-9b"
   | "eurollm-9b";
@@ -45,6 +46,19 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     parameters: 29994281,
   },
   {
+    id: "orionort-lite-v2",
+    label: "ORIONORT-lite v2 · 97M",
+    detail:
+      "GPT-2 · GGUF F16 · 97.737.216 parametri · contesto 512 · download separato",
+    filename: "orionort-lite-v2.gguf",
+    bytes: 197063008,
+    downloadUrl:
+      "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/sBaFidtouANrPrwb",
+    sha256: "1ee5aa8f9938e6bd33b7c2f92d7e0af5ecfd671ea310d8eb6905e30f175e57ac",
+    contextSize: 512,
+    parameters: 97737216,
+  },
+  {
     id: "orionort-nova",
     label: "Qwen3-4B-Instruct-2507 · 4B",
     detail:
@@ -85,6 +99,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
 
 export function restoreLocalModelId(value: string | null): LocalModelId {
   return value === "orionort-lite" ||
+    value === "orionort-lite-v2" ||
     value === "orionort-nova" ||
     value === "qwen35-9b" ||
     value === "eurollm-9b"

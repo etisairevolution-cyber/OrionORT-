@@ -248,9 +248,10 @@ export default function ReferencesScreen() {
           delay={100}
         >
           <Text style={styles.paragraph}>
-            OrionORT è un’app di chat che permette di scegliere fra cinque
+            OrionORT è un’app di chat che permette di scegliere fra sei
             modelli locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text>,{" "}
-            <Text style={styles.strong}>ORIONORT-lite</Text>,{" "}
+            <Text style={styles.strong}>ORIONORT-lite 30M</Text>,{" "}
+            <Text style={styles.strong}>ORIONORT-lite v2</Text>,{" "}
             <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text> e{" "}
             <Text style={styles.strong}>Qwen3.5-9B</Text> e <Text style={styles.strong}>EuroLLM-9B-Instruct</Text>. La cronologia delle
             conversazioni, la dettatura vocale e la personalizzazione dei colori
@@ -265,7 +266,7 @@ export default function ReferencesScreen() {
           </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
-            <Tag>Cinque modelli</Tag>
+            <Tag>Sei modelli</Tag>
             <Tag>Progetto in sviluppo</Tag>
           </View>
         </InfoCard>
@@ -631,7 +632,106 @@ export default function ReferencesScreen() {
           </View>
         </InfoCard>
 
-        <Reveal delay={420}>
+        <InfoCard
+          icon="hardware-chip-outline"
+          eyebrow="MODELLO LOCALE · PROTOTIPO EDUCATIVO"
+          title="ORIONORT-lite v2 · GPT-2 da 97M"
+          delay={420}
+        >
+          <Text style={styles.paragraph}>
+            <Text style={styles.strong}>ORIONORT-lite v2</Text> è un modello
+            linguistico autoregressivo <Text style={styles.strong}>GPT-2 decoder-only</Text>,
+            con <Text style={styles.strong}>97.737.216 parametri</Text>, creato
+            partendo da pesi casuali e addestrato su un piccolo corpus di testi
+            italiani. La configurazione indicata è di 12 layer, hidden size 768
+            e 12 teste di attenzione. Usa un tokenizer byte-level BPE con
+            vocabolario di 16.000 token e contesto configurato di 512 token.
+          </Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>97,7M</Text>
+              <Text style={styles.statLabel}>parametri contati nei tensori</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>12</Text>
+              <Text style={styles.statLabel}>layer · 12 teste</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>16.000</Text>
+              <Text style={styles.statLabel}>token nel vocabolario BPE</Text>
+            </View>
+          </View>
+          <Text style={styles.paragraph}>
+            La prova di addestramento ha usato CPU, senza GPU, per 200 passi,
+            blocco 128 e circa <Text style={styles.strong}>102.400 token</Text>
+            processati. La loss di validazione riportata è scesa da{" "}
+            <Text style={styles.strong}>9,8285</Text> a{" "}
+            <Text style={styles.strong}>7,5490</Text>. Questo andamento descrive
+            la predizione del testo nella prova v2 e non è un confronto diretto
+            della qualità con la v1 o una garanzia di risposte corrette.
+          </Text>
+          <Text style={styles.paragraph}>
+            Il corpus indicato comprende quattro eBook di Project Gutenberg:
+            <Text style={styles.strong}> Le avventure di Pinocchio</Text> di
+            Carlo Collodi (#52484), <Text style={styles.strong}>La Divina Commedia</Text>
+            di Dante Alighieri (#1012),{" "}
+            <Text style={styles.strong}>Origine della lingua italiana: dissertazione</Text>{" "}
+            di Luigi Morandi (#47163) e <Text style={styles.strong}>Pagine sparse</Text>{" "}
+            di Edmondo De Amicis (#50806). Le pagine dei quattro eBook e la
+            licenza Project Gutenberg sono collegate qui sotto.
+          </Text>
+          <View style={styles.notice}>
+            <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
+            <Text style={styles.noticeText}>
+              Project Gutenberg indica l’uso dei propri eBook negli Stati Uniti
+              secondo le condizioni incluse. Fuori dagli Stati Uniti va
+              verificata la normativa locale. ORIONORT-lite v2 è un esperimento
+              educativo, non un assistente instruction-tuned: il piccolo corpus
+              non contiene dialoghi o istruzioni; le generazioni possono essere
+              antiquate, incoerenti o ripetitive. Non usare gli output per
+              decisioni importanti.
+            </Text>
+          </View>
+          <Text style={styles.paragraph}>
+            Il file scaricabile è un <Text style={styles.strong}>GGUF v3 F16</Text>
+            (secondo la scheda del modello), con architettura <Text style={styles.code}>gpt2</Text>,
+            148 tensori e 24 campi di metadati. La somma delle forme dei tensori
+            conferma 97.737.216 parametri. Dimensione: <Text style={styles.strong}>197.063.008 byte</Text>;
+            SHA-256: <Text style={styles.code}>1ee5aa8f9938e6bd33b7c2f92d7e0af5ecfd671ea310d8eb6905e30f175e57ac</Text>.
+            Nell’app il contesto resta impostato a 512 token. Il GGUF si scarica
+            separatamente: non è incluso nell’APK. Il runtime Android supporta
+            già modelli GPT-2, ma inferenza, memoria e prestazioni di questa
+            specifica v2 non sono state provate su un telefono.
+          </Text>
+          <View style={styles.formatRow}>
+            <Tag>GPT-2 · 12 layer</Tag>
+            <Tag>Byte-level BPE · 16.000</Tag>
+            <Tag>GGUF v3 · F16</Tag>
+            <Tag>Contesto app · 512</Tag>
+          </View>
+          <ExternalSourceLink
+            label="Le avventure di Pinocchio · Project Gutenberg #52484"
+            url="https://www.gutenberg.org/ebooks/52484"
+          />
+          <ExternalSourceLink
+            label="La Divina Commedia · Project Gutenberg #1012"
+            url="https://www.gutenberg.org/ebooks/1012"
+          />
+          <ExternalSourceLink
+            label="Origine della lingua italiana · Project Gutenberg #47163"
+            url="https://www.gutenberg.org/ebooks/47163"
+          />
+          <ExternalSourceLink
+            label="Pagine sparse · Project Gutenberg #50806"
+            url="https://www.gutenberg.org/ebooks/50806"
+          />
+          <ExternalSourceLink
+            label="Termini e licenza Project Gutenberg"
+            url="https://www.gutenberg.org/policy/license.html"
+          />
+        </InfoCard>
+
+        <Reveal delay={500}>
           <View style={styles.creatorCard}>
             <View style={styles.creatorIcon}>
               <Ionicons name="person-outline" size={20} color="#B1ADFF" />
@@ -661,8 +761,8 @@ export default function ReferencesScreen() {
         </Reveal>
 
         <Text style={styles.footer}>
-          ORIONORT · Riferimenti & modelli · Llama 3.2 · ORIONORT-lite · Qwen3 ·
-          Qwen3.5
+          ORIONORT · Riferimenti & modelli · Llama 3.2 · ORIONORT-lite 30M ·
+          ORIONORT-lite v2 · Qwen3 · Qwen3.5 · EuroLLM
         </Text>
       </ScrollView>
     </View>

@@ -32,6 +32,7 @@ import {
 const initialInstalled: Record<LocalModelId, boolean> = {
   llama: false,
   "orionort-lite": false,
+  "orionort-lite-v2": false,
   "orionort-nova": false,
   "qwen35-9b": false,
   "eurollm-9b": false,
@@ -49,6 +50,144 @@ function formatModelSize(bytes: number): string {
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : "Operazione non riuscita. Riprova.";
+}
+
+const VERSION_COMPARISON_ROWS = [
+  {
+    topic: "Parametri",
+    v1: "29.994.281",
+    v2: "97.737.216 · circa 3,26×",
+  },
+  {
+    topic: "Architettura",
+    v1: "GPT-2; layer e dimensioni non documentati nella scheda v1",
+    v2: "GPT-2 decoder-only · 12 layer · hidden 768 · 12 teste",
+  },
+  {
+    topic: "Tokenizzazione",
+    v1: "Dizionario di 65.798 lemmi; tokenizer non specificato",
+    v2: "Byte-level BPE · vocabolario 16.000",
+  },
+  {
+    topic: "Dati e training",
+    v1: "Esempi di definizione · 3.000 passi di fine-tuning · lr 5e-5 · batch 2",
+    v2: "Pesi casuali · 4 testi Gutenberg · 200 passi · blocco 128 · circa 102.400 token · CPU senza GPU",
+  },
+  {
+    topic: "Loss e valutazione",
+    v1: "Errore di training in miglioramento; nessuna valutazione indipendente completata",
+    v2: "Loss di validazione 9,8285 → 7,5490 nel training v2; non direttamente confrontabile con v1",
+  },
+  {
+    topic: "Contesto",
+    v1: "512 token",
+    v2: "512 token · invariato",
+  },
+  {
+    topic: "Formato del file",
+    v1: "PyTorch .pt e GGUF FP32 · GGUF app 119.993.760 byte",
+    v2: "GGUF F16 · 197.063.008 byte",
+  },
+  {
+    topic: "Uso e limiti",
+    v1: "Prototipo sperimentale di definizioni; output da verificare",
+    v2: "Esperimento educativo di completamento testuale; non instruction-tuned; output potenzialmente antiquati, incoerenti o ripetitivi",
+  },
+] as const;
+
+function VersionComparisonPanel() {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <View style={styles.comparisonCard}>
+      <Pressable
+        onPress={() => setExpanded((value) => !value)}
+        style={styles.comparisonHeader}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+      >
+        <View style={styles.comparisonHeaderIcon}>
+          <Ionicons name="git-compare-outline" size={18} color="#C3C0FF" />
+        </View>
+        <Text style={styles.comparisonTitle}>
+          Cosa abbiamo migliorato rispetto alla prima versione?
+        </Text>
+        <Ionicons
+          name={expanded ? "chevron-up" : "chevron-down"}
+          size={18}
+          color="#A6A5F4"
+        />
+      </Pressable>
+      {expanded ? (
+        <View style={styles.comparisonBody}>
+          <Text style={styles.comparisonIntro}>
+            Confronto delle specifiche documentate di ORIONORT-lite 30M e v2.
+            Le differenze tecniche non dimostrano, da sole, risposte di qualità
+            superiore.
+          </Text>
+          <Text style={styles.comparisonHint}>
+            Scorri la tabella orizzontalmente per leggere tutte le colonne.
+          </Text>
+          <ScrollView
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator
+            contentContainerStyle={styles.comparisonTableScroll}
+          >
+            <View style={styles.comparisonTable}>
+              <View style={[styles.comparisonRow, styles.comparisonHeadRow]}>
+                <Text style={[styles.comparisonHeadCell, styles.comparisonTopicCell]}>
+                  ASPETTO
+                </Text>
+                <Text style={styles.comparisonHeadCell}>ORIONORT-lite 30M</Text>
+                <Text style={styles.comparisonHeadCell}>ORIONORT-lite v2</Text>
+              </View>
+              {VERSION_COMPARISON_ROWS.map((row) => (
+                <View key={row.topic} style={styles.comparisonRow}>
+                  <Text style={[styles.comparisonCell, styles.comparisonTopicCell]}>
+                    {row.topic}
+                  </Text>
+                  <Text style={styles.comparisonCell}>{row.v1}</Text>
+                  <Text style={styles.comparisonCell}>{row.v2}</Text>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+          <Text style={styles.comparisonSummaryTitle}>Migliorie sintetiche</Text>
+          <View style={styles.comparisonBullet}>
+            <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
+            <Text style={styles.comparisonSummaryText}>
+              Circa 3,26 volte i parametri della v1 e una configurazione GPT-2
+              v2 documentata in dettaglio.
+            </Text>
+          </View>
+          <View style={styles.comparisonBullet}>
+            <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
+            <Text style={styles.comparisonSummaryText}>
+              Tokenizer byte-level BPE e addestramento autoregressivo su quattro
+              testi italiani classici: un nuovo esperimento di completamento,
+              non di dialogo.
+            </Text>
+          </View>
+          <View style={styles.comparisonBullet}>
+            <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
+            <Text style={styles.comparisonSummaryText}>
+              Per la v2 sono riportati i valori della loss di validazione
+              (9,8285 → 7,5490) e il formato GGUF F16.
+            </Text>
+          </View>
+          <View style={[styles.infoBanner, styles.comparisonCaution]}>
+            <Ionicons name="warning-outline" size={17} color="#F2C875" />
+            <Text style={styles.infoText}>
+              Il contesto resta 512 token. La v2 non è instruction-tuned: il
+              miglioramento della loss nella sua prova non è un confronto
+              diretto con la v1 né una garanzia di risposte migliori.
+            </Text>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 export default function AdditionalScreen() {
@@ -190,6 +329,8 @@ export default function AdditionalScreen() {
             </View>
           ) : null}
 
+          <VersionComparisonPanel />
+
           {LOCAL_MODELS.map((model) => {
             const isInstalled = installed[model.id];
             const isDownloading = download?.modelId === model.id;
@@ -229,6 +370,20 @@ export default function AdditionalScreen() {
                     />
                     <Text style={styles.infoText}>
                       Il file occupa circa {model.id === "eurollm-9b" ? "4,58" : "4,35"} GiB. L’esecuzione può richiedere molta memoria libera e risultare lenta: prestazioni e compatibilità non sono state testate sui telefoni. La chat dell’app è solo testuale.
+                    </Text>
+                  </View>
+                ) : null}
+
+                {model.id === "orionort-lite-v2" ? (
+                  <View style={[styles.infoBanner, styles.largeModelWarning]}>
+                    <Ionicons name="warning-outline" size={17} color="#F2C875" />
+                    <Text style={styles.infoText}>
+                      Esperimento educativo, non assistente conversazionale
+                      instruction-tuned. Le generazioni possono essere
+                      incoerenti o ripetitive e non sono affidabili per fatti o
+                      decisioni importanti. L’esecuzione richiede memoria oltre
+                      ai 188 MiB del file; prestazioni e compatibilità non sono
+                      state provate su telefono.
                     </Text>
                   </View>
                 ) : null}
@@ -322,6 +477,24 @@ const styles = {
   checkingRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 9, paddingVertical: 6 },
   checkingText: { color: "#A6A5F4", fontSize: 11 },
   modelCard: { padding: 15, borderRadius: 18, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#111A29" },
+  comparisonCard: { borderRadius: 18, borderWidth: 1, borderColor: "#393653", backgroundColor: "#17162A", overflow: "hidden" as const },
+  comparisonHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10, padding: 14 },
+  comparisonHeaderIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#292544", alignItems: "center" as const, justifyContent: "center" as const },
+  comparisonTitle: { flex: 1, color: "#F0EEFF", fontSize: 13, lineHeight: 19, fontWeight: "700" as const },
+  comparisonBody: { gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
+  comparisonIntro: { color: "#B5B1CE", fontSize: 11, lineHeight: 17 },
+  comparisonHint: { color: "#8E8BA9", fontSize: 10, lineHeight: 15 },
+  comparisonTableScroll: { paddingBottom: 3 },
+  comparisonTable: { borderWidth: 1, borderColor: "#34334F", borderRadius: 12, overflow: "hidden" as const, backgroundColor: "#101321" },
+  comparisonRow: { flexDirection: "row" as const, borderBottomWidth: 1, borderBottomColor: "#2B2D42" },
+  comparisonHeadRow: { backgroundColor: "#22213B" },
+  comparisonHeadCell: { width: 190, paddingHorizontal: 10, paddingVertical: 10, color: "#D6D2FF", fontSize: 10, lineHeight: 14, fontWeight: "800" as const, borderRightWidth: 1, borderRightColor: "#34334F" },
+  comparisonCell: { width: 190, paddingHorizontal: 10, paddingVertical: 10, color: "#C1C5D5", fontSize: 10, lineHeight: 15, borderRightWidth: 1, borderRightColor: "#2B2D42" },
+  comparisonTopicCell: { width: 112, color: "#E2DFFF", fontWeight: "700" as const },
+  comparisonSummaryTitle: { color: "#EAE8FB", fontSize: 12, fontWeight: "700" as const, marginTop: 3 },
+  comparisonBullet: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8 },
+  comparisonSummaryText: { flex: 1, color: "#B7BDCD", fontSize: 11, lineHeight: 17 },
+  comparisonCaution: { marginTop: 2 },
   modelTopRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 11 },
   modelIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: "#211F3D", alignItems: "center" as const, justifyContent: "center" as const },
   modelIconReady: { backgroundColor: "#173129" },

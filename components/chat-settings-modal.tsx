@@ -241,6 +241,7 @@ export function ChatSettingsModal({
   >({
     llama: false,
     "orionort-lite": false,
+    "orionort-lite-v2": false,
     "orionort-nova": false,
     "qwen35-9b": false,
     "eurollm-9b": false,
@@ -258,6 +259,7 @@ export function ChatSettingsModal({
           setInstalledModels({
             llama: false,
             "orionort-lite": false,
+            "orionort-lite-v2": false,
             "orionort-nova": false,
             "qwen35-9b": false,
             "eurollm-9b": false,

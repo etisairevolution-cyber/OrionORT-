@@ -104,8 +104,10 @@ export async function loadLocalModel(
     detokenize: (tokens) => context.detokenize(tokens),
     complete: async (messages, parameters, onToken) => {
       let rawStream = "";
+      const usesPlainTextPrompt =
+        modelId === "orionort-lite" || modelId === "orionort-lite-v2";
       const completionInput =
-        modelId === "orionort-lite"
+        usesPlainTextPrompt
           ? { prompt: formatPlainTextPrompt(messages) }
           : {
               messages: messages as Array<{ role: string; content: string }>,
@@ -120,7 +122,7 @@ export async function loadLocalModel(
             ? { enable_thinking: true, reasoning_format: "auto" as const }
             : {}),
           stop:
-            modelId === "orionort-lite"
+            usesPlainTextPrompt
               ? [...STOP_TOKENS, "\n\nUtente:"]
               : STOP_TOKENS,
         },
@@ -146,7 +148,7 @@ export async function loadLocalModel(
         },
       );
       const hasParsedChatOutput =
-        modelId !== "orionort-lite" &&
+        !usesPlainTextPrompt &&
         (typeof result.content === "string" ||
           typeof result.reasoning_content === "string");
       const parsed = splitThinkingContent(

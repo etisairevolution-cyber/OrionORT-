@@ -1,0 +1,32 @@
+{
+  "model": "ORIONORT-lite v2",
+  "architecture": "GPT-2 decoder-only",
+  "corpus": [
+    {
+      "title": "Le avventure di Pinocchio",
+      "author": "Carlo Collodi",
+      "projectGutenbergId": 52484,
+      "url": "https://www.gutenberg.org/ebooks/52484"
+    },
+    {
+      "title": "La Divina Commedia",
+      "author": "Dante Alighieri",
+      "projectGutenbergId": 1012,
+      "url": "https://www.gutenberg.org/ebooks/1012"
+    },
+    {
+      "title": "Origine della lingua italiana: dissertazione",
+      "author": "Luigi Morandi",
+      "projectGutenbergId": 47163,
+      "url": "https://www.gutenberg.org/ebooks/47163"
+    },
+    {
+      "title": "Pagine sparse",
+      "author": "Edmondo De Amicis",
+      "projectGutenbergId": 50806,
+      "url": "https://www.gutenberg.org/ebooks/50806"
+    }
+  ],
+  "termsUrl": "https://www.gutenberg.org/policy/license.html",
+  "rightsNote": "Project Gutenberg indica che questi eBook possono essere utilizzati negli Stati Uniti secondo la licenza inclusa con ciascun eBook. Fuori dagli Stati Uniti, verificare la normativa locale prima dell'uso o della ridistribuzione."
+}
