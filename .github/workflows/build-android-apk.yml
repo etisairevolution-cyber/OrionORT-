@@ -51,6 +51,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Use the preinstalled JDK 17 without Foojay resolution
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = 'node_modules/@react-native/gradle-plugin/settings.gradle.kts';
+          const marker = 'plugins { id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0") }';
+          const replacement = '// Foojay toolchain download is unnecessary: actions/setup-java already provides JDK 17.';
+          const contents = fs.readFileSync(path, 'utf8');
+          if (contents.includes(marker)) {
+            fs.writeFileSync(path, contents.replace(marker, replacement));
+            console.log('Disabled the optional Foojay resolver; the build uses the configured JDK 17.');
+          } else if (contents.includes(replacement)) {
+            console.log('Foojay resolver is already disabled.');
+          } else {
+            throw new Error(`Expected Foojay plugin declaration was not found in ${path}; refusing to patch an unexpected file.`);
+          }
+          NODE
+
       - name: Generate Android native project
         run: npx expo prebuild --platform android --no-install
 
