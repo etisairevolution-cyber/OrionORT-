@@ -4,6 +4,7 @@ import {
   DEFAULT_LOCAL_MODEL_ID,
   getLocalModelOption,
   LOCAL_MODELS,
+  MODEL_GROUPS,
   restoreLocalModelId,
 } from "../lib/model-catalog";
 
@@ -35,6 +36,27 @@ describe("offline model catalog", () => {
     });
     expect(getLocalModelOption("orionort-lite-v2").downloadUrl).toBe(
       "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/sBaFidtouANrPrwb",
+    );
+  });
+
+  it("catalogs the updated ORIONORT-lite v2 SFT checkpoint separately", () => {
+    expect(restoreLocalModelId("orionort-lite-v2-sft-updated")).toBe(
+      "orionort-lite-v2-sft-updated",
+    );
+    expect(getLocalModelOption("orionort-lite-v2-sft-updated")).toMatchObject({
+      group: "orionort",
+      label: "ORIONORT-lite v2 SFT aggiornato · 97M",
+      filename: "orionort-lite-v2-SFT-CPU-F16-updated.gguf",
+      bytes: 197062976,
+      sha256: "4f11c821c6b1de3d2661ea0cbc76df0c287655fef69653ff10490e2aec7dd00a",
+      contextSize: 512,
+      parameters: 97737216,
+    });
+    expect(getLocalModelOption("orionort-lite-v2-sft-updated").downloadUrl).toBe(
+      "https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orionort-lite-v2-sft-updated-2026-12-14/orionort-lite-v2-SFT-CPU-F16-updated.gguf",
+    );
+    expect(getLocalModelOption("orionort-lite-v2-sft-updated").limitations).toContain(
+      "Il test side-by-side riporta 0 risposte corrette e coerenti su 8 prompt.",
     );
   });
 
@@ -88,13 +110,17 @@ describe("offline model catalog", () => {
       contextSize: 4096,
     });
     expect(LOCAL_MODELS.map((model) => model.id)).toEqual([
-      "llama",
       "orionort-lite",
       "orionort-lite-v2",
+      "orionort-lite-v2-sft-updated",
+      "llama",
       "orionort-nova",
       "qwen35-9b",
       "eurollm-9b",
     ]);
-    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(6);
+    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(7);
+    expect(MODEL_GROUPS.map((group) => group.id)).toEqual(["orionort", "assistants"]);
+    expect(LOCAL_MODELS.filter((model) => model.group === "orionort")).toHaveLength(3);
+    expect(LOCAL_MODELS.filter((model) => model.group === "assistants")).toHaveLength(4);
   });
 });

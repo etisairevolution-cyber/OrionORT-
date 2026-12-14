@@ -28,5 +28,40 @@
     }
   ],
   "termsUrl": "https://www.gutenberg.org/policy/license.html",
-  "rightsNote": "Project Gutenberg indica che questi eBook possono essere utilizzati negli Stati Uniti secondo la licenza inclusa con ciascun eBook. Fuori dagli Stati Uniti, verificare la normativa locale prima dell'uso o della ridistribuzione."
+  "rightsNote": "Project Gutenberg indica che questi eBook possono essere utilizzati negli Stati Uniti secondo la licenza inclusa con ciascun eBook. Fuori dagli Stati Uniti, verificare la normativa locale prima dell'uso o della ridistribuzione.",
+  "orionortLiteV2SftUpdated": {
+    "model": "ORIONORT-lite v2 SFT aggiornato",
+    "architecture": "GPT-2 decoder-only; nuovo checkpoint distinto dalla v2 base",
+    "continuedPretraining": {
+      "source": "FineWeb-2",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "documents": 1000,
+      "updates": 1000,
+      "blockTokens": 256,
+      "gradientAccumulation": 2,
+      "learningRate": "5e-6",
+      "device": "CPU ARM Neoverse-N1",
+      "validationLoss": { "start": 7.8098, "end": 7.2677 }
+    },
+    "instructionFineTuning": {
+      "sources": [
+        { "name": "OpenAssistant OASST1", "url": "https://huggingface.co/datasets/OpenAssistant/oasst1" },
+        { "name": "OpenAssistant OASST2", "url": "https://huggingface.co/datasets/OpenAssistant/oasst2" }
+      ],
+      "trainingExamples": 494,
+      "validationExamples": 38,
+      "epochs": 4,
+      "maxTokens": 384,
+      "gradientAccumulation": 4,
+      "learningRate": "5e-6",
+      "validationLoss": { "start": 7.2092, "end": 7.0202 }
+    },
+    "evaluation": {
+      "correctAndCoherentResponses": 0,
+      "prompts": 8,
+      "recognizableAlphabeticWords": 119,
+      "note": "Il conteggio di parole misura solo la verbosità, non la coerenza o la qualità. Le loss delle due fasi si riferiscono a dataset diversi e non sono direttamente confrontabili."
+    },
+    "sourceReport": "Aggiornamento_Orionort-lite.md (report fornito dall'utente; non incluso nel repository)"
+  }
 }

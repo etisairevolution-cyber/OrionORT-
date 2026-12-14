@@ -21,13 +21,13 @@ export default function OnlineModeScreen() {
             </View>
             <View style={styles.orbitDot} />
           </View>
-          <View style={styles.comingSoon}>
-            <View style={styles.comingDot} />
-            <Text style={styles.comingText}>Prossimamente</Text>
+          <View style={styles.statusBadge}>
+            <View style={styles.statusDot} />
+            <Text style={styles.statusText}>Annullata per ora</Text>
           </View>
-          <Text style={styles.title}>Un nuovo spazio per OrionORT.</Text>
+          <Text style={styles.title}>Modalità online in pausa</Text>
           <Text style={styles.description}>
-            ETIS AI sta riscontrando difficoltà nella creazione dei propri modelli e con i server cloud. La modalità online resta in preparazione e al momento non c’è una data certa di disponibilità. Quando sarà pronta, permetterà di chattare con ORIONORT tramite server cloud. Per ora non è attiva: nessuna chat viene simulata.
+            La Modalità online è annullata per ora. A febbraio decideremo cosa farne; fino ad allora non è disponibile e non c’è una data di uscita. Nessuna chat online viene simulata.
           </Text>
           <View style={styles.localNote}>
             <Ionicons name="phone-portrait-outline" size={17} color="#55D6AC" />
@@ -51,9 +51,9 @@ const styles = {
   orbit: { width: 128, height: 128, borderRadius: 64, borderWidth: 1, borderColor: "#383663", alignItems: "center" as const, justifyContent: "center" as const, marginBottom: 27, backgroundColor: "#121629" },
   orbitInner: { width: 82, height: 82, borderRadius: 41, borderWidth: 1, borderColor: "#4B477B", backgroundColor: "#201F3D", alignItems: "center" as const, justifyContent: "center" as const },
   orbitDot: { position: "absolute" as const, width: 11, height: 11, borderRadius: 6, backgroundColor: "#9D93FF", top: 18, right: 17, borderWidth: 2, borderColor: "#090F1B" },
-  comingSoon: { flexDirection: "row" as const, alignItems: "center" as const, gap: 7, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99, backgroundColor: "#211F3D", borderWidth: 1, borderColor: "#383663" },
-  comingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C3C0FF" },
-  comingText: { color: "#C9C5FF", fontSize: 10, fontWeight: "700" as const, letterSpacing: 0.5 },
+  statusBadge: { flexDirection: "row" as const, alignItems: "center" as const, gap: 7, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99, backgroundColor: "#29251B", borderWidth: 1, borderColor: "#51432B" },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#F2C875" },
+  statusText: { color: "#F2D99F", fontSize: 10, fontWeight: "700" as const, letterSpacing: 0.3 },
   title: { color: "#F1F3F8", fontSize: 24, lineHeight: 31, fontWeight: "700" as const, textAlign: "center" as const, marginTop: 17 },
   description: { color: "#9BA6B8", fontSize: 13, lineHeight: 20, textAlign: "center" as const, marginTop: 10, maxWidth: 340 },
   localNote: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 9, marginTop: 25, padding: 13, borderRadius: 15, backgroundColor: "#14251F", borderWidth: 1, borderColor: "#28473A", maxWidth: 340 },

@@ -248,12 +248,14 @@ export default function ReferencesScreen() {
           delay={100}
         >
           <Text style={styles.paragraph}>
-            OrionORT è un’app di chat che permette di scegliere fra sei
+            OrionORT è un’app di chat che permette di scegliere fra sette
             modelli locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite 30M</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite v2</Text>,{" "}
-            <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text> e{" "}
-            <Text style={styles.strong}>Qwen3.5-9B</Text> e <Text style={styles.strong}>EuroLLM-9B-Instruct</Text>. La cronologia delle
+            <Text style={styles.strong}>ORIONORT-lite v2 SFT aggiornato</Text>,{" "}
+            <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text>,{" "}
+            <Text style={styles.strong}>Qwen3.5-9B</Text> ed{" "}
+            <Text style={styles.strong}>EuroLLM-9B-Instruct</Text>. La cronologia delle
             conversazioni, la dettatura vocale e la personalizzazione dei colori
             completano l’esperienza.
           </Text>
@@ -266,7 +268,7 @@ export default function ReferencesScreen() {
           </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
-            <Tag>Sei modelli</Tag>
+            <Tag>Sette modelli</Tag>
             <Tag>Progetto in sviluppo</Tag>
           </View>
         </InfoCard>
@@ -731,7 +733,96 @@ export default function ReferencesScreen() {
           />
         </InfoCard>
 
-        <Reveal delay={500}>
+        <InfoCard
+          icon="hardware-chip-outline"
+          eyebrow="MODELLO LOCALE · RAMO SPERIMENTALE SFT"
+          title="ORIONORT-lite v2 SFT aggiornato · GPT-2 da 97M"
+          delay={460}
+        >
+          <Text style={styles.paragraph}>
+            Questa è una terza variante scaricabile separatamente, distinta da
+            ORIONORT-lite 30M e dalla ORIONORT-lite v2 base. Conserva
+            l’architettura GPT-2 decoder-only da{" "}
+            <Text style={styles.strong}>97.737.216 parametri</Text>, 12 layer,
+            hidden size 768, 12 teste, tokenizer byte-level BPE da 16.000 token
+            e contesto nell’app di 512 token. Il nuovo file è GGUF v3 F16, con
+            148 tensori, 197.062.976 byte e SHA-256{" "}
+            <Text style={styles.code}>
+              4f11c821c6b1de3d2661ea0cbc76df0c287655fef69653ff10490e2aec7dd00a
+            </Text>
+            . Non sovrascrive il GGUF della v2 base.
+          </Text>
+          <Text style={styles.paragraph}>
+            Il ramo è stato addestrato su CPU ARM Neoverse-N1 in due fasi. Il
+            continued pretraining ha usato 1.000 documenti italiani campionati
+            da FineWeb-2, 1.000 aggiornamenti, blocchi da 256 token, accumulo
+            gradienti 2 e learning rate <Text style={styles.code}>5e-6</Text>;
+            la loss di validazione FineWeb-2 è passata da{" "}
+            <Text style={styles.strong}>7,8098 a 7,2677</Text>. È seguito un SFT
+            su 494 esempi deduplicati OASST1/OASST2 e 38 esempi di validazione:
+            4 epoche, lunghezza massima 384 token, accumulo gradienti 4 e
+            learning rate <Text style={styles.code}>5e-6</Text>. La loss di
+            validazione SFT è passata da <Text style={styles.strong}>7,2092 a 7,0202</Text>;
+            è stato selezionato il checkpoint dell’epoca 4. Le loss delle due
+            fasi appartengono a dataset diversi e non sono direttamente
+            confrontabili.
+          </Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>1.000</Text>
+              <Text style={styles.statLabel}>documenti FineWeb-2</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>494 + 38</Text>
+              <Text style={styles.statLabel}>esempi SFT · train + validazione</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>0/8</Text>
+              <Text style={styles.statLabel}>risposte coerenti nel test riportato</Text>
+            </View>
+          </View>
+          <View style={styles.notice}>
+            <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
+            <Text style={styles.noticeText}>
+              Il confronto su otto prompt italiani riporta 0 risposte corrette e
+              coerenti su 8. Le 119 parole alfabetiche riconoscibili nel totale
+              delle uscite sono solo una misura grezza di verbosità, in parte
+              dovuta a ripetizioni: non dimostrano un miglioramento
+              conversazionale. Il modello resta un esperimento, non un assistente
+              affidabile. Contesto 512; memoria, velocità e compatibilità su
+              telefono non testate.
+            </Text>
+          </View>
+          <Text style={styles.paragraph}>
+            Il GGUF F16 è stato esportato dal checkpoint Transformers selezionato;
+            non è il formato usato direttamente per l’addestramento. Dataset
+            piccoli e appena 38 esempi di validazione limitano le conclusioni.
+            Un miglioramento reale richiederebbe più testo italiano di
+            pretraining e molte più conversazioni instruction curate; più epoche
+            sugli stessi esempi non sostituiscono nuovi dati e possono favorire
+            overfitting. Il file si scarica a parte e non è incluso nell’APK.
+          </Text>
+          <View style={styles.formatRow}>
+            <Tag>GPT-2 · 97,7M</Tag>
+            <Tag>GGUF v3 · F16</Tag>
+            <Tag>Continued pretraining + SFT</Tag>
+            <Tag>Contesto app · 512</Tag>
+          </View>
+          <ExternalSourceLink
+            label="FineWeb-2 · dataset"
+            url="https://huggingface.co/datasets/HuggingFaceFW/fineweb-2"
+          />
+          <ExternalSourceLink
+            label="OpenAssistant OASST1 · dataset"
+            url="https://huggingface.co/datasets/OpenAssistant/oasst1"
+          />
+          <ExternalSourceLink
+            label="OpenAssistant OASST2 · dataset"
+            url="https://huggingface.co/datasets/OpenAssistant/oasst2"
+          />
+        </InfoCard>
+
+        <Reveal delay={540}>
           <View style={styles.creatorCard}>
             <View style={styles.creatorIcon}>
               <Ionicons name="person-outline" size={20} color="#B1ADFF" />
@@ -762,7 +853,7 @@ export default function ReferencesScreen() {
 
         <Text style={styles.footer}>
           ORIONORT · Riferimenti & modelli · Llama 3.2 · ORIONORT-lite 30M ·
-          ORIONORT-lite v2 · Qwen3 · Qwen3.5 · EuroLLM
+          ORIONORT-lite v2 · ORIONORT-lite v2 SFT aggiornato · Qwen3 · Qwen3.5 · EuroLLM
         </Text>
       </ScrollView>
     </View>

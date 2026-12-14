@@ -196,7 +196,7 @@ export default function ProfileScreen() {
           </Pressable>
           <Pressable onPress={() => router.push("/online")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="cloud-outline" size={18} color="#C3C0FF" /></View>
-            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Modalità online</Text><Text style={styles.linkSubtitle}>Prossimamente</Text></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Modalità online</Text><Text style={styles.linkSubtitle}>Annullata per ora · decisione a febbraio</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
           <Text style={styles.offlineNote}>

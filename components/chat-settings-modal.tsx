@@ -242,6 +242,7 @@ export function ChatSettingsModal({
     llama: false,
     "orionort-lite": false,
     "orionort-lite-v2": false,
+    "orionort-lite-v2-sft-updated": false,
     "orionort-nova": false,
     "qwen35-9b": false,
     "eurollm-9b": false,
@@ -260,6 +261,7 @@ export function ChatSettingsModal({
             llama: false,
             "orionort-lite": false,
             "orionort-lite-v2": false,
+            "orionort-lite-v2-sft-updated": false,
             "orionort-nova": false,
             "qwen35-9b": false,
             "eurollm-9b": false,
@@ -610,7 +612,7 @@ export function ChatSettingsModal({
                 <Ionicons name="cloud-outline" size={18} color="#C3C0FF" />
                 <View style={styles.legalLinkCopy}>
                   <Text style={styles.legalLinkTitle}>Modalità online</Text>
-                  <Text style={styles.legalLinkUrl}>Prossimamente</Text>
+                  <Text style={styles.legalLinkUrl}>Annullata per ora · decisione a febbraio</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
               </Pressable>
@@ -641,8 +643,9 @@ export function ChatSettingsModal({
                 <View style={styles.licenseCard}>
                   <Text style={styles.licenseBody}>
                     L’app permette di scaricare separatamente Llama 3.2 (1B
-                    Instruct) di Meta, ORIONORT-lite, Qwen3-4B-Instruct-2507 e
-                    Qwen3.5-9B e EuroLLM-9B-Instruct dalla sezione Aggiuntive. I file GGUF non sono
+                    Instruct) di Meta, ORIONORT-lite 30M, ORIONORT-lite v2 e il
+                    checkpoint SFT aggiornato, Qwen3-4B-Instruct-2507,
+                    Qwen3.5-9B ed EuroLLM-9B-Instruct dalla sezione Aggiuntive. I file GGUF non sono
                     inclusi nell’APK. La chat utilizza il modello selezionato.
                   </Text>
                   <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>

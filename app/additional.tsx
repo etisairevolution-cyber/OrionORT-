@@ -17,9 +17,11 @@ import {
   DEFAULT_LOCAL_MODEL_ID,
   getLocalModelOption,
   LOCAL_MODELS,
+  MODEL_GROUPS,
   MODEL_SELECTION_STORAGE_KEY,
   restoreLocalModelId,
   type LocalModelId,
+  type LocalModelGroupId,
 } from "@/lib/model-catalog";
 import {
   cancelLocalModelDownload,
@@ -33,6 +35,7 @@ const initialInstalled: Record<LocalModelId, boolean> = {
   llama: false,
   "orionort-lite": false,
   "orionort-lite-v2": false,
+  "orionort-lite-v2-sft-updated": false,
   "orionort-nova": false,
   "qwen35-9b": false,
   "eurollm-9b": false,
@@ -57,41 +60,55 @@ const VERSION_COMPARISON_ROWS = [
     topic: "Parametri",
     v1: "29.994.281",
     v2: "97.737.216 · circa 3,26×",
+    updated: "97.737.216 · stessa architettura GPT-2",
   },
   {
     topic: "Architettura",
     v1: "GPT-2; layer e dimensioni non documentati nella scheda v1",
     v2: "GPT-2 decoder-only · 12 layer · hidden 768 · 12 teste",
+    updated: "GPT-2 decoder-only · 12 layer · hidden 768 · 12 teste",
   },
   {
     topic: "Tokenizzazione",
     v1: "Dizionario di 65.798 lemmi; tokenizer non specificato",
     v2: "Byte-level BPE · vocabolario 16.000",
+    updated: "Byte-level BPE · vocabolario 16.000",
   },
   {
     topic: "Dati e training",
     v1: "Esempi di definizione · 3.000 passi di fine-tuning · lr 5e-5 · batch 2",
     v2: "Pesi casuali · 4 testi Gutenberg · 200 passi · blocco 128 · circa 102.400 token · CPU senza GPU",
+    updated: "1.000 documenti FineWeb-2 per continued pretraining; poi OASST1/2 · 494 esempi training + 38 validazione · SFT 4 epoche · CPU Neoverse-N1",
   },
   {
     topic: "Loss e valutazione",
     v1: "Errore di training in miglioramento; nessuna valutazione indipendente completata",
-    v2: "Loss di validazione 9,8285 → 7,5490 nel training v2; non direttamente confrontabile con v1",
+    v2: "Loss di validazione 9,8285 → 7,5490 nel training v2",
+    updated: "FineWeb-2: 7,8098 → 7,2677; SFT: 7,2092 → 7,0202. Dataset diversi: valori non confrontabili direttamente",
+  },
+  {
+    topic: "Test di generazione",
+    v1: "Non incluso nel confronto a 8 prompt del report",
+    v2: "Non incluso nel confronto a 8 prompt del report",
+    updated: "0/8 risposte corrette e coerenti; più parole riconoscibili, ma ripetizioni",
   },
   {
     topic: "Contesto",
     v1: "512 token",
     v2: "512 token · invariato",
+    updated: "512 token · invariato",
   },
   {
     topic: "Formato del file",
     v1: "PyTorch .pt e GGUF FP32 · GGUF app 119.993.760 byte",
     v2: "GGUF F16 · 197.063.008 byte",
+    updated: "GGUF F16 · 197.062.976 byte",
   },
   {
     topic: "Uso e limiti",
     v1: "Prototipo sperimentale di definizioni; output da verificare",
-    v2: "Esperimento educativo di completamento testuale; non instruction-tuned; output potenzialmente antiquati, incoerenti o ripetitivi",
+    v2: "Esperimento di completamento testuale; output potenzialmente antiquati, incoerenti o ripetitivi",
+    updated: "Non è dimostrato un miglioramento conversazionale; 0/8 coerenti nel test riportato",
   },
 ] as const;
 
@@ -121,9 +138,10 @@ function VersionComparisonPanel() {
       {expanded ? (
         <View style={styles.comparisonBody}>
           <Text style={styles.comparisonIntro}>
-            Confronto delle specifiche documentate di ORIONORT-lite 30M e v2.
-            Le differenze tecniche non dimostrano, da sole, risposte di qualità
-            superiore.
+            Confronto documentale tra ORIONORT-lite 30M, v2 da 200 passi e ramo
+            v2 SFT aggiornato. Il report del nuovo ramo dichiara 0/8 risposte
+            corrette e coerenti: i cambiamenti di training non dimostrano qualità
+            conversazionale superiore.
           </Text>
           <Text style={styles.comparisonHint}>
             Scorri la tabella orizzontalmente per leggere tutte le colonne.
@@ -139,8 +157,9 @@ function VersionComparisonPanel() {
                 <Text style={[styles.comparisonHeadCell, styles.comparisonTopicCell]}>
                   ASPETTO
                 </Text>
-                <Text style={styles.comparisonHeadCell}>ORIONORT-lite 30M</Text>
-                <Text style={styles.comparisonHeadCell}>ORIONORT-lite v2</Text>
+                <Text style={styles.comparisonHeadCell}>lite 30M</Text>
+                <Text style={styles.comparisonHeadCell}>lite v2 · base</Text>
+                <Text style={styles.comparisonHeadCell}>lite v2 · SFT aggiornato</Text>
               </View>
               {VERSION_COMPARISON_ROWS.map((row) => (
                 <View key={row.topic} style={styles.comparisonRow}>
@@ -149,6 +168,7 @@ function VersionComparisonPanel() {
                   </Text>
                   <Text style={styles.comparisonCell}>{row.v1}</Text>
                   <Text style={styles.comparisonCell}>{row.v2}</Text>
+                  <Text style={styles.comparisonCell}>{row.updated}</Text>
                 </View>
               ))}
             </View>
@@ -157,31 +177,32 @@ function VersionComparisonPanel() {
           <View style={styles.comparisonBullet}>
             <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
             <Text style={styles.comparisonSummaryText}>
-              Circa 3,26 volte i parametri della v1 e una configurazione GPT-2
-              v2 documentata in dettaglio.
+              Le due varianti v2 hanno la stessa architettura e 97.737.216
+              parametri; il nuovo ramo documenta in più continued pretraining e SFT.
             </Text>
           </View>
           <View style={styles.comparisonBullet}>
             <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
             <Text style={styles.comparisonSummaryText}>
-              Tokenizer byte-level BPE e addestramento autoregressivo su quattro
-              testi italiani classici: un nuovo esperimento di completamento,
-              non di dialogo.
+              L’aggiornamento aggiunge 1.000 documenti FineWeb-2 e dati
+              instruction OASST1/OASST2 rispetto all’esperimento iniziale su
+              quattro eBook Gutenberg.
             </Text>
           </View>
           <View style={styles.comparisonBullet}>
             <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
             <Text style={styles.comparisonSummaryText}>
-              Per la v2 sono riportati i valori della loss di validazione
-              (9,8285 → 7,5490) e il formato GGUF F16.
+              Il report aggiornato indica 0/8 risposte coerenti: le loss più
+              basse e il maggior numero di parole riconoscibili non provano un
+              miglioramento della qualità chat.
             </Text>
           </View>
           <View style={[styles.infoBanner, styles.comparisonCaution]}>
             <Ionicons name="warning-outline" size={17} color="#F2C875" />
             <Text style={styles.infoText}>
-              Il contesto resta 512 token. La v2 non è instruction-tuned: il
-              miglioramento della loss nella sua prova non è un confronto
-              diretto con la v1 né una garanzia di risposte migliori.
+              Il contesto resta 512 token. La nuova variante è stata sottoposta a
+              SFT, ma il test riportato non mostra risposte coerenti; non è
+              consigliata per informazioni importanti.
             </Text>
           </View>
         </View>
@@ -199,6 +220,7 @@ export default function AdditionalScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(Platform.OS !== "web");
+  const [activeGroup, setActiveGroup] = useState<LocalModelGroupId | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -329,9 +351,59 @@ export default function AdditionalScreen() {
             </View>
           ) : null}
 
-          <VersionComparisonPanel />
+          {activeGroup ? (
+            <>
+              <Pressable
+                onPress={() => setActiveGroup(null)}
+                style={styles.groupBackButton}
+                accessibilityRole="button"
+              >
+                <Ionicons name="arrow-back" size={16} color="#C3C0FF" />
+                <Text style={styles.groupBackText}>Tutte le categorie</Text>
+              </Pressable>
+              {MODEL_GROUPS.filter((group) => group.id === activeGroup).map((group) => (
+                <View key={group.id} style={styles.groupIntro}>
+                  <View style={styles.groupIntroTitleRow}>
+                    <Ionicons name={group.icon} size={19} color="#C3C0FF" />
+                    <Text style={styles.groupIntroTitle}>{group.title}</Text>
+                  </View>
+                  <Text style={styles.groupIntroText}>{group.description}</Text>
+                </View>
+              ))}
+            </>
+          ) : (
+            <View style={styles.categoryList}>
+              {MODEL_GROUPS.map((group) => {
+                const count = LOCAL_MODELS.filter((model) => model.group === group.id).length;
+                return (
+                  <Pressable
+                    key={group.id}
+                    onPress={() => setActiveGroup(group.id)}
+                    style={styles.categoryCard}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Apri ${group.title}, ${count} modelli`}
+                  >
+                    <View style={styles.categoryIcon}>
+                      <Ionicons name={group.icon} size={21} color="#C3C0FF" />
+                    </View>
+                    <View style={styles.categoryCopy}>
+                      <Text style={styles.categoryTitle}>{group.title}</Text>
+                      <Text style={styles.categorySubtitle}>{group.subtitle}</Text>
+                      <Text style={styles.categoryDescription}>{group.description}</Text>
+                    </View>
+                    <View style={styles.categoryTrailing}>
+                      <Text style={styles.categoryCount}>{count}</Text>
+                      <Ionicons name="chevron-forward" size={16} color="#8F99AC" />
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
 
-          {LOCAL_MODELS.map((model) => {
+          {activeGroup === "orionort" ? <VersionComparisonPanel /> : null}
+
+          {LOCAL_MODELS.filter((model) => model.group === activeGroup).map((model) => {
             const isInstalled = installed[model.id];
             const isDownloading = download?.modelId === model.id;
             const progress = download?.progress;
@@ -387,6 +459,45 @@ export default function AdditionalScreen() {
                     </Text>
                   </View>
                 ) : null}
+
+                {model.id === "orionort-lite-v2-sft-updated" ? (
+                  <View style={[styles.infoBanner, styles.largeModelWarning]}>
+                    <Ionicons name="warning-outline" size={17} color="#F2C875" />
+                    <Text style={styles.infoText}>
+                      Il report riporta 0 risposte corrette e coerenti su 8. Le
+                      119 parole alfabetiche riconoscibili sono una misura di
+                      verbosità, non di qualità. Non è un assistente affidabile;
+                      prestazioni su telefono non testate.
+                    </Text>
+                  </View>
+                ) : null}
+
+                <View style={styles.assessmentSection}>
+                  <View style={styles.assessmentBlock}>
+                    <View style={styles.assessmentHeadingRow}>
+                      <Ionicons name="checkmark-circle-outline" size={15} color="#55D6AC" />
+                      <Text style={styles.assessmentHeading}>Punti di forza</Text>
+                    </View>
+                    {model.strengths.map((item) => (
+                      <View key={item} style={styles.assessmentItem}>
+                        <View style={styles.strengthDot} />
+                        <Text style={styles.assessmentText}>{item}</Text>
+                      </View>
+                    ))}
+                  </View>
+                  <View style={styles.assessmentBlock}>
+                    <View style={styles.assessmentHeadingRow}>
+                      <Ionicons name="alert-circle-outline" size={15} color="#F2C875" />
+                      <Text style={styles.assessmentHeading}>Limiti e peggiorie</Text>
+                    </View>
+                    {model.limitations.map((item) => (
+                      <View key={item} style={styles.assessmentItem}>
+                        <View style={styles.limitDot} />
+                        <Text style={styles.assessmentText}>{item}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
 
                 {isDownloading ? (
                   <View style={styles.progressBlock}>
@@ -465,6 +576,21 @@ const styles = {
   title: { color: "#F1F3F8", fontSize: 23, fontWeight: "700" as const, marginTop: 3 },
   headerIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: "#211F3D", alignItems: "center" as const, justifyContent: "center" as const },
   content: { paddingHorizontal: 18, gap: 13 },
+  categoryList: { gap: 10 },
+  categoryCard: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12, padding: 14, minHeight: 100, borderRadius: 18, borderWidth: 1, borderColor: "#343653", backgroundColor: "#15182A" },
+  categoryIcon: { width: 42, height: 42, borderRadius: 14, alignItems: "center" as const, justifyContent: "center" as const, backgroundColor: "#242341" },
+  categoryCopy: { flex: 1 },
+  categoryTitle: { color: "#F0EEFF", fontSize: 14, fontWeight: "800" as const },
+  categorySubtitle: { color: "#B9B3F2", fontSize: 10, fontWeight: "700" as const, marginTop: 3 },
+  categoryDescription: { color: "#8F99AC", fontSize: 10, lineHeight: 15, marginTop: 5 },
+  categoryTrailing: { alignItems: "center" as const, gap: 4 },
+  categoryCount: { color: "#C3C0FF", fontSize: 12, fontWeight: "800" as const },
+  groupBackButton: { alignSelf: "flex-start" as const, flexDirection: "row" as const, alignItems: "center" as const, gap: 7, paddingVertical: 5, paddingRight: 8 },
+  groupBackText: { color: "#C3C0FF", fontSize: 11, fontWeight: "700" as const },
+  groupIntro: { padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#343653", backgroundColor: "#141729" },
+  groupIntroTitleRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 8 },
+  groupIntroTitle: { color: "#F0EEFF", fontSize: 14, fontWeight: "800" as const },
+  groupIntroText: { color: "#9BA6B8", fontSize: 11, lineHeight: 16, marginTop: 7 },
   introCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#121B2A" },
   introIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: "#173129", alignItems: "center" as const, justifyContent: "center" as const },
   introTitle: { color: "#E8ECF5", fontSize: 15, fontWeight: "700" as const, marginTop: 11 },
@@ -477,6 +603,14 @@ const styles = {
   checkingRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 9, paddingVertical: 6 },
   checkingText: { color: "#A6A5F4", fontSize: 11 },
   modelCard: { padding: 15, borderRadius: 18, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#111A29" },
+  assessmentSection: { gap: 12, marginTop: 14, padding: 12, borderRadius: 13, backgroundColor: "#0D1421", borderWidth: 1, borderColor: "#263145" },
+  assessmentBlock: { gap: 7 },
+  assessmentHeadingRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 6 },
+  assessmentHeading: { color: "#D8DCEA", fontSize: 10, fontWeight: "800" as const },
+  assessmentItem: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 7, paddingLeft: 3 },
+  strengthDot: { width: 5, height: 5, borderRadius: 3, marginTop: 5, backgroundColor: "#55D6AC" },
+  limitDot: { width: 5, height: 5, borderRadius: 3, marginTop: 5, backgroundColor: "#F2C875" },
+  assessmentText: { flex: 1, color: "#9BA6B8", fontSize: 10, lineHeight: 15 },
   comparisonCard: { borderRadius: 18, borderWidth: 1, borderColor: "#393653", backgroundColor: "#17162A", overflow: "hidden" as const },
   comparisonHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10, padding: 14 },
   comparisonHeaderIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#292544", alignItems: "center" as const, justifyContent: "center" as const },

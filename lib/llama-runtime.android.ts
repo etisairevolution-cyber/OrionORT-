@@ -105,7 +105,9 @@ export async function loadLocalModel(
     complete: async (messages, parameters, onToken) => {
       let rawStream = "";
       const usesPlainTextPrompt =
-        modelId === "orionort-lite" || modelId === "orionort-lite-v2";
+        modelId === "orionort-lite" ||
+        modelId === "orionort-lite-v2" ||
+        modelId === "orionort-lite-v2-sft-updated";
       const completionInput =
         usesPlainTextPrompt
           ? { prompt: formatPlainTextPrompt(messages) }
