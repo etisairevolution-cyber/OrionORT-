@@ -488,7 +488,7 @@ export default function AdditionalScreen() {
                   <View style={styles.assessmentBlock}>
                     <View style={styles.assessmentHeadingRow}>
                       <Ionicons name="alert-circle-outline" size={15} color="#F2C875" />
-                      <Text style={styles.assessmentHeading}>Limiti e peggiorie</Text>
+                      <Text style={styles.assessmentHeading}>Limiti</Text>
                     </View>
                     {model.limitations.map((item) => (
                       <View key={item} style={styles.assessmentItem}>
