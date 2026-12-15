@@ -13,6 +13,7 @@ export interface ImageGeneratorModel {
   strengths: readonly string[];
   limitations: readonly string[];
   appStatus: string;
+  downloadUrl: string;
   filePageUrl: string;
   modelCardUrl: string;
   officialModelCardUrl: string;
@@ -48,12 +49,14 @@ export const IMAGE_GENERATOR_MODELS: readonly ImageGeneratorModel[] = [
     ],
     limitations: [
       "Il file GGUF da solo non completa la pipeline: servono encoder testuale, VAE e un runtime diffusion compatibile.",
-      "La scheda BFL indica circa 13 GB di VRAM per la pipeline; non è una compatibilità mobile garantita.",
+      "La scheda BFL indica circa 13 GB di VRAM per la pipeline completa; non è una compatibilità mobile garantita.",
       "L’app OrionORT attuale non include un runtime FLUX/diffusion: al momento non può generare immagini con questo modello.",
       "Il testo nell’immagine può essere impreciso e l’output può non seguire interamente il prompt.",
     ],
     appStatus:
-      "Scheda e fonte del file disponibili; runtime di generazione Android non ancora integrato.",
+      "Il download locale del GGUF è disponibile; il runtime di generazione Android non è ancora integrato.",
+    downloadUrl:
+      "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/resolve/8342a6a97b2d18acae5d62124735c39ba23060e2/flux-2-klein-4b-Q8_0.gguf?download=true",
     filePageUrl:
       "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/blob/8342a6a97b2d18acae5d62124735c39ba23060e2/flux-2-klein-4b-Q8_0.gguf",
     modelCardUrl: "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF",
@@ -66,7 +69,7 @@ export const GENERATOR_CATEGORY_CARDS = [
   {
     id: "image",
     title: "Generatore immagini",
-    subtitle: "FLUX.2 Klein 4B · modello da scaricare a parte",
+    subtitle: "FLUX.2 Klein 4B · modello scaricabile a parte",
     icon: "images-outline",
   },
   {
@@ -78,4 +81,4 @@ export const GENERATOR_CATEGORY_CARDS = [
 ] as const;
 
 export const GENERATOR_NO_QUOTA_NOTE =
-  "Quando l’inferenza sarà interamente locale non ci sarà una quota online per generazione imposta da un provider. Restano i limiti pratici del dispositivo: memoria, spazio libero, batteria, temperatura e velocità.";
+  "Nessuna quota online per generazione imposta da un provider: modelli, prompt e immagini sono gestiti sul dispositivo. Il primo download richiede Internet e spazio libero sufficiente.";

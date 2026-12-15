@@ -17,6 +17,7 @@ describe("separate AI generator catalog", () => {
       quantization: "GGUF Q8_0 · Unsloth Dynamic 2.0",
       license: "Apache 2.0",
       sha256: "24a812e8f9b640e21c784164ea48571d8017ca22873696f4badeeabb006d509c",
+      downloadUrl: expect.stringContaining("/resolve/8342a6a97b2d18acae5d62124735c39ba23060e2/"),
     });
     expect(LOCAL_MODELS.map((model) => String(model.id))).not.toContain(
       "flux2-klein-4b-q8_0",
@@ -31,9 +32,10 @@ describe("separate AI generator catalog", () => {
     expect(GENERATOR_CATEGORY_CARDS[1].subtitle).toBe("Prossimamente");
   });
 
-  it("describes the no-provider-quota expectation without claiming unlimited device capacity", () => {
-    expect(GENERATOR_NO_QUOTA_NOTE).toContain("memoria");
-    expect(GENERATOR_NO_QUOTA_NOTE).toContain("batteria");
-    expect(GENERATOR_NO_QUOTA_NOTE).toContain("quota online");
+  it("states the local/no-quota policy and initial download requirement without future-tense wording", () => {
+    expect(GENERATOR_NO_QUOTA_NOTE).toContain("Nessuna quota online");
+    expect(GENERATOR_NO_QUOTA_NOTE).toContain("sul dispositivo");
+    expect(GENERATOR_NO_QUOTA_NOTE).toContain("primo download");
+    expect(GENERATOR_NO_QUOTA_NOTE).not.toContain("Quando l’inferenza");
   });
 });

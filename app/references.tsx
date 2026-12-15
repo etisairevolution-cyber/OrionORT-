@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Animated,
@@ -125,6 +125,19 @@ function ExternalSourceLink({ label, url }: { label: string; url: string }) {
     >
       <Text style={styles.sourceLinkText}>{label}</Text>
       <Ionicons name="open-outline" size={16} color="#A9A5FF" />
+    </Pressable>
+  );
+}
+
+function InternalPageLink({ label, route }: { label: string; route: string }) {
+  return (
+    <Pressable
+      onPress={() => router.push(route as Href)}
+      style={styles.sourceLink}
+      accessibilityRole="button"
+    >
+      <Text style={styles.sourceLinkText}>{label}</Text>
+      <Ionicons name="arrow-forward" size={16} color="#A9A5FF" />
     </Pressable>
   );
 }
@@ -900,6 +913,14 @@ export default function ReferencesScreen() {
 
         {selectedDivision === "generators" ? (
           <>
+            <InternalPageLink
+              label="Apri la pagina dedicata · Generazione immagini e download modello"
+              route="/generator-images"
+            />
+            <InternalPageLink
+              label="Apri la pagina dedicata · Generatore video"
+              route="/generator-video"
+            />
             {IMAGE_GENERATOR_MODELS.map((model, index) => (
               <InfoCard
                 key={model.id}
