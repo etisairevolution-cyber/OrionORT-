@@ -10,6 +10,9 @@ import {
   View,
 } from "react-native";
 
+import { APACHE_2_0_LICENSE_TEXT, APACHE_2_0_LICENSE_URL } from "@/lib/apache-license";
+import { IMAGE_GENERATOR_MODELS } from "@/lib/generator-catalog";
+
 type Language = "it" | "en";
 
 type ThirdPartyLicense = {
@@ -588,6 +591,79 @@ export default function LegalPage() {
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>
           </View>
+
+          {IMAGE_GENERATOR_MODELS.map((model) => {
+            const expanded = expandedLicenses.includes(`${model.id}-apache`);
+            return (
+              <View key={model.id} style={styles.thirdPartyCard}>
+                <View style={styles.thirdPartyHeader}>
+                  <View style={styles.thirdPartyCopy}>
+                    <Text style={styles.thirdPartyTitle}>
+                      {model.title} · {model.license}
+                    </Text>
+                    <Text style={styles.thirdPartyMeta}>
+                      Modello base Black Forest Labs · GGUF distribuito da Unsloth ·{" "}
+                      {model.bytes.toLocaleString("it-IT")} byte · SHA-256 {model.sha256}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => toggleLicense(`${model.id}-apache`)}
+                    style={styles.smallAction}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                  >
+                    <Text style={styles.smallActionText}>
+                      {expanded ? copy.close : copy.open}
+                    </Text>
+                  </Pressable>
+                </View>
+                <Text style={styles.bodyText}>
+                  Licenza Apache 2.0 dichiarata nei repository del modello base e
+                  della quantizzazione. Dimensione e SHA-256 sono quelli
+                  pubblicati dal repository upstream; l’allegato locale non era
+                  presente per un confronto byte per byte. OrionORT non include
+                  ancora un runtime diffusion per eseguire il modello.
+                </Text>
+                {expanded ? (
+                  <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>
+                    <Text selectable style={styles.licenseText}>
+                      {APACHE_2_0_LICENSE_TEXT}
+                    </Text>
+                  </ScrollView>
+                ) : null}
+                <Pressable
+                  onPress={() => openExternal(model.modelCardUrl)}
+                  style={styles.sourceButton}
+                  accessibilityRole="link"
+                >
+                  <Text style={styles.sourceButtonText}>
+                    Repository GGUF · Unsloth: {model.modelCardUrl}
+                  </Text>
+                  <Text style={styles.linkArrow}>↗</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => openExternal(model.officialModelCardUrl)}
+                  style={styles.sourceButton}
+                  accessibilityRole="link"
+                >
+                  <Text style={styles.sourceButtonText}>
+                    Scheda del modello base: {model.officialModelCardUrl}
+                  </Text>
+                  <Text style={styles.linkArrow}>↗</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => openExternal(APACHE_2_0_LICENSE_URL)}
+                  style={styles.sourceButton}
+                  accessibilityRole="link"
+                >
+                  <Text style={styles.sourceButtonText}>
+                    Fonte ufficiale Apache License 2.0: {APACHE_2_0_LICENSE_URL}
+                  </Text>
+                  <Text style={styles.linkArrow}>↗</Text>
+                </Pressable>
+              </View>
+            );
+          })}
 
           {CATALOG.openSource.map((entry) => {
             const expanded = expandedLicenses.includes(entry.id);

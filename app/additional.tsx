@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GENERATOR_CATEGORY_CARDS } from "@/lib/generator-catalog";
 import {
   DEFAULT_LOCAL_MODEL_ID,
   getLocalModelOption,
@@ -398,6 +399,30 @@ export default function AdditionalScreen() {
                   </Pressable>
                 );
               })}
+              <Pressable
+                key="generator-ai"
+                onPress={() => router.push("/generators" as Href)}
+                style={styles.categoryCard}
+                accessibilityRole="button"
+                accessibilityLabel="Apri Generatori AI, 2 categorie"
+              >
+                <View style={styles.categoryIcon}>
+                  <Ionicons name="sparkles-outline" size={21} color="#C3C0FF" />
+                </View>
+                <View style={styles.categoryCopy}>
+                  <Text style={styles.categoryTitle}>Generatori AI</Text>
+                  <Text style={styles.categorySubtitle}>
+                    Immagini e video · file separati
+                  </Text>
+                  <Text style={styles.categoryDescription}>
+                    Schede, fonti e stato effettivo delle funzioni disponibili.
+                  </Text>
+                </View>
+                <View style={styles.categoryTrailing}>
+                  <Text style={styles.categoryCount}>{GENERATOR_CATEGORY_CARDS.length}</Text>
+                  <Ionicons name="chevron-forward" size={16} color="#8F99AC" />
+                </View>
+              </Pressable>
             </View>
           )}
 

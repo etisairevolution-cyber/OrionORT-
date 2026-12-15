@@ -14,8 +14,33 @@ import {
 import Svg, { Path } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  GENERATOR_NO_QUOTA_NOTE,
+  IMAGE_GENERATOR_MODELS,
+} from "@/lib/generator-catalog";
+
 const GMAIL_COMPOSE_URL =
   "https://mail.google.com/mail/?view=cm&fs=1&to=etis.ai.revolution%40gmail.com";
+
+const REFERENCE_DIVISIONS = [
+  {
+    id: "generators",
+    title: "Generatori AI",
+    description: "Modelli generativi separati dalla chat; capacità e integrazione dichiarate con trasparenza.",
+  },
+  {
+    id: "orionort",
+    title: "Modelli del progetto ORIONORT",
+    description: "Varianti sviluppate nel progetto, con risultati sperimentali e limiti documentati.",
+  },
+  {
+    id: "assistants",
+    title: "Assistenti AI",
+    description: "Modelli di terze parti disponibili per la chat testuale nell’app.",
+  },
+] as const;
+
+type ReferenceDivisionId = (typeof REFERENCE_DIVISIONS)[number]["id"];
 
 function Reveal({
   children,
@@ -106,6 +131,8 @@ function ExternalSourceLink({ label, url }: { label: string; url: string }) {
 
 export default function ReferencesScreen() {
   const insets = useSafeAreaInsets();
+  const [selectedDivision, setSelectedDivision] =
+    useState<ReferenceDivisionId>("generators");
   const [hero] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
 
@@ -266,13 +293,56 @@ export default function ReferencesScreen() {
             nell’APK. La Preview Web non esegue i modelli GGUF e non rappresenta
             un’inferenza reale.
           </Text>
+          <Text style={styles.paragraph}>
+            I generatori d’immagini e video hanno una sezione separata: la
+            presenza di una scheda o di un link non significa che il relativo
+            runtime sia già integrato nell’app.
+          </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
             <Tag>Sette modelli</Tag>
+            <Tag>Generatori separati</Tag>
             <Tag>Progetto in sviluppo</Tag>
           </View>
         </InfoCard>
 
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.divisionTabs}
+          accessibilityLabel="Divisioni di Riferimenti e modelli"
+        >
+          {REFERENCE_DIVISIONS.map((division) => {
+            const selected = selectedDivision === division.id;
+            return (
+              <Pressable
+                key={division.id}
+                onPress={() => setSelectedDivision(division.id)}
+                style={[
+                  styles.divisionTab,
+                  selected && styles.divisionTabSelected,
+                ]}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+              >
+                <Text
+                  style={[
+                    styles.divisionTabText,
+                    selected && styles.divisionTabTextSelected,
+                  ]}
+                >
+                  {division.title}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <Text style={styles.divisionDescription}>
+          {REFERENCE_DIVISIONS.find((division) => division.id === selectedDivision)?.description}
+        </Text>
+
+        {selectedDivision === "assistants" ? (
+          <>
         <InfoCard
           icon="hardware-chip-outline"
           eyebrow="MODELLO LOCALE · META"
@@ -552,7 +622,11 @@ export default function ReferencesScreen() {
           <ExternalSourceLink label="Apache License 2.0 integrale" url="https://www.apache.org/licenses/LICENSE-2.0.txt" />
           <ExternalSourceLink label="Q3_K_L = file_type 13 in llama.cpp" url="https://github.com/ggml-org/llama.cpp/blob/master/include/llama.h" />
         </InfoCard>
+          </>
+        ) : null}
 
+        {selectedDivision === "orionort" ? (
+          <>
         <InfoCard
           icon="hardware-chip-outline"
           eyebrow="MODELLO LOCALE · PROTOTIPO"
@@ -821,6 +895,120 @@ export default function ReferencesScreen() {
             url="https://huggingface.co/datasets/OpenAssistant/oasst2"
           />
         </InfoCard>
+          </>
+        ) : null}
+
+        {selectedDivision === "generators" ? (
+          <>
+            {IMAGE_GENERATOR_MODELS.map((model, index) => (
+              <InfoCard
+                key={model.id}
+                icon="image-outline"
+                eyebrow="GENERATORE IMMAGINI · DOWNLOAD SEPARATO"
+                title={model.title}
+                delay={160 + index * 70}
+              >
+                <Text style={styles.paragraph}>
+                  Modello base sviluppato da{" "}
+                  <Text style={styles.strong}>Black Forest Labs</Text>; variante
+                  GGUF quantizzata distribuita da <Text style={styles.strong}>Unsloth</Text>.
+                  Architettura {model.architecture}, con circa{" "}
+                  <Text style={styles.strong}>
+                    {model.parameters.toLocaleString("it-IT")} parametri
+                  </Text>.
+                </Text>
+                <View style={styles.statRow}>
+                  <View style={styles.stat}>
+                    <Text style={styles.statValue}>4B</Text>
+                    <Text style={styles.statLabel}>parametri del modello base</Text>
+                  </View>
+                  <View style={styles.stat}>
+                    <Text style={styles.statValue}>Q8_0</Text>
+                    <Text style={styles.statLabel}>quantizzazione GGUF</Text>
+                  </View>
+                  <View style={styles.stat}>
+                    <Text style={styles.statValue}>4,30 GB</Text>
+                    <Text style={styles.statLabel}>dimensione pubblicata · {model.bytes.toLocaleString("it-IT")} byte</Text>
+                  </View>
+                  <View style={styles.stat}>
+                    <Text style={styles.statValue}>{model.license}</Text>
+                    <Text style={styles.statLabel}>licenza dichiarata upstream</Text>
+                  </View>
+                </View>
+                <Text style={styles.paragraph}>
+                  Nome file: <Text style={styles.code}>{model.filename}</Text>.{" "}
+                  Quantizzazione: <Text style={styles.strong}>{model.quantization}</Text>.
+                  SHA-256 riportato dal repository upstream: <Text style={styles.code}>{model.sha256}</Text>.
+                  Questo valore identifica il file pubblicato a monte; l’allegato
+                  locale non era disponibile per un confronto byte per byte.
+                </Text>
+                <Text style={styles.strong}>Funzioni documentate</Text>
+                {model.features.map((item) => (
+                  <Text key={item} style={styles.paragraph}>• {item}</Text>
+                ))}
+                <Text style={styles.strong}>Punti di forza</Text>
+                {model.strengths.map((item) => (
+                  <Text key={item} style={styles.paragraph}>• {item}</Text>
+                ))}
+                <Text style={styles.strong}>Limiti e requisiti</Text>
+                {model.limitations.map((item) => (
+                  <Text key={item} style={styles.paragraph}>• {item}</Text>
+                ))}
+                <View style={styles.notice}>
+                  <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
+                  <Text style={styles.noticeText}>
+                    {model.appStatus} Il file da solo non esegue la pipeline.
+                    BFL stima circa 13 GB di VRAM per la pipeline completa. Il
+                    runtime diffusion non è presente nell’attuale OrionORT, che
+                    usa llama.rn per chat testuale: questa scheda non abilita la
+                    generazione d’immagini nell’app.
+                  </Text>
+                </View>
+                <Text style={styles.paragraph}>{GENERATOR_NO_QUOTA_NOTE}</Text>
+                <View style={styles.formatRow}>
+                  <Tag>Immagine da testo</Tag>
+                  <Tag>Editing multi-riferimento</Tag>
+                  <Tag>GGUF Q8_0</Tag>
+                  <Tag>Apache 2.0</Tag>
+                  <Tag>Runtime app non integrato</Tag>
+                </View>
+                <ExternalSourceLink
+                  label="File GGUF Q8_0 e download separato · Hugging Face"
+                  url={model.filePageUrl}
+                />
+                <ExternalSourceLink
+                  label="Repository GGUF · Unsloth"
+                  url={model.modelCardUrl}
+                />
+                <ExternalSourceLink
+                  label="Scheda ufficiale del modello base · Black Forest Labs"
+                  url={model.officialModelCardUrl}
+                />
+                <ExternalSourceLink
+                  label="Apache License 2.0 · testo integrale"
+                  url={model.licenseUrl}
+                />
+              </InfoCard>
+            ))}
+            <InfoCard
+              icon="videocam-outline"
+              eyebrow="GENERATORE VIDEO"
+              title="Prossimamente"
+              delay={230}
+            >
+              <Text style={styles.paragraph}>
+                La funzione di generazione video arriverà prossimamente. Al
+                momento non è stato integrato un modello o un runtime video e
+                non viene indicata una data di rilascio.
+              </Text>
+              <View style={styles.formatRow}>
+                <Tag>In preparazione</Tag>
+                <Tag>Nessun modello integrato</Tag>
+              </View>
+              <Text style={styles.paragraph}>{GENERATOR_NO_QUOTA_NOTE}</Text>
+            </InfoCard>
+          </>
+        ) : null}
 
         <Reveal delay={540}>
           <View style={styles.creatorCard}>
@@ -960,6 +1148,26 @@ const styles = StyleSheet.create({
   strong: { color: "#F3F2FF", fontWeight: "800" },
   code: { color: "#C6C2FF", fontFamily: "monospace", fontWeight: "700" },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
+  divisionTabs: { flexDirection: "row", gap: 8, paddingVertical: 2 },
+  divisionTab: {
+    minHeight: 38,
+    justifyContent: "center",
+    paddingHorizontal: 13,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#343653",
+    backgroundColor: "#121526",
+  },
+  divisionTabSelected: { backgroundColor: "#292644", borderColor: "#716AE8" },
+  divisionTabText: { color: "#A5A9BD", fontSize: 11, fontWeight: "700" },
+  divisionTabTextSelected: { color: "#E0DDFF" },
+  divisionDescription: {
+    color: "#969DB4",
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: -7,
+    marginBottom: 1,
+  },
   formatRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 1 },
   sourceLink: {
     minHeight: 42,
