@@ -1,0 +1,40 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.orionflux'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.orionflux'
+  ndkVersion '27.1.12297006'
+
+  defaultConfig {
+    minSdkVersion 24
+    versionCode 1
+    versionName '1.0.0'
+    buildConfigField 'boolean', 'ORION_FLUX_ENABLED', 'true'
+    buildConfigField 'boolean', 'ORION_FLUX_VALIDATED', 'false'
+    ndk {
+      abiFilters 'arm64-v8a'
+    }
+    externalNativeBuild {
+      cmake {
+        arguments '-DANDROID_STL=c++_shared'
+        cppFlags '-std=c++17 -fexceptions -frtti'
+      }
+    }
+  }
+
+  buildFeatures {
+    buildConfig true
+  }
+
+  externalNativeBuild {
+    cmake {
+      path 'src/main/cpp/CMakeLists.txt'
+      version '3.22.1'
+    }
+  }
+}

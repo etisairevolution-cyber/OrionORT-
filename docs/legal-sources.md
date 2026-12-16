@@ -17,6 +17,10 @@ I testi MIT pubblicati sul portale sono riutilizzati dal catalogo versionato in 
 - llama.rn: https://github.com/mybigday/llama.rn
 - whisper.cpp: https://github.com/ggml-org/whisper.cpp
 - whisper.rn: https://github.com/mybigday/whisper.rn
+- stable-diffusion.cpp, revisione fissata: https://github.com/leejet/stable-diffusion.cpp/tree/c48ce0100162b7ee95638844b5d21602b5f7f4fc
+- ggml annidato, revisione fissata: https://github.com/ggml-org/ggml/tree/5db9ef67837ac4595b7d1470ef8070bf6c69b0f3
+- Oniguruma BSD-2-Clause, utf8proc MIT con avviso dati Unicode e Darts clone BSD sono documentati dai file vendorizzati nella revisione stable-diffusion.cpp sopra.
+- ZIP MIT: https://github.com/kuba--/zip/blob/master/LICENSE.txt; miniz conserva le dichiarazioni MIT e Unlicense incorporate nel file `thirdparty/miniz.h` della revisione fissata.
 
 ## Fonti ufficiali UE
 

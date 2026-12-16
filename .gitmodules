@@ -1,0 +1,3 @@
+[submodule "modules/orion-flux/vendor/stable-diffusion.cpp"]
+	path = modules/orion-flux/vendor/stable-diffusion.cpp
+	url = https://github.com/leejet/stable-diffusion.cpp.git

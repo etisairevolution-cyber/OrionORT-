@@ -11,7 +11,11 @@ import {
 } from "react-native";
 
 import { APACHE_2_0_LICENSE_TEXT, APACHE_2_0_LICENSE_URL } from "@/lib/apache-license";
-import { IMAGE_GENERATOR_MODELS } from "@/lib/generator-catalog";
+import {
+  FLUX2_RUNTIME_COMPONENTS,
+  FLUX2_RUNTIME_TOTAL_BYTES,
+  IMAGE_GENERATOR_MODELS,
+} from "@/lib/generator-catalog";
 
 type Language = "it" | "en";
 
@@ -592,6 +596,35 @@ export default function LegalPage() {
             </Pressable>
           </View>
 
+          <Text style={styles.bodyText}>
+            {language === "it"
+              ? `Pipeline FLUX.2 Klein Android: tre pesi scaricati separatamente (${(FLUX2_RUNTIME_TOTAL_BYTES / 1_000_000_000).toFixed(2)} GB, fuori dall’APK). Ogni componente riporta la propria revisione e il checksum; il testo Apache 2.0 integrale è consultabile qui.`
+              : `FLUX.2 Klein Android pipeline: three separately downloaded weights (${(FLUX2_RUNTIME_TOTAL_BYTES / 1_000_000_000).toFixed(2)} GB, outside the APK). Each component lists its pinned revision and checksum; the full Apache 2.0 text is available here.`}
+          </Text>
+          {FLUX2_RUNTIME_COMPONENTS.map((component) => {
+            const id = `${component.id}-apache`;
+            const expanded = expandedLicenses.includes(id);
+            return (
+              <View key={component.id} style={styles.thirdPartyCard}>
+                <View style={styles.thirdPartyHeader}>
+                  <View style={styles.thirdPartyCopy}>
+                    <Text style={styles.thirdPartyTitle}>{component.title} · {component.license}</Text>
+                    <Text style={styles.thirdPartyMeta}>{component.developer} · {component.bytes.toLocaleString("it-IT")} byte · revisione {component.revision}</Text>
+                    <Text style={styles.copyright}>SHA-256 {component.sha256}</Text>
+                  </View>
+                  <Pressable onPress={() => toggleLicense(id)} style={styles.smallAction} accessibilityRole="button" accessibilityState={{ expanded }}>
+                    <Text style={styles.smallActionText}>{expanded ? copy.close : copy.open}</Text>
+                  </Pressable>
+                </View>
+                <Text style={styles.bodyText}>{language === "it" ? "Peso separato dal codice e dall’APK; il checksum è usato per verificare il file scaricato. Il riferimento del repository identifica la licenza dichiarata per questa componente." : "Weight kept separate from the code and APK; the checksum verifies the downloaded file. The repository reference identifies the licence declared for this component."}</Text>
+                {expanded ? <ScrollView style={styles.licenseTextBox} nestedScrollEnabled><Text selectable style={styles.licenseText}>{APACHE_2_0_LICENSE_TEXT}</Text></ScrollView> : null}
+                <Pressable onPress={() => openExternal(component.filePageUrl)} style={styles.sourceButton} accessibilityRole="link">
+                  <Text style={styles.sourceButtonText}>{copy.source}: {component.filePageUrl}</Text><Text style={styles.linkArrow}>↗</Text>
+                </Pressable>
+              </View>
+            );
+          })}
+
           {IMAGE_GENERATOR_MODELS.map((model) => {
             const expanded = expandedLicenses.includes(`${model.id}-apache`);
             return (
@@ -618,11 +651,7 @@ export default function LegalPage() {
                   </Pressable>
                 </View>
                 <Text style={styles.bodyText}>
-                  Licenza Apache 2.0 dichiarata nei repository del modello base e
-                  della quantizzazione. Dimensione e SHA-256 sono quelli
-                  pubblicati dal repository upstream; l’allegato locale non era
-                  presente per un confronto byte per byte. OrionORT non include
-                  ancora un runtime diffusion per eseguire il modello.
+                  Licenza Apache 2.0 del modello base FLUX.2 Klein. Questo file Q8_0 storico di Unsloth non è selezionato dal runtime e la sua compatibilità non è verificata; la pipeline collegata usa il distinto diffusion Q4_0, encoder Qwen3 4B e VAE Klein, tutti scaricati separatamente.
                 </Text>
                 {expanded ? (
                   <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>

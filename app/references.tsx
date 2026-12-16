@@ -15,6 +15,8 @@ import Svg, { Path } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
+  FLUX2_RUNTIME_COMPONENTS,
+  FLUX2_RUNTIME_TOTAL_BYTES,
   GENERATOR_NO_QUOTA_NOTE,
   IMAGE_GENERATOR_MODELS,
 } from "@/lib/generator-catalog";
@@ -308,8 +310,10 @@ export default function ReferencesScreen() {
           </Text>
           <Text style={styles.paragraph}>
             I generatori d’immagini e video hanno una sezione separata: la
-            presenza di una scheda o di un link non significa che il relativo
-            runtime sia già integrato nell’app.
+            pipeline FLUX.2 per immagini ha un runtime Android nativo integrato
+            e abilitato per le build arm64. Non è ancora stato provato su un
+            telefono; compatibilità, memoria e risultati non sono garantiti. Per
+            i video non è ancora integrato un modello o runtime.
           </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
@@ -921,6 +925,25 @@ export default function ReferencesScreen() {
               label="Apri la pagina dedicata · Generatore video"
               route="/generator-video"
             />
+            <InfoCard icon="hardware-chip-outline" eyebrow="RUNTIME NATIVO ANDROID · CPU ARM64" title="FLUX.2 Klein 4B · pipeline separata" delay={140}>
+              <Text style={styles.paragraph}>
+                Il progetto collega stable-diffusion.cpp via modulo Expo/Kotlin/JNI. Text-to-image e image-to-image sono abilitati nelle build Android arm64, con backend CPU e senza acceleratori. Non sono stati provati su telefono: caricamento, memoria, stabilità e qualità dei risultati possono variare o fallire.
+              </Text>
+              <View style={styles.statRow}>
+                <View style={styles.stat}><Text style={styles.statValue}>{(FLUX2_RUNTIME_TOTAL_BYTES / 1_000_000_000).toFixed(2)} GB</Text><Text style={styles.statLabel}>{FLUX2_RUNTIME_TOTAL_BYTES.toLocaleString("it-IT")} byte · {(FLUX2_RUNTIME_TOTAL_BYTES / 1024 ** 3).toFixed(2)} GiB</Text></View>
+                <View style={styles.stat}><Text style={styles.statValue}>3 file</Text><Text style={styles.statLabel}>download distinti · fuori dall’APK</Text></View>
+              </View>
+              {FLUX2_RUNTIME_COMPONENTS.map((component) => (
+                <View key={component.id}>
+                  <Text style={styles.paragraph}>
+                    <Text style={styles.strong}>{component.title}</Text> · {component.quantization} · {component.bytes.toLocaleString("it-IT")} byte · {component.license}. SHA-256: <Text style={styles.code}>{component.sha256}</Text>. Revisione: <Text style={styles.code}>{component.revision}</Text>.
+                  </Text>
+                  <ExternalSourceLink label={`File e repository · ${component.title}`} url={component.filePageUrl} />
+                </View>
+              ))}
+              <ExternalSourceLink label="Runtime stable-diffusion.cpp · commit c48ce010" url="https://github.com/leejet/stable-diffusion.cpp/tree/c48ce0100162b7ee95638844b5d21602b5f7f4fc" />
+              <Text style={styles.paragraph}>Modello diffusion FLUX.2 Klein Q4_0 e VAE dalla repository ufficiale Klein 4B, entrambi Apache 2.0; encoder Qwen3 4B Q4_K_M Apache 2.0. Il GGUF Q8_0 Unsloth storico resta separato, intatto e non validato con questo loader.</Text>
+            </InfoCard>
             {IMAGE_GENERATOR_MODELS.map((model, index) => (
               <InfoCard
                 key={model.id}
@@ -978,11 +1001,11 @@ export default function ReferencesScreen() {
                 <View style={styles.notice}>
                   <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
                   <Text style={styles.noticeText}>
-                    {model.appStatus} Il file da solo non esegue la pipeline.
-                    BFL stima circa 13 GB di VRAM per la pipeline completa. Il
-                    runtime diffusion non è presente nell’attuale OrionORT, che
-                    usa llama.rn per chat testuale: questa scheda non abilita la
-                    generazione d’immagini nell’app.
+                    {model.appStatus} Questo GGUF Q8_0 storico non è selezionato
+                    dalla pipeline Android. Il runtime nativo stable-diffusion.cpp
+                    e i tre download Q4/safetensors sono collegati; la generazione
+                    è abilitata nelle build arm64 ma non è stata validata su un
+                    telefono Android compatibile.
                   </Text>
                 </View>
                 <Text style={styles.paragraph}>{GENERATOR_NO_QUOTA_NOTE}</Text>
@@ -991,7 +1014,7 @@ export default function ReferencesScreen() {
                   <Tag>Editing multi-riferimento</Tag>
                   <Tag>GGUF Q8_0</Tag>
                   <Tag>Apache 2.0</Tag>
-                  <Tag>Runtime app non integrato</Tag>
+                  <Tag>Pipeline nativa · gate non validato</Tag>
                 </View>
                 <ExternalSourceLink
                   label="File GGUF Q8_0 e download separato · Hugging Face"

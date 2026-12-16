@@ -149,13 +149,18 @@ describe("model and open-source license catalog", () => {
       "miniaudio",
       "anyascii",
       "sha256",
+      "darts-clone-flux",
+      "oniguruma-flux",
+      "utf8proc-flux",
+      "zip-flux",
+      "miniz-flux",
     ]) {
       expect(ids.has(expectedId), `missing license entry: ${expectedId}`).toBe(true);
     }
 
     expect(ids.size).toBe(catalog.openSource.length);
     for (const entry of catalog.openSource) {
-      expect(entry.license).toMatch(/^(MIT|ISC|Public domain|Apache License, Version 2\.0)/);
+      expect(entry.license).toMatch(/^(MIT|ISC|Public domain|Apache License, Version 2\.0|BSD-2-Clause|BSD-3-Clause)/);
       expect(entry.copyright.length).toBeGreaterThan(5);
       expect(entry.text.length).toBeGreaterThan(entry.license === "Public domain" ? 30 : 100);
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
@@ -163,7 +168,7 @@ describe("model and open-source license catalog", () => {
 
     for (const entry of catalog.openSource.filter((item) => item.license.startsWith("MIT"))) {
       expect(entry.text).toContain("Permission is hereby granted");
-      expect(entry.text).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+      expect(entry.text).toMatch(/THE SOFTWARE IS PROVIDED \"?AS IS\"?/);
     }
     const whisperWeights = catalog.openSource.find((entry) => entry.id === "whisper-tiny-weights");
     expect(whisperWeights?.role).toMatch(/distinti dal codice whisper\.cpp/i);

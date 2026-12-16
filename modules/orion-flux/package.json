@@ -1,0 +1,13 @@
+{
+  "name": "@orionort/flux-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android Expo module for local FLUX.2 Klein inference through stable-diffusion.cpp",
+  "license": "MIT",
+  "main": "index.ts",
+  "types": "index.ts",
+  "peerDependencies": {
+    "expo": "~58.1.1",
+    "expo-modules-core": "~58.2.1"
+  }
+}

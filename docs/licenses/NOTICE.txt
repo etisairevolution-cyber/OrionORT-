@@ -703,6 +703,8 @@ By clicking “I Accept” below or by using or distributing any portion or elem
 
 llama.cpp — Motore locale d’inferenza del modello Llama
 
+Copyright: Copyright (c) 2023-2026 The ggml authors
+
 Source: https://raw.githubusercontent.com/ggml-org/llama.cpp/master/LICENSE
 
 MIT License
@@ -730,6 +732,8 @@ SOFTWARE.
 
 llama.rn — Binding React Native per llama.cpp
 
+Copyright: Copyright (c) 2023 Jhen-Jie Hong
+
 Source: https://github.com/mybigday/llama.rn
 
 MIT License
@@ -755,6 +759,8 @@ SOFTWARE.
 
 
 whisper.cpp — Motore locale di trascrizione vocale
+
+Copyright: Copyright (c) 2023-2026 The ggml authors
 
 Source: https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/LICENSE
 
@@ -783,6 +789,8 @@ SOFTWARE.
 
 whisper.rn — Binding React Native per whisper.cpp
 
+Copyright: Copyright (c) 2023 Jhen-Jie Hong
+
 Source: https://github.com/mybigday/whisper.rn
 
 MIT License
@@ -808,6 +816,8 @@ SOFTWARE.
 
 
 Pesi Whisper tiny · OpenAI — Pesi multilingue q5_1 distribuiti come asset Android, distinti dal codice whisper.cpp
+
+Copyright: Copyright (c) 2022 OpenAI
 
 Source: https://raw.githubusercontent.com/openai/whisper/main/LICENSE
 
@@ -836,6 +846,8 @@ SOFTWARE.
 
 codec.cpp — Codice codec nativo incluso nel runtime llama.rn
 
+Copyright: Copyright (c) 2026 codec.cpp contributors
+
 Source: https://raw.githubusercontent.com/mybigday/codec.cpp/main/LICENSE
 
 MIT License
@@ -862,6 +874,8 @@ SOFTWARE.
 
 
 vad.cpp — Codice VAD incluso nel runtime nativo whisper.rn; non attribuisce la licenza di eventuali pesi VAD
+
+Copyright: Copyright (c) 2026 Hans Chen
 
 Source: https://raw.githubusercontent.com/mybigday/vad.cpp/main/LICENSE
 
@@ -890,6 +904,8 @@ SOFTWARE.
 
 nlohmann/json — Libreria JSON inclusa nel runtime nativo llama.rn
 
+Copyright: Copyright (c) 2013-2025 Niels Lohmann
+
 Source: https://raw.githubusercontent.com/nlohmann/json/v3.12.0/LICENSE.MIT
 
 MIT License
@@ -916,6 +932,8 @@ SOFTWARE.
 
 
 rotate-bits — Helper SHA-256 incluso in llama.cpp
+
+Copyright: Copyright (c) 2021 William Casarin <jb55@jb55.com>
 
 Source: https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/vendor/hash/rotate-bits/LICENSE.md
 
@@ -944,6 +962,8 @@ SOFTWARE.
 
 stb_image — Decoder immagini incluso nel runtime nativo; avviso MIT upstream selezionato tra le due alternative offerte
 
+Copyright: Copyright (c) 2017 Sean Barrett
+
 Source: https://github.com/nothings/stb/blob/master/stb_image.h
 
 MIT License
@@ -966,6 +986,8 @@ SOFTWARE.
 
 
 miniaudio — Helper audio incluso nel runtime nativo; il file upstream offre Unlicense oppure MIT No Attribution
+
+Copyright: Copyright 2026 David Reid
 
 Source: https://github.com/mackron/miniaudio/blob/0.11.25/miniaudio.h
 
@@ -991,6 +1013,8 @@ SOFTWARE.
 
 AnyAscii — Traslitterazione Unicode-to-ASCII inclusa nel binding nativo llama.rn
 
+Copyright: Copyright (c) 2020-2023, Hunter WB <hunterwb.com>
+
 Source: https://github.com/anyascii/anyascii/blob/master/impl/c/anyascii.c
 
 ISC License
@@ -1012,12 +1036,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 SHA-256 helper di llama.cpp — Helper di hashing incluso nel runtime; l’avviso upstream lo dedica al pubblico dominio
 
+Copyright: 2010-06-11 : Igor Pavlov : Public domain
+
 Source: https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/vendor/hash/sha256/LICENSE
 
 2010-06-11 : Igor Pavlov : Public domain
 
 
 EuroLLM-9B-Instruct Q3_K_L · modello — Licenza del GGUF fornito; non è una libreria software
+
+Copyright: Origine indicata nei metadati GGUF: utter-project/EuroLLM-9B-Instruct; quantizzazione di riferimento: QuantFactory
 
 Source: https://www.apache.org/licenses/LICENSE-2.0.txt
 
@@ -1222,3 +1250,301 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+
+stable-diffusion.cpp — Runtime C/C++ per la pipeline locale di generazione immagini FLUX.2 Klein; commit c48ce0100162b7ee95638844b5d21602b5f7f4fc
+
+Copyright: Copyright (c) 2023 leejet
+
+Source: https://github.com/leejet/stable-diffusion.cpp/blob/c48ce0100162b7ee95638844b5d21602b5f7f4fc/LICENSE
+
+MIT License
+
+Copyright (c) 2023 leejet
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+ggml · stable-diffusion.cpp — Libreria tensor/backend CPU nativa inclusa come submodule, commit 5db9ef67837ac4595b7d1470ef8070bf6c69b0f3
+
+Copyright: Copyright (c) 2023-2026 The ggml authors
+
+Source: https://github.com/ggml-org/ggml/blob/5db9ef67837ac4595b7d1470ef8070bf6c69b0f3/LICENSE
+
+MIT License
+
+Copyright (c) 2023-2026 The ggml authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+darts_clone · stable-diffusion.cpp — Trie usata dal tokenizer T5; il file sorgente indica Darts clone come dipendenza.
+
+Copyright: Copyright (c) 2008-2011, Susumu Yata
+
+Source: https://github.com/leejet/stable-diffusion.cpp/blob/c48ce0100162b7ee95638844b5d21602b5f7f4fc/thirdparty/LICENSE.darts_clone.txt
+
+Copyright (c) 2008-2011, Susumu Yata
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+- Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+- Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+- Neither the name of the <ORGANIZATION> nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Oniguruma · stable-diffusion.cpp — Motore regex compilato nel target Android CPU; licenza BSD-2-Clause.
+
+Copyright: Copyright (c) 2002-2021 K.Kosako
+
+Source: https://github.com/leejet/stable-diffusion.cpp/blob/c48ce0100162b7ee95638844b5d21602b5f7f4fc/thirdparty/oniguruma/COPYING
+
+Oniguruma LICENSE
+-----------------
+
+Copyright (c) 2002-2021  K.Kosako  <kkosako0@gmail.com>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+
+utf8proc · stable-diffusion.cpp — Libreria Unicode compilata nel target Android CPU; l’avviso include licenza MIT e termini dei dati Unicode.
+
+Copyright: Copyright © 2014-2021 by Steven G. Johnson, Jiahao Chen, Tony Kelman, Jonas Fonseca, and other contributors listed in the git history.
+
+Source: https://github.com/leejet/stable-diffusion.cpp/blob/c48ce0100162b7ee95638844b5d21602b5f7f4fc/thirdparty/utf8proc/LICENSE.md
+
+## utf8proc license ##
+
+**utf8proc** is a software package originally developed
+by Jan Behrens and the rest of the Public Software Group, who
+deserve nearly all of the credit for this library, that is now maintained by the Julia-language developers.  Like the original utf8proc,
+whose copyright and license statements are reproduced below, all new
+work on the utf8proc library is licensed under the [MIT "expat"
+license](http://opensource.org/licenses/MIT):
+
+*Copyright &copy; 2014-2021 by Steven G. Johnson, Jiahao Chen, Tony Kelman, Jonas Fonseca, and other contributors listed in the git history.*
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+## Original utf8proc license ##
+
+*Copyright (c) 2009, 2013 Public Software Group e. V., Berlin, Germany*
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+## Unicode data license ##
+
+This software contains data (`utf8proc_data.c`) derived from processing
+the Unicode data files. The following license applies to that data:
+
+**COPYRIGHT AND PERMISSION NOTICE**
+
+*Copyright (c) 1991-2007 Unicode, Inc. All rights reserved. Distributed
+under the Terms of Use in http://www.unicode.org/copyright.html.*
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of the Unicode data files and any associated documentation (the "Data
+Files") or Unicode software and any associated documentation (the
+"Software") to deal in the Data Files or Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, and/or sell copies of the Data Files or Software, and
+to permit persons to whom the Data Files or Software are furnished to do
+so, provided that (a) the above copyright notice(s) and this permission
+notice appear with all copies of the Data Files or Software, (b) both the
+above copyright notice(s) and this permission notice appear in associated
+documentation, and (c) there is clear notice in each modified Data File or
+in the Software as well as in the documentation associated with the Data
+File(s) or Software that the data or software has been modified.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS
+INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR
+CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF
+USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+Unicode and the Unicode logo are trademarks of Unicode, Inc., and may be
+registered in some jurisdictions. All other trademarks and registered
+trademarks mentioned herein are the property of their respective owners.
+
+
+ZIP library · stable-diffusion.cpp — Wrapper ZIP compilato nel target Android CPU; il README vendorizzato indica licenza MIT.
+
+Copyright: Il LICENSE upstream riporta “All Rights Reserved” ma non identifica un titolare specifico.
+
+Source: https://github.com/kuba--/zip/blob/master/LICENSE.txt
+
+MIT License (license identified in thirdparty/README.md)
+
+All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+miniz · stable-diffusion.cpp — Codice deflate/inflate e archivio usato dal wrapper ZIP compilato nel target Android CPU.
+
+Copyright: Copyright 2013-2014 RAD Game Tools and Valve Software
+
+Source: https://github.com/leejet/stable-diffusion.cpp/blob/c48ce0100162b7ee95638844b5d21602b5f7f4fc/thirdparty/miniz.h
+
+***********************************************************************
+ *
+ * Copyright 2013-2014 RAD Game Tools and Valve Software
+ * Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+ * All Rights Reserved.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ *
+ ************************************************************************
+
+This is free and unencumbered software released into the public domain.
+
+  Anyone is free to copy, modify, publish, use, compile, sell, or
+  distribute this software, either in source code form or as a compiled
+  binary, for any purpose, commercial or non-commercial, and by any
+  means.
+
+  In jurisdictions that recognize copyright laws, the author or authors
+  of this software dedicate any and all copyright interest in the
+  software to the public domain. We make this dedication for the benefit
+  of the public at large and to the detriment of our heirs and
+  successors. We intend this dedication to be an overt act of
+  relinquishment in perpetuity of all present and future rights to this
+  software under copyright law.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+  OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+  ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+  OTHER DEALINGS IN THE SOFTWARE.
+
+  For more information, please refer to <http://unlicense.org/>

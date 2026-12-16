@@ -285,6 +285,7 @@ function createNoticeText(catalog) {
     ...catalog.openSource.map((entry) =>
       [
         `${entry.name} — ${entry.role}`,
+        `Copyright: ${entry.copyright}`,
         `Source: ${entry.sourceUrl}`,
         entry.text.trim(),
       ].join("\n\n"),
@@ -310,7 +311,7 @@ async function ensureBundledNotice(projectRoot) {
   const noticeText = createNoticeText(catalog);
   await fs.writeFile(noticePath, noticeText, "utf8");
   console.log(
-    `NOTICE.txt con licenze Llama, Qwen, EuroLLM, pesi Whisper e componenti open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
+    `NOTICE.txt con licenze Llama, Qwen, EuroLLM, FLUX, pesi Whisper e componenti open source incluso negli asset Android (${Buffer.byteLength(noticeText)} byte).`,
   );
 }
 
