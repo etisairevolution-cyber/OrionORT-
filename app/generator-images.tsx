@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -42,6 +42,12 @@ import {
   type Flux2NativeProgress,
   type Flux2NativeStatus,
 } from "@/lib/flux2-native";
+import {
+  finishBackgroundGeneration,
+  loadBackgroundGenerationEnabled,
+  startBackgroundGeneration,
+} from "@/lib/background-generation";
+import { addGeneratedMedia } from "@/lib/generated-media";
 
 type GenerationMode = "text-to-image" | "image-to-image";
 type PickedImage = { uri: string; name: string };
@@ -211,7 +217,19 @@ export default function ImageGeneratorScreen() {
     setError("");
     setNotice("");
     const subscription = subscribeToFlux2Progress((progress) => setGenerationProgress(progress));
+    let backgroundServiceStarted = false;
+    let generationSucceeded = false;
     try {
+      if (await loadBackgroundGenerationEnabled()) {
+        try {
+          await startBackgroundGeneration("image");
+          backgroundServiceStarted = true;
+        } catch (backgroundError) {
+          setNotice(
+            `La generazione proseguirà con l’app aperta, ma il servizio Android non è partito: ${messageFrom(backgroundError)}`,
+          );
+        }
+      }
       await initializeFlux2Runtime(diffusion.uri, encoder.uri, vae.uri);
       const outputUri = await generateFlux2Image({
         prompt: prompt.trim(),
@@ -220,11 +238,28 @@ export default function ImageGeneratorScreen() {
         steps: 4,
         referenceUri: mode === "image-to-image" ? sourceImage?.uri ?? null : null,
       });
+      generationSucceeded = true;
       setGeneratedImageUri(outputUri);
-      setNotice("Immagine generata e salvata nella cartella privata dell’app. Nessun dato è stato inviato a un servizio online.");
+      try {
+        await addGeneratedMedia({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          kind: "image",
+          uri: outputUri,
+          prompt: prompt.trim(),
+          createdAt: Date.now(),
+        });
+        setNotice("Immagine generata e aggiunta alla libreria locale. Nessun dato è stato inviato online.");
+      } catch {
+        setNotice("Immagine generata nel dispositivo; non sono riuscito ad aggiornare l’indice della libreria locale.");
+      }
     } catch (generationError) {
       setError(messageFrom(generationError));
     } finally {
+      if (backgroundServiceStarted) {
+        await finishBackgroundGeneration("image", generationSucceeded).catch(
+          () => undefined,
+        );
+      }
       subscription?.remove();
       setGenerating(false);
       setGenerationProgress(null);
@@ -254,9 +289,14 @@ export default function ImageGeneratorScreen() {
             <Text style={styles.eyebrow}>GENERATORE AI · LOCALE</Text>
             <Text style={styles.title}>Generazione immagini</Text>
           </View>
-          <View style={styles.headerIcon}>
+          <Pressable
+            onPress={() => router.push("/generated-media" as Href)}
+            style={styles.headerIcon}
+            accessibilityRole="button"
+            accessibilityLabel="Apri la libreria media"
+          >
             <Ionicons name="images-outline" size={20} color="#C3C0FF" />
-          </View>
+          </Pressable>
         </View>
 
         <ScrollView
@@ -440,6 +480,14 @@ export default function ImageGeneratorScreen() {
               <Text style={styles.sectionTitle}>Immagine generata · salvata localmente</Text>
               <Image source={{ uri: generatedImageUri }} style={styles.generatedImage} resizeMode="contain" />
               <Text selectable style={styles.mutedText}>{generatedImageUri}</Text>
+              <Pressable
+                onPress={() => router.push("/generated-media" as Href)}
+                style={styles.secondaryButton}
+                accessibilityRole="button"
+              >
+                <Ionicons name="images-outline" size={17} color="#DAD7FF" />
+                <Text style={styles.secondaryButtonText}>Apri libreria · esporta o condividi</Text>
+              </Pressable>
             </View>
           ) : null}
 

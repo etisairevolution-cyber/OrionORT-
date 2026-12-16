@@ -11,6 +11,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -99,6 +100,8 @@ interface ChatSettingsModalProps {
     field: ChatAppearanceField,
     value: string | null,
   ) => void;
+  backgroundGenerationEnabled: boolean;
+  onChangeBackgroundGenerationEnabled: (enabled: boolean) => void;
   onClose: () => void;
 }
 
@@ -225,6 +228,8 @@ export function ChatSettingsModal({
   modelLoading,
   onChangeModel,
   onChangeAppearance,
+  backgroundGenerationEnabled,
+  onChangeBackgroundGenerationEnabled,
   onClose,
 }: ChatSettingsModalProps) {
   const insets = useSafeAreaInsets();
@@ -459,6 +464,33 @@ export function ChatSettingsModal({
                 Chat e sintesi di memoria restano salvate solo su questo
                 dispositivo.
               </Text>
+
+              <View style={styles.backgroundGenerationCard}>
+                <View style={styles.backgroundGenerationRow}>
+                  <Ionicons name="time-outline" size={19} color="#A6A5F4" />
+                  <View style={styles.backgroundGenerationCopy}>
+                    <Text style={styles.appearanceTitle}>
+                      Generazioni in background
+                    </Text>
+                    <Text style={styles.appearanceDescription}>
+                      Mantieni attive chat e immagini dopo aver lasciato la schermata.
+                    </Text>
+                  </View>
+                  <Switch
+                    value={backgroundGenerationEnabled}
+                    disabled={Platform.OS !== "android"}
+                    onValueChange={onChangeBackgroundGenerationEnabled}
+                    trackColor={{ false: "#344054", true: "#655EEA" }}
+                    thumbColor={backgroundGenerationEnabled ? "#FFFFFF" : "#BBC3D0"}
+                    accessibilityLabel="Generazioni locali in background"
+                  />
+                </View>
+                <Text style={styles.backgroundGenerationNote}>
+                  {Platform.OS === "android"
+                    ? "Android mostra una notifica persistente e può consumare più batteria. Disattivare vale per le nuove richieste; quelle già avviate proseguono. Il sistema o il produttore possono comunque interrompere il lavoro: force-stop, arresto del processo o riavvio non vengono ripresi. Solo Android nativo; la Preview Web si ferma quando chiudi la scheda."
+                    : "Disponibile solo nell’app Android installata. La Preview Web non può continuare dopo la chiusura della scheda."}
+                </Text>
+              </View>
 
               <View style={styles.modelCard}>
                 <View style={styles.appearanceHeading}>
@@ -945,6 +977,26 @@ const styles = {
     fontSize: 11,
     lineHeight: 16,
     marginTop: 12,
+  },
+  backgroundGenerationCard: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#30334F",
+    backgroundColor: "#17182B",
+  },
+  backgroundGenerationRow: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 9,
+  },
+  backgroundGenerationCopy: { flex: 1, gap: 4 },
+  backgroundGenerationNote: {
+    color: "#9AA4B6",
+    fontSize: 10,
+    lineHeight: 15,
+    marginTop: 10,
   },
   modelCard: {
     marginTop: 14,

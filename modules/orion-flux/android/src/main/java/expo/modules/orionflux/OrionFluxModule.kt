@@ -25,6 +25,14 @@ class OrionFluxModule : Module() {
     Name("OrionFlux")
     Events("onProgress")
 
+    AsyncFunction("startBackgroundGeneration") { kind: String ->
+      OrionGenerationService.start(context, kind)
+    }
+
+    AsyncFunction("finishBackgroundGeneration") { kind: String, succeeded: Boolean ->
+      OrionGenerationService.finish(context, kind, succeeded)
+    }
+
     AsyncFunction("getRuntimeStatus") {
       runtimeStatus()
     }

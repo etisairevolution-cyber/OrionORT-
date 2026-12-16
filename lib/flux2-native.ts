@@ -36,6 +36,8 @@ interface Flux2NativeModule extends NativeModule<Flux2Events> {
     steps: number,
     referenceUri: string | null,
   ): Promise<string>;
+  startBackgroundGeneration(kind: "chat" | "image"): Promise<void>;
+  finishBackgroundGeneration(kind: "chat" | "image", succeeded: boolean): Promise<void>;
   cancel(): void;
 }
 
@@ -103,4 +105,21 @@ export async function generateFlux2Image(input: {
 
 export function cancelFlux2Generation(): void {
   nativeModule?.cancel();
+}
+
+export async function startBackgroundGeneration(
+  kind: "chat" | "image",
+): Promise<void> {
+  if (!nativeModule) {
+    throw new Error("Il servizio di generazione in background non è disponibile in questa build Android.");
+  }
+  await nativeModule.startBackgroundGeneration(kind);
+}
+
+export async function finishBackgroundGeneration(
+  kind: "chat" | "image",
+  succeeded: boolean,
+): Promise<void> {
+  if (!nativeModule) return;
+  await nativeModule.finishBackgroundGeneration(kind, succeeded);
 }

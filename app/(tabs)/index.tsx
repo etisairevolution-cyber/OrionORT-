@@ -54,6 +54,12 @@ import {
 } from "@/lib/ai-memory";
 import { getVerifiedLocalModelUri } from "@/lib/model-download";
 import {
+  BACKGROUND_GENERATION_STORAGE_KEY,
+  finishBackgroundGeneration,
+  requestBackgroundNotificationPermission,
+  startBackgroundGeneration,
+} from "@/lib/background-generation";
+import {
   appendWebSources,
   fitWebSearchPrompt,
   type WebSearchResult,
@@ -179,6 +185,8 @@ export default function HomeScreen() {
   const [modelProgress, setModelProgress] = useState(0);
   const [modelError, setModelError] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [backgroundGenerationEnabled, setBackgroundGenerationEnabled] =
+    useState(false);
   const [autoScrollPaused, setAutoScrollPaused] = useState(false);
   const [memoryBusy, setMemoryBusy] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -229,18 +237,28 @@ export default function HomeScreen() {
 
     const boot = async () => {
       try {
-        const [savedChatState, legacyHistory, savedAppearance, savedModelId] =
+        const [
+          savedChatState,
+          legacyHistory,
+          savedAppearance,
+          savedModelId,
+          savedBackgroundGeneration,
+        ] =
           await Promise.all([
             AsyncStorage.getItem(CHAT_HISTORY_KEY),
             AsyncStorage.getItem(LEGACY_HISTORY_KEY),
             AsyncStorage.getItem(CHAT_APPEARANCE_STORAGE_KEY).catch(() => null),
             AsyncStorage.getItem(MODEL_SELECTION_STORAGE_KEY).catch(() => null),
+            AsyncStorage.getItem(BACKGROUND_GENERATION_STORAGE_KEY).catch(() => null),
           ]);
         if (cancelled) return;
 
         const restoredAppearance = restoreChatAppearance(savedAppearance);
         appearanceRef.current = restoredAppearance;
         setAppearance(restoredAppearance);
+        setBackgroundGenerationEnabled(
+          Platform.OS === "android" && savedBackgroundGeneration === "true",
+        );
 
         const restoredState = restoreChatHistory(savedChatState, legacyHistory);
         const restoredActive =
@@ -375,6 +393,40 @@ export default function HomeScreen() {
       CHAT_APPEARANCE_STORAGE_KEY,
       JSON.stringify(next),
     ).catch(() => undefined);
+  };
+
+  const updateBackgroundGenerationEnabled = async (enabled: boolean) => {
+    if (enabled) {
+      try {
+        const granted = await requestBackgroundNotificationPermission();
+        if (!granted) {
+          Alert.alert(
+            "Notifiche necessarie",
+            "Consenti le notifiche di OrionORT per attivare e rendere visibili le generazioni in background.",
+          );
+          return;
+        }
+      } catch {
+        Alert.alert(
+          "Notifiche non disponibili",
+          "Non riesco a verificare il permesso notifiche su questo dispositivo.",
+        );
+        return;
+      }
+    }
+    setBackgroundGenerationEnabled(enabled);
+    try {
+      await AsyncStorage.setItem(
+        BACKGROUND_GENERATION_STORAGE_KEY,
+        enabled ? "true" : "false",
+      );
+    } catch {
+      setBackgroundGenerationEnabled(false);
+      Alert.alert(
+        "Impostazione non salvata",
+        "Non riesco a salvare la preferenza sul dispositivo. Riprova.",
+      );
+    }
   };
 
   const continueOffline = () => {
@@ -831,7 +883,20 @@ export default function HomeScreen() {
 
     let streamedText = "";
     let streamedReasoning = "";
+    let backgroundServiceStarted = false;
+    let generationSucceeded = false;
     try {
+      if (backgroundGenerationEnabled && Platform.OS === "android") {
+        try {
+          await startBackgroundGeneration("chat");
+          backgroundServiceStarted = true;
+        } catch (backgroundError) {
+          Alert.alert(
+            "Background non disponibile",
+            `La risposta continuerà con l’app aperta, ma il servizio Android non è partito. ${errorMessage(backgroundError)}`,
+          );
+        }
+      }
       const activeConversation = conversationsRef.current.find(
         (conversation) => conversation.id === activeConversationIdRef.current,
       );
@@ -947,6 +1012,7 @@ export default function HomeScreen() {
           : message,
       );
       replaceMessages(next);
+      generationSucceeded = true;
     } catch (error) {
       const message = `Non riesco a completare la risposta. ${errorMessage(error)}`;
       const next = messagesRef.current.map((item) =>
@@ -956,8 +1022,18 @@ export default function HomeScreen() {
       );
       replaceMessages(next);
     } finally {
+      if (backgroundServiceStarted) {
+        await finishBackgroundGeneration("chat", generationSucceeded).catch(
+          () => undefined,
+        );
+      }
       isGeneratingRef.current = false;
       setIsGenerating(false);
+      void persistChatSnapshot(
+        activeConversationIdRef.current,
+        conversationsRef.current,
+        setStorageError,
+      );
       const completedConversation = conversationsRef.current.find((conversation) => conversation.id === activeConversationIdRef.current);
       if (completedConversation && memoryRef.current.pendingConversationIds.includes(completedConversation.id)) {
         memoryQueueRef.current.set(completedConversation.id, completedConversation);
@@ -1474,8 +1550,12 @@ export default function HomeScreen() {
         appearance={appearance}
         modelId={selectedModelId}
         modelLoading={modelStatus === "loading"}
+        backgroundGenerationEnabled={backgroundGenerationEnabled}
         onChangeModel={(modelId) => void changeModel(modelId)}
         onChangeAppearance={updateAppearance}
+        onChangeBackgroundGenerationEnabled={(enabled) =>
+          void updateBackgroundGenerationEnabled(enabled)
+        }
         onClose={() => setSettingsVisible(false)}
       />
       <ChatHistoryModal

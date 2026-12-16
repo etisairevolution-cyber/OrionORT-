@@ -85,7 +85,12 @@ const config: ExpoConfig & { logoUrl: string } = {
     },
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
-    permissions: ["POST_NOTIFICATIONS"],
+    permissions: [
+      "POST_NOTIFICATIONS",
+      "FOREGROUND_SERVICE",
+      "FOREGROUND_SERVICE_SPECIAL_USE",
+      "WAKE_LOCK",
+    ],
     intentFilters: [
       {
         action: "VIEW",
@@ -121,6 +126,16 @@ const config: ExpoConfig & { logoUrl: string } = {
         photosPermission:
           "OrionORT usa la libreria solo per impostare uno sfondo privato sul dispositivo.",
         cameraPermission: false,
+      },
+    ],
+    [
+      "expo-media-library",
+      {
+        photosPermission:
+          "OrionORT accede alle immagini solo per esportare i contenuti che scegli.",
+        savePhotosPermission:
+          "OrionORT salva nella galleria solo le immagini che scegli di esportare.",
+        granularPermissions: ["photo"],
       },
     ],
     [

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -55,6 +55,10 @@ export default function VideoGeneratorScreen() {
           <Pressable onPress={() => router.back()} style={styles.backToGenerators} accessibilityRole="button">
             <Ionicons name="arrow-back" size={17} color="#DAD7FF" />
             <Text style={styles.backToGeneratorsText}>Torna a Generatori AI</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push("/generated-media" as Href)} style={styles.backToGenerators} accessibilityRole="button">
+            <Ionicons name="albums-outline" size={17} color="#DAD7FF" />
+            <Text style={styles.backToGeneratorsText}>Apri Libreria media</Text>
           </Pressable>
         </ScrollView>
       </View>

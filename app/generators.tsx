@@ -91,6 +91,23 @@ export default function GeneratorsScreen() {
             );
           })}
 
+          <Pressable
+            onPress={() => router.push("/generated-media" as Href)}
+            style={({ pressed }) => [styles.libraryCard, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Apri la libreria locale di immagini e video"
+          >
+            <View style={styles.categoryIcon}>
+              <Ionicons name="albums-outline" size={22} color="#55D6AC" />
+            </View>
+            <View style={styles.categoryCopy}>
+              <Text style={styles.categoryTitle}>Libreria media</Text>
+              <Text style={styles.categorySubtitle}>Immagini salvate · video prossimamente</Text>
+              <Text style={styles.categoryDetails}>Esporta nella galleria o condividi il file dal telefono</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={17} color="#8F99AC" />
+          </Pressable>
+
           <View style={styles.quotaNote}>
             <Ionicons name="shield-checkmark-outline" size={18} color="#78DDB8" />
             <Text style={styles.quotaText}>{GENERATOR_NO_QUOTA_NOTE}</Text>
@@ -141,6 +158,7 @@ const styles = {
   introTitle: { color: "#E8ECF5", fontSize: 15, fontWeight: "700" as const, marginTop: 11, marginBottom: 5 },
   bodyText: { color: "#A9B1C1", fontSize: 11, lineHeight: 17 },
   categoryCard: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12, minHeight: 106, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: "#343653", backgroundColor: "#15182A" },
+  libraryCard: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12, minHeight: 92, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: "#295244", backgroundColor: "#11241F" },
   categoryIcon: { width: 44, height: 44, borderRadius: 15, alignItems: "center" as const, justifyContent: "center" as const, backgroundColor: "#242341" },
   categoryCopy: { flex: 1 },
   categoryTitle: { color: "#F0EEFF", fontSize: 14, fontWeight: "800" as const },
