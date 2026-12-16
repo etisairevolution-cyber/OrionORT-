@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   FLUX2_RUNTIME_COMPONENTS,
+  FLUX2_RUNTIME_HARDWARE_NOTE,
   FLUX2_RUNTIME_TOTAL_BYTES,
   GENERATOR_NO_QUOTA_NOTE,
   IMAGE_GENERATOR_MODELS,
@@ -933,6 +934,10 @@ export default function ReferencesScreen() {
                 <View style={styles.stat}><Text style={styles.statValue}>{(FLUX2_RUNTIME_TOTAL_BYTES / 1_000_000_000).toFixed(2)} GB</Text><Text style={styles.statLabel}>{FLUX2_RUNTIME_TOTAL_BYTES.toLocaleString("it-IT")} byte · {(FLUX2_RUNTIME_TOTAL_BYTES / 1024 ** 3).toFixed(2)} GiB</Text></View>
                 <View style={styles.stat}><Text style={styles.statValue}>3 file</Text><Text style={styles.statLabel}>download distinti · fuori dall’APK</Text></View>
               </View>
+              <Text style={styles.paragraph}>
+                <Text style={styles.strong}>Requisiti hardware stimati: </Text>
+                {FLUX2_RUNTIME_HARDWARE_NOTE} È inoltre necessario avere circa 5,13 GB liberi per i pesi. La stima non costituisce una compatibilità verificata.
+              </Text>
               {FLUX2_RUNTIME_COMPONENTS.map((component) => (
                 <View key={component.id}>
                   <Text style={styles.paragraph}>

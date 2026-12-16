@@ -148,6 +148,9 @@ export const FLUX2_RUNTIME_TOTAL_BYTES = FLUX2_RUNTIME_COMPONENTS.reduce(
   0,
 );
 
+export const FLUX2_RUNTIME_HARDWARE_NOTE =
+  "Stima prudenziale non misurata su smartphone: Android 7.0+ (API 24), CPU ARM64 (arm64-v8a), 12 GB di RAM fisica come soglia minima teorica e 16 GB consigliati. Possibile minimo: smartphone Android ARM64 con 12 GB di RAM; nessun modello è stato testato o confermato compatibile.";
+
 export const FLUX2_RUNTIME_DESCRIPTION =
   "Pipeline FLUX.2 Klein 4B per stable-diffusion.cpp: modello diffusion Q4_0, encoder Qwen3 4B Q4_K_M e VAE dalla repository ufficiale FLUX.2 Klein 4B. Sono tre file distinti, scaricati e verificati separatamente; occupano insieme circa 5,13 GB (4,77 GiB). Tutti e tre i componenti usano repository/modelli dichiarati Apache 2.0. Il vecchio GGUF Q8_0 Unsloth resta intatto, ma la sua compatibilità con questo loader non è verificata.";
 

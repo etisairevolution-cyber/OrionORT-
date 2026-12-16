@@ -20,6 +20,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import {
   FLUX2_RUNTIME_COMPONENTS,
   FLUX2_RUNTIME_DESCRIPTION,
+  FLUX2_RUNTIME_HARDWARE_NOTE,
   FLUX2_RUNTIME_TOTAL_BYTES,
   GENERATOR_NO_QUOTA_NOTE,
   IMAGE_GENERATOR_MODELS,
@@ -336,7 +337,10 @@ export default function ImageGeneratorScreen() {
               <Text style={styles.runtimeTitle}>{nativeStatus?.enabled ? nativeStatus.validated ? "Runtime disponibile e validato" : "Runtime abilitato · non validato" : "Runtime integrato · non disponibile"}</Text>
               <Text style={styles.runtimeText}>
                 {nativeStatus?.reason || "stable-diffusion.cpp è collegato al C API Android."}
-                {nativeStatus?.device ? ` Dispositivo: ${nativeStatus.device}.` : ""}
+              </Text>
+              <Text style={styles.runtimeText}>
+                <Text style={styles.runtimeTitle}>Requisiti indicativi: </Text>
+                {FLUX2_RUNTIME_HARDWARE_NOTE} I tre modelli occupano circa {formatBytes(FLUX2_RUNTIME_TOTAL_BYTES)} di spazio.
               </Text>
             </View>
           </View>
