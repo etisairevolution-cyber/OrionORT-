@@ -12,6 +12,25 @@ if(NOT EXISTS "${SD_SOURCE_DIR}/include/stable-diffusion.h" OR NOT EXISTS "${SD_
   message(FATAL_ERROR "stable-diffusion.cpp and its pinned ggml submodule are required. See modules/orion-flux/README.md.")
 endif()
 
+# stable-diffusion.cpp globs its FFmpeg process runner on all platforms. Its
+# POSIX implementation needs APIs newer than this app's minSdk 24, while the
+# Android image-generation path does not use FFmpeg. Filter that source and
+# provide an Android stub below; fail closed if upstream's source-list layout changes.
+if(ANDROID)
+  set(SD_UPSTREAM_CMAKE "${SD_SOURCE_DIR}/CMakeLists.txt")
+  file(READ "${SD_UPSTREAM_CMAKE}" SD_UPSTREAM_CONTENT)
+  if(NOT SD_UPSTREAM_CONTENT MATCHES "ORIONORT_ANDROID_FFMPEG_FILTER")
+    set(SD_SOURCE_LIST_MARKER ")\n\nif(CMAKE_GENERATOR MATCHES \"^Ninja\")")
+    set(SD_SOURCE_LIST_PATCH ")\n\n# ORIONORT_ANDROID_FFMPEG_FILTER\nif(ANDROID)\n  list(FILTER SD_LIB_SOURCES EXCLUDE REGEX \"ffmpeg_process[.]cpp$\")\nendif()\n\nif(CMAKE_GENERATOR MATCHES \"^Ninja\")")
+    string(FIND "${SD_UPSTREAM_CONTENT}" "${SD_SOURCE_LIST_MARKER}" SD_SOURCE_LIST_MARKER_POSITION)
+    if(SD_SOURCE_LIST_MARKER_POSITION EQUAL -1)
+      message(FATAL_ERROR "Could not safely filter the upstream FFmpeg process source for Android.")
+    endif()
+    string(REPLACE "${SD_SOURCE_LIST_MARKER}" "${SD_SOURCE_LIST_PATCH}" SD_UPSTREAM_CONTENT "${SD_UPSTREAM_CONTENT}")
+    file(WRITE "${SD_UPSTREAM_CMAKE}" "${SD_UPSTREAM_CONTENT}")
+  endif()
+endif()
+
 # This app build is deliberately CPU-only until a device-specific Android
 # accelerator is validated. Avoid desktop, network-server and media targets.
 set(SD_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -39,8 +58,8 @@ set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${SD_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/stable-diffusion")
 
-add_library(orion_flux SHARED orion_flux_jni.cpp)
-target_include_directories(orion_flux PRIVATE "${SD_SOURCE_DIR}/include")
+add_library(orion_flux SHARED orion_flux_jni.cpp ffmpeg_process_android.cpp)
+target_include_directories(orion_flux PRIVATE "${SD_SOURCE_DIR}/include" "${SD_SOURCE_DIR}/src")
 target_compile_features(orion_flux PRIVATE cxx_std_17)
 target_compile_options(orion_flux PRIVATE -fexceptions -frtti -Wall -Wextra -Wno-unused-parameter)
 target_link_libraries(orion_flux PRIVATE stable-diffusion android log)
