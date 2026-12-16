@@ -35,7 +35,7 @@ void throwJava(JNIEnv* env, const std::string& message) {
     }
 }
 
-std::string statusMessage(const char* fallback) {
+std::string statusMessage(const std::string& fallback) {
     const char* detail = sd_get_last_error();
     if (detail != nullptr && detail[0] != '\0') return detail;
     return fallback;
