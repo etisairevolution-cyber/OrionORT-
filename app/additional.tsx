@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -32,6 +33,7 @@ import {
 const initialInstalled: Record<LocalModelId, boolean> = {
   llama: false,
   "orionort-lite": false,
+  personal: false,
   "orionort-lite-v2": false,
   "orionort-nova": false,
   "qwen35-9b": false,
@@ -94,6 +96,48 @@ const VERSION_COMPARISON_ROWS = [
     v2: "Esperimento educativo di completamento testuale; non instruction-tuned; output potenzialmente antiquati, incoerenti o ripetitivi",
   },
 ] as const;
+
+function ApexDevelopmentCard() {
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void AsyncStorage.getItem("orionort.apex-announcement-seen.v1").then(
+      async (seen) => {
+        if (cancelled) return;
+        if (seen === "true") return;
+        setVisible(true);
+        Animated.sequence([
+          Animated.timing(opacity, { toValue: 1, duration: 520, useNativeDriver: true }),
+          Animated.timing(opacity, { toValue: 0.93, duration: 180, useNativeDriver: true }),
+          Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+        ]).start();
+        await AsyncStorage.setItem("orionort.apex-announcement-seen.v1", "true").catch(() => undefined);
+      },
+    ).catch(() => {
+      if (!cancelled) {
+        setVisible(true);
+        Animated.timing(opacity, { toValue: 1, duration: 520, useNativeDriver: true }).start();
+      }
+    });
+    return () => { cancelled = true; };
+  }, [opacity]);
+
+  if (!visible) return null;
+  return (
+    <Animated.View style={[styles.apexCard, { opacity }]}>
+      <View style={styles.apexIcon}><Ionicons name="rocket-outline" size={21} color="#E4D8FF" /></View>
+      <View style={styles.apexCopy}>
+        <View style={styles.apexHeading}>
+          <Text style={styles.apexTitle}>Sta arrivando ORIONORT-APEX</Text>
+          <Text style={styles.apexBadge}>120M</Text>
+        </View>
+        <Text style={styles.apexText}>Un modello da circa 120 milioni di parametri, sviluppato nel codice e ancora in piena fase di sviluppo. Il lavoro sta avanzando; architettura, addestramento e verifiche sono in corso e le specifiche potranno evolvere.</Text>
+      </View>
+    </Animated.View>
+  );
+}
 
 function VersionComparisonPanel() {
   const [expanded, setExpanded] = useState(true);
@@ -329,6 +373,22 @@ export default function AdditionalScreen() {
             </View>
           ) : null}
 
+          <Pressable
+            onPress={() => router.push("/personal-assistants")}
+            style={styles.personalCard}
+            accessibilityRole="link"
+            accessibilityLabel="Apri Assistenti personali per importare un GGUF dal telefono"
+          >
+            <View style={styles.personalIcon}><Ionicons name="folder-open-outline" size={20} color="#D0CBFF" /></View>
+            <View style={styles.personalCopy}>
+              <Text style={styles.personalTitle}>Assistenti personali</Text>
+              <Text style={styles.personalText}>Carica dal telefono e usa i tuoi modelli. Sono accettati solo file GGUF.</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#A9A2E8" />
+          </Pressable>
+
+          <ApexDevelopmentCard />
+
           <VersionComparisonPanel />
 
           {LOCAL_MODELS.map((model) => {
@@ -459,18 +519,30 @@ const styles = {
   safeArea: { flex: 1 as const, backgroundColor: "#090F1B" },
   screen: { flex: 1 as const, backgroundColor: "#090F1B" },
   header: { flexDirection: "row" as const, alignItems: "center" as const, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, gap: 12 },
-  backButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: "#182235", alignItems: "center" as const, justifyContent: "center" as const },
+  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#182235", alignItems: "center" as const, justifyContent: "center" as const },
   headerCopy: { flex: 1 },
   eyebrow: { color: "#8F99AC", fontSize: 9, fontWeight: "700" as const, letterSpacing: 1.4 },
   title: { color: "#F1F3F8", fontSize: 23, fontWeight: "700" as const, marginTop: 3 },
-  headerIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: "#211F3D", alignItems: "center" as const, justifyContent: "center" as const },
+  headerIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#211F3D", alignItems: "center" as const, justifyContent: "center" as const },
   content: { paddingHorizontal: 18, gap: 13 },
   introCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#121B2A" },
-  introIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: "#173129", alignItems: "center" as const, justifyContent: "center" as const },
+  introIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#173129", alignItems: "center" as const, justifyContent: "center" as const },
   introTitle: { color: "#E8ECF5", fontSize: 15, fontWeight: "700" as const, marginTop: 11 },
   introText: { color: "#9BA6B8", fontSize: 12, lineHeight: 18, marginTop: 6 },
   infoBanner: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8, padding: 12, borderRadius: 13, backgroundColor: "#272315" },
   infoText: { flex: 1, color: "#E8D5A2", fontSize: 11, lineHeight: 16 },
+  personalCard: { flexDirection: "row" as const, alignItems: "center" as const, gap: 11, padding: 14, borderRadius: 19, borderWidth: 1, borderColor: "#464176", backgroundColor: "#1B1A31" },
+  personalIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#2A2747", borderWidth: 1, borderColor: "#514B82", alignItems: "center" as const, justifyContent: "center" as const },
+  personalCopy: { flex: 1 },
+  personalTitle: { color: "#F0EEFF", fontSize: 13, fontWeight: "700" as const },
+  personalText: { color: "#A8A5C0", fontSize: 10, lineHeight: 15, marginTop: 4 },
+  apexCard: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 11, padding: 14, borderRadius: 19, borderWidth: 1, borderColor: "#594276", backgroundColor: "#20192D" },
+  apexIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#352746", borderWidth: 1, borderColor: "#685084", alignItems: "center" as const, justifyContent: "center" as const },
+  apexCopy: { flex: 1 },
+  apexHeading: { flexDirection: "row" as const, alignItems: "center" as const, gap: 8, flexWrap: "wrap" as const },
+  apexTitle: { color: "#F1E8FF", fontSize: 12, fontWeight: "800" as const },
+  apexBadge: { color: "#E2C5FF", fontSize: 9, fontWeight: "800" as const, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: "#48335E" },
+  apexText: { color: "#C3B4D0", fontSize: 10, lineHeight: 15, marginTop: 6 },
   largeModelWarning: { marginTop: 12 },
   errorBanner: { color: "#FFADB5", fontSize: 12, lineHeight: 17, padding: 12, borderRadius: 12, backgroundColor: "#321A24" },
   successBanner: { color: "#76E1BB", fontSize: 12, lineHeight: 17, padding: 12, borderRadius: 12, backgroundColor: "#142E29" },
@@ -479,7 +551,7 @@ const styles = {
   modelCard: { padding: 15, borderRadius: 18, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#111A29" },
   comparisonCard: { borderRadius: 18, borderWidth: 1, borderColor: "#393653", backgroundColor: "#17162A", overflow: "hidden" as const },
   comparisonHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10, padding: 14 },
-  comparisonHeaderIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#292544", alignItems: "center" as const, justifyContent: "center" as const },
+  comparisonHeaderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#292544", alignItems: "center" as const, justifyContent: "center" as const },
   comparisonTitle: { flex: 1, color: "#F0EEFF", fontSize: 13, lineHeight: 19, fontWeight: "700" as const },
   comparisonBody: { gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
   comparisonIntro: { color: "#B5B1CE", fontSize: 11, lineHeight: 17 },
@@ -496,7 +568,7 @@ const styles = {
   comparisonSummaryText: { flex: 1, color: "#B7BDCD", fontSize: 11, lineHeight: 17 },
   comparisonCaution: { marginTop: 2 },
   modelTopRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 11 },
-  modelIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: "#211F3D", alignItems: "center" as const, justifyContent: "center" as const },
+  modelIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#211F3D", alignItems: "center" as const, justifyContent: "center" as const },
   modelIconReady: { backgroundColor: "#173129" },
   modelCopy: { flex: 1 },
   modelTitle: { color: "#E9ECF4", fontSize: 13, fontWeight: "700" as const },

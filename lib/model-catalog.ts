@@ -1,5 +1,6 @@
 export type LocalModelId =
   | "llama"
+  | "personal"
   | "orionort-lite"
   | "orionort-lite-v2"
   | "orionort-nova"
@@ -97,8 +98,20 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
   },
 ];
 
+const PERSONAL_MODEL_OPTION: LocalModelOption = {
+  id: "personal",
+  label: "Assistente personale GGUF",
+  detail: "File importato dalla memoria privata del dispositivo",
+  filename: "personal-assistant.gguf",
+  bytes: 0,
+  downloadUrl: "",
+  sha256: "",
+  contextSize: 4096,
+};
+
 export function restoreLocalModelId(value: string | null): LocalModelId {
-  return value === "orionort-lite" ||
+  return value === "personal" ||
+    value === "orionort-lite" ||
     value === "orionort-lite-v2" ||
     value === "orionort-nova" ||
     value === "qwen35-9b" ||
@@ -108,5 +121,6 @@ export function restoreLocalModelId(value: string | null): LocalModelId {
 }
 
 export function getLocalModelOption(modelId: LocalModelId): LocalModelOption {
+  if (modelId === "personal") return PERSONAL_MODEL_OPTION;
   return LOCAL_MODELS.find((model) => model.id === modelId) ?? LOCAL_MODELS[0];
 }

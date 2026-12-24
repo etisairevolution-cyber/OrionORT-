@@ -64,6 +64,11 @@ vi.mock("expo-file-system", () => {
   };
 });
 
+vi.mock("../lib/personal-assistants", () => ({
+  getActivePersonalAssistant: vi.fn(async () => null),
+  getActivePersonalAssistantUri: vi.fn(async () => null),
+}));
+
 import { getLocalModelOption } from "../lib/model-catalog";
 import { getVerifiedLocalModelFile } from "../lib/model-download";
 

@@ -104,17 +104,10 @@ export function ChatMessageBubble({
 
   return (
     <View style={[styles.row, isUser ? styles.userRow : styles.assistantRow]}>
-      {!isUser && (
-        <View style={styles.assistantMark} accessibilityLabel="OrionORT">
-          <Ionicons name="sparkles" size={14} color="#D7D9FF" />
-        </View>
-      )}
       <View
         style={[
-          styles.bubble,
-          isUser ? styles.userBubble : styles.assistantBubble,
-          reasoning && styles.assistantBubbleWithReasoning,
-          message.failed && styles.errorBubble,
+          isUser ? [styles.bubble, styles.userBubble] : styles.assistantContent,
+          message.failed && (isUser ? styles.errorBubble : styles.assistantError),
         ]}
       >
         {reasoning ? (
@@ -219,16 +212,6 @@ const styles = {
   },
   userRow: { justifyContent: "flex-end" as const },
   assistantRow: { justifyContent: "flex-start" as const },
-  assistantMark: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-    backgroundColor: "#262543",
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-    marginRight: 9,
-    marginTop: 2,
-  },
   bubble: {
     maxWidth: "86%" as const,
     paddingHorizontal: 15,
@@ -239,14 +222,9 @@ const styles = {
     backgroundColor: "#6259E8",
     borderBottomRightRadius: 6,
   },
-  assistantBubble: {
-    backgroundColor: "#151D2B",
-    borderColor: "#283247",
-    borderWidth: 1,
-    borderBottomLeftRadius: 6,
-  },
-  assistantBubbleWithReasoning: { flex: 1 as const, minWidth: 0 },
+  assistantContent: { width: "100%" as const, flex: 1 as const, minWidth: 0 },
   errorBubble: { borderColor: "#8F4B56" },
+  assistantError: { borderLeftWidth: 2, borderLeftColor: "#8F4B56", paddingLeft: 10 },
   reasoningCard: {
     width: "100%" as const,
     alignSelf: "stretch" as const,

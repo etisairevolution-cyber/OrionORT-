@@ -27,7 +27,11 @@ import {
   MAX_CHAT_BACKGROUND_BYTES,
   saveChatBackgroundImage,
 } from "@/lib/chat-backgrounds";
-import { LOCAL_MODELS, type LocalModelId } from "@/lib/model-catalog";
+import {
+  getLocalModelOption,
+  LOCAL_MODELS,
+  type LocalModelId,
+} from "@/lib/model-catalog";
 import { getInstalledLocalModels } from "@/lib/model-download";
 
 interface OpenSourceLicense {
@@ -240,6 +244,7 @@ export function ChatSettingsModal({
     Record<LocalModelId, boolean>
   >({
     llama: false,
+    personal: false,
     "orionort-lite": false,
     "orionort-lite-v2": false,
     "orionort-nova": false,
@@ -258,6 +263,7 @@ export function ChatSettingsModal({
         if (active) {
           setInstalledModels({
             llama: false,
+            personal: false,
             "orionort-lite": false,
             "orionort-lite-v2": false,
             "orionort-nova": false,
@@ -474,7 +480,7 @@ export function ChatSettingsModal({
                   ricordata su questo dispositivo.
                 </Text>
                 <View style={styles.modelChoices}>
-                  {LOCAL_MODELS.map((model) => {
+                  {[...LOCAL_MODELS, getLocalModelOption("personal")].map((model) => {
                     const selected = model.id === modelId;
                     const installed = installedModels[model.id];
                     const disabled = modelLoading || !installed;

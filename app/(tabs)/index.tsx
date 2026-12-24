@@ -27,6 +27,7 @@ import { ChatMessageBubble } from "@/components/chat-message-bubble";
 import { AccountPromptModal } from "@/components/account-prompt-modal";
 import { ChatHistoryModal } from "@/components/chat-history-modal";
 import { ChatSettingsModal } from "@/components/chat-settings-modal";
+import { ReleaseNotesModal } from "@/components/release-notes-modal";
 import { VoiceInputButton } from "@/components/voice-input-button";
 import { WebSearchModal } from "@/components/web-search-modal";
 import { useAuth } from "@/hooks/use-auth";
@@ -1493,6 +1494,7 @@ export default function HomeScreen() {
         onSignIn={signInFromPrompt}
         onContinueOffline={continueOffline}
       />
+      <ReleaseNotesModal />
     </SafeAreaView>
   );
 }
@@ -1528,7 +1530,7 @@ const styles = {
   brandMark: {
     width: 42,
     height: 42,
-    borderRadius: 15,
+    borderRadius: 21,
     backgroundColor: "#050610",
     borderWidth: 1,
     borderColor: "#25366C",
@@ -1553,7 +1555,7 @@ const styles = {
   headerButton: {
     width: 39,
     height: 39,
-    borderRadius: 14,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: "#273347",
     backgroundColor: "#111A28",
@@ -1583,7 +1585,7 @@ const styles = {
   memoryActiveBadge: {
     width: 27,
     height: 27,
-    borderRadius: 9,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: "#514C91",
     backgroundColor: "#252344",
@@ -1641,7 +1643,7 @@ const styles = {
   heroMark: {
     width: 58,
     height: 58,
-    borderRadius: 21,
+    borderRadius: 29,
     backgroundColor: "#252348",
     borderWidth: 1,
     borderColor: "#4A477C",
@@ -1690,7 +1692,7 @@ const styles = {
   assistantMark: {
     width: 28,
     height: 28,
-    borderRadius: 10,
+    borderRadius: 14,
     backgroundColor: "#262543",
     alignItems: "center" as const,
     justifyContent: "center" as const,
@@ -1761,7 +1763,7 @@ const styles = {
   sendButton: {
     width: 40,
     height: 40,
-    borderRadius: 14,
+    borderRadius: 20,
     backgroundColor: "#6259E8",
     alignItems: "center" as const,
     justifyContent: "center" as const,

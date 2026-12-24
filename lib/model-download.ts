@@ -5,6 +5,10 @@ import {
   LOCAL_MODELS,
   type LocalModelId,
 } from "./model-catalog";
+import {
+  getActivePersonalAssistant,
+  getActivePersonalAssistantUri,
+} from "./personal-assistants";
 
 export type ModelDownloadProgress = {
   bytesWritten: number;
@@ -48,6 +52,14 @@ export class LocalModelNotInstalledError extends Error {
 export async function getVerifiedLocalModelFile(
   modelId: LocalModelId,
 ): Promise<File | null> {
+  if (modelId === "personal") {
+    const assistant = await getActivePersonalAssistant();
+    if (!assistant) return null;
+    const file = new File(assistant.uri);
+    const size = file.info().size;
+    return file.exists && size === assistant.bytes ? file : null;
+  }
+
   const model = getLocalModelOption(modelId);
   const file = modelFile(modelId);
   if (!file.exists) return null;
@@ -104,13 +116,19 @@ export async function getInstalledLocalModels(): Promise<Record<LocalModelId, bo
       Boolean(await getVerifiedLocalModelFile(model.id)),
     ] as const),
   );
-  return Object.fromEntries(entries) as Record<LocalModelId, boolean>;
+  return {
+    ...Object.fromEntries(entries),
+    personal: Boolean(await getActivePersonalAssistantUri()),
+  } as Record<LocalModelId, boolean>;
 }
 
 export async function downloadLocalModel(
   modelId: LocalModelId,
   onProgress?: (progress: ModelDownloadProgress) => void,
 ): Promise<void> {
+  if (modelId === "personal") {
+    throw new Error("Importa i GGUF personali dalla sezione Assistenti personali.");
+  }
   if (activeDownloads.has(modelId)) {
     throw new Error("Il download di questo modello è già in corso.");
   }
@@ -182,6 +200,9 @@ export function cancelLocalModelDownload(modelId: LocalModelId): void {
 }
 
 export async function removeLocalModel(modelId: LocalModelId): Promise<void> {
+  if (modelId === "personal") {
+    throw new Error("Gestisci i GGUF personali dalla sezione Assistenti personali.");
+  }
   if (activeDownloads.has(modelId)) {
     throw new Error("Annulla prima il download del modello.");
   }
