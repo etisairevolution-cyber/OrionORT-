@@ -149,9 +149,9 @@ const config: ExpoConfig & { logoUrl: string } = {
         android: {
           buildArchs: ["arm64-v8a"],
           minSdkVersion: 24,
-          compileSdkVersion: 36,
+          compileSdkVersion: 37,
           targetSdkVersion: 36,
-          buildToolsVersion: "36.0.0",
+          buildToolsVersion: "37.0.0",
           ndkVersion: "27.1.12297006",
         },
       },
