@@ -9,6 +9,7 @@ import {
   LocalModelNotInstalledError,
 } from "./model-download";
 import { splitThinkingContent } from "./chat-reasoning";
+import { formatApexPrompt } from "./apex-prompt";
 
 import type {
   GenerationParameters,
@@ -105,10 +106,17 @@ export async function loadLocalModel(
     complete: async (messages, parameters, onToken) => {
       let rawStream = "";
       const usesPlainTextPrompt =
-        modelId === "orionort-lite" || modelId === "orionort-lite-v2";
+        modelId === "orionort-lite" ||
+        modelId === "orionort-lite-v2" ||
+        modelId === "orionort-apex";
       const completionInput =
         usesPlainTextPrompt
-          ? { prompt: formatPlainTextPrompt(messages) }
+          ? {
+              prompt:
+                modelId === "orionort-apex"
+                  ? formatApexPrompt(messages)
+                  : formatPlainTextPrompt(messages),
+            }
           : {
               messages: messages as Array<{ role: string; content: string }>,
             };
@@ -122,7 +130,9 @@ export async function loadLocalModel(
             ? { enable_thinking: true, reasoning_format: "auto" as const }
             : {}),
           stop:
-            usesPlainTextPrompt
+            modelId === "orionort-apex"
+              ? [...STOP_TOKENS, "[/RISPOSTA]"]
+              : usesPlainTextPrompt
               ? [...STOP_TOKENS, "\n\nUtente:"]
               : STOP_TOKENS,
         },

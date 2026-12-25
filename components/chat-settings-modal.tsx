@@ -250,6 +250,7 @@ export function ChatSettingsModal({
     "orionort-nova": false,
     "qwen35-9b": false,
     "eurollm-9b": false,
+    "orionort-apex": false,
   });
 
   useEffect(() => {
@@ -269,6 +270,7 @@ export function ChatSettingsModal({
             "orionort-nova": false,
             "qwen35-9b": false,
             "eurollm-9b": false,
+            "orionort-apex": false,
           });
         }
       });

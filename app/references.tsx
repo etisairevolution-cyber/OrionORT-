@@ -248,14 +248,16 @@ export default function ReferencesScreen() {
           delay={100}
         >
           <Text style={styles.paragraph}>
-            OrionORT è un’app di chat che permette di scegliere fra sei
+            OrionORT è un’app di chat che permette di scegliere fra sette
             modelli locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite 30M</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite v2</Text>,{" "}
             <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text> e{" "}
-            <Text style={styles.strong}>Qwen3.5-9B</Text> e <Text style={styles.strong}>EuroLLM-9B-Instruct</Text>. La cronologia delle
-            conversazioni, la dettatura vocale e la personalizzazione dei colori
-            completano l’esperienza.
+            <Text style={styles.strong}>Qwen3.5-9B</Text>,{" "}
+            <Text style={styles.strong}>EuroLLM-9B-Instruct</Text> e{" "}
+            <Text style={styles.strong}>ORIONORT-APEX</Text>. La cronologia
+            delle conversazioni, la dettatura vocale e la personalizzazione dei
+            colori completano l’esperienza.
           </Text>
           <Text style={styles.paragraph}>
             Nell’app Android i modelli vengono scaricati separatamente ed
@@ -266,10 +268,23 @@ export default function ReferencesScreen() {
           </Text>
           <View style={styles.tagRow}>
             <Tag>Chat locale</Tag>
-            <Tag>Sei modelli</Tag>
+            <Tag>Sette modelli</Tag>
             <Tag>Progetto in sviluppo</Tag>
           </View>
         </InfoCard>
+
+        <Reveal delay={140}>
+          <View style={styles.categoryDivider}>
+            <View style={styles.categoryDividerIcon}>
+              <Ionicons name="chatbubbles-outline" size={18} color="#A9E4FF" />
+            </View>
+            <View style={styles.categoryDividerCopy}>
+              <Text style={styles.eyebrow}>MODELLI DI TERZE PARTI</Text>
+              <Text style={styles.categoryDividerTitle}>Assistenti AI</Text>
+              <Text style={styles.categoryDividerSubtitle}>Llama · Qwen · EuroLLM</Text>
+            </View>
+          </View>
+        </Reveal>
 
         <InfoCard
           icon="hardware-chip-outline"
@@ -552,6 +567,19 @@ export default function ReferencesScreen() {
           <ExternalSourceLink label="Q3_K_L = file_type 13 in llama.cpp" url="https://github.com/ggml-org/llama.cpp/blob/master/include/llama.h" />
         </InfoCard>
 
+        <Reveal delay={360}>
+          <View style={styles.categoryDivider}>
+            <View style={[styles.categoryDividerIcon, styles.orionortDividerIcon]}>
+              <Ionicons name="planet-outline" size={18} color="#D0C9FF" />
+            </View>
+            <View style={styles.categoryDividerCopy}>
+              <Text style={styles.eyebrow}>MODELLI DEL PROGETTO</Text>
+              <Text style={styles.categoryDividerTitle}>ORIONORT</Text>
+              <Text style={styles.categoryDividerSubtitle}>Lite · Lite v2 · APEX</Text>
+            </View>
+          </View>
+        </Reveal>
+
         <InfoCard
           icon="hardware-chip-outline"
           eyebrow="MODELLO LOCALE · PROTOTIPO"
@@ -732,6 +760,127 @@ export default function ReferencesScreen() {
           />
         </InfoCard>
 
+        <InfoCard
+          icon="hardware-chip-outline"
+          eyebrow="MODELLO LOCALE · PROTOTIPO SPERIMENTALE"
+          title="ORIONORT-APEX · SFT step 180 · FP16"
+          delay={460}
+        >
+          <Text style={styles.paragraph}>
+            ORIONORT-APEX è un mini-agente linguistico autoregressivo locale,
+            messo a punto con fine-tuning supervisionato per richieste semplici
+            su Python. Il checkpoint selezionato è lo <Text style={styles.strong}>step SFT 180</Text>;
+            il conteggio dei tensori è di <Text style={styles.strong}>119.566.080 parametri</Text>.
+            È pensato per esperimenti e valutazioni controllate, non come
+            assistente generale.
+          </Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>119,6M</Text>
+              <Text style={styles.statLabel}>parametri</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>18</Text>
+              <Text style={styles.statLabel}>blocchi Transformer</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>2.048</Text>
+              <Text style={styles.statLabel}>contesto usato nell’app</Text>
+            </View>
+          </View>
+          <Text style={styles.paragraph}>
+            L’architettura è un decoder stile Llama con Grouped Query Attention
+            (12 teste query e 4 key/value, dimensione testa 64) e MLP SwiGLU.
+            I metadati del file indicano embedding di 768, dimensione MLP di
+            2.048, vocabolario SentencePiece da 8.192 ID, RoPE con base 10.000 e
+            RMSNorm con epsilon 1e-5. Il contesto configurato nel GGUF e
+            nell’app è di 2.048 token; non è il contesto da 8.192 degli altri
+            modelli.
+          </Text>
+          <Text style={styles.paragraph}>
+            Il file scaricabile è un <Text style={styles.strong}>GGUF v3 FP16</Text>
+            con architettura <Text style={styles.code}>llama</Text>, 164 tensori
+            e 27 metadati. Misura <Text style={styles.strong}>239.324.960 byte</Text>
+            (circa 239 MB); SHA-256:{" "}
+            <Text style={styles.code}>2219100bc9f35cd52acdeecfc8cedd26c705218d596d480705578ee487a66865</Text>.
+            Il file è ospitato come asset separato della release GitHub: non è
+            incluso nell’APK. Aggiuntive ne verifica dimensione e hash dopo il
+            download.
+          </Text>
+          <Text style={styles.paragraph}>
+            Nel GGUF non è presente un <Text style={styles.code}>tokenizer.chat_template</Text>.
+            Il runtime Android applica quindi il formatter raw documentato dal
+            progetto, con i marcatori <Text style={styles.code}>[SISTEMA]</Text>,{" "}
+            <Text style={styles.code}>[ISTRUZIONE]</Text>,{" "}
+            <Text style={styles.code}>[RISPOSTA]</Text> e{" "}
+            <Text style={styles.code}>[/RISPOSTA]</Text>.
+          </Text>
+          <Text style={styles.paragraph}>
+            Il fine-tuning supervisionato ha usato 1.280 esempi (1.150 di training
+            e 130 di validazione), tra cui identità, domande Python e correzioni
+            di codice. La loss di validazione dello step 180 è una misura del
+            training, non una misura di correttezza delle risposte. Non è stata
+            completata una valutazione indipendente su benchmark esterni né una
+            prova diretta completa del master FP16 su llama.cpp.
+          </Text>
+          <View style={styles.notice}>
+            <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
+            <Text style={styles.noticeText}>
+              La valutazione interna dello step 180 passa 3 gate su 6 nel runner
+              PyTorch. Nei test semantici documentati su llama.cpp Q8_0, identità
+              e correzione del codice non hanno superato i controlli; non tutti i
+              gate sono stati provati in quel runtime. Non è un interprete
+              Python, non è validato per produzione, può inventare o sbagliare e
+              non dispone di web o strumenti esterni. Controlla ogni risposta ed
+              esegui test sul codice prima di usarlo. Prestazioni, RAM effettiva
+              e compatibilità sui telefoni non sono state certificate.
+            </Text>
+          </View>
+          <Text style={styles.paragraph}>
+            Il titolare del progetto dichiara ORIONORT-APEX open source. Per
+            accuratezza, il file conserva il metadato GGUF{" "}
+            <Text style={styles.code}>general.license=other</Text>, che non
+            identifica una licenza standard o un identificativo SPDX; questa
+            scheda non ne inventa una. Per i termini di riuso fa fede il testo
+            di licenza effettivamente distribuito dal titolare.
+          </Text>
+          <View style={styles.formatRow}>
+            <Tag>GGUF v3 · FP16</Tag>
+            <Tag>119.566.080 parametri</Tag>
+            <Tag>Step SFT 180</Tag>
+            <Tag>Contesto · 2048</Tag>
+            <Tag>Prototipo Python</Tag>
+          </View>
+          <ExternalSourceLink
+            label="Scarica ORIONORT-APEX FP16 · release GitHub"
+            url="https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orionort-apex-sft180/ORIONORT-APEX-step180-FP16.gguf"
+          />
+          <ExternalSourceLink
+            label="Note e metadati della release ORIONORT-APEX"
+            url="https://github.com/etisairevolution-cyber/OrionORT-/releases/tag/orionort-apex-sft180"
+          />
+        </InfoCard>
+
+        <InfoCard
+          icon="color-palette-outline"
+          eyebrow="IMMAGINI E VIDEO"
+          title="Generatori AI"
+          delay={480}
+        >
+          <Text style={styles.paragraph}>
+            Questa categoria è distinta dai modelli linguistici per la chat.
+            Nella revisione di codice attualmente disponibile non risultano le
+            pagine, i modelli scaricabili o il runtime necessari per generare
+            immagini e video; quindi questa build non può avviare tali
+            generazioni. Per renderle operative serve reintegrare la relativa
+            implementazione, non solo aggiungere una scheda informativa.
+          </Text>
+          <View style={styles.formatRow}>
+            <Tag>Generatore immagini · non presente</Tag>
+            <Tag>Generatore video · non presente</Tag>
+          </View>
+        </InfoCard>
+
         <Reveal delay={500}>
           <View style={styles.creatorCard}>
             <View style={styles.creatorIcon}>
@@ -763,7 +912,7 @@ export default function ReferencesScreen() {
 
         <Text style={styles.footer}>
           ORIONORT · Riferimenti & modelli · Llama 3.2 · ORIONORT-lite 30M ·
-          ORIONORT-lite v2 · Qwen3 · Qwen3.5 · EuroLLM
+          ORIONORT-lite v2 · Qwen3 · Qwen3.5 · EuroLLM · ORIONORT-APEX
         </Text>
       </ScrollView>
     </View>
@@ -866,6 +1015,25 @@ const styles = StyleSheet.create({
     marginBottom: 11,
   },
   cardBody: { gap: 11 },
+  categoryDivider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+  },
+  categoryDividerIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#1B3340",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  orionortDividerIcon: { backgroundColor: "#292545" },
+  categoryDividerCopy: { flex: 1 },
+  categoryDividerTitle: { color: "#F3F4FF", fontSize: 17, lineHeight: 22, fontWeight: "800" },
+  categoryDividerSubtitle: { color: "#9696B0", fontSize: 11, lineHeight: 16, marginTop: 2 },
   paragraph: { color: "#C1C5D5", fontSize: 14, lineHeight: 22 },
   strong: { color: "#F3F2FF", fontWeight: "800" },
   code: { color: "#C6C2FF", fontFamily: "monospace", fontWeight: "700" },

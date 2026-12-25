@@ -5,7 +5,8 @@ export type LocalModelId =
   | "orionort-lite-v2"
   | "orionort-nova"
   | "qwen35-9b"
-  | "eurollm-9b";
+  | "eurollm-9b"
+  | "orionort-apex";
 
 export interface LocalModelOption {
   id: LocalModelId;
@@ -98,6 +99,19 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     contextSize: 4096,
     parameters: 9152319488,
   },
+  {
+    id: "orionort-apex",
+    label: "ORIONORT-APEX · SFT step 180 · FP16",
+    detail:
+      "Prototipo sperimentale · 119.566.080 parametri · contesto app 2048 · download separato",
+    filename: "ORIONORT-APEX-step180-FP16.gguf",
+    bytes: 239324960,
+    downloadUrl:
+      "https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orionort-apex-sft180/ORIONORT-APEX-step180-FP16.gguf",
+    sha256: "2219100bc9f35cd52acdeecfc8cedd26c705218d596d480705578ee487a66865",
+    contextSize: 2048,
+    parameters: 119566080,
+  },
 ];
 
 const PERSONAL_MODEL_OPTION: LocalModelOption = {
@@ -117,7 +131,8 @@ export function restoreLocalModelId(value: string | null): LocalModelId {
     value === "orionort-lite-v2" ||
     value === "orionort-nova" ||
     value === "qwen35-9b" ||
-    value === "eurollm-9b"
+    value === "eurollm-9b" ||
+    value === "orionort-apex"
     ? value
     : DEFAULT_LOCAL_MODEL_ID;
 }

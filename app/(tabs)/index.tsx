@@ -54,6 +54,7 @@ import {
   type AIMemoryState,
 } from "@/lib/ai-memory";
 import { getVerifiedLocalModelUri } from "@/lib/model-download";
+import { ORIONORT_APEX_SYSTEM_PROMPT } from "@/lib/apex-prompt";
 import {
   appendWebSources,
   fitWebSearchPrompt,
@@ -846,10 +847,12 @@ export default function HomeScreen() {
         beforeMessages.length === 0,
       );
       const selectedSystemPromptBase =
-        selectedModelId === "orionort-lite" ||
-        selectedModelId === "orionort-lite-v2"
-          ? ORIONORT_LITE_SYSTEM_PROMPT
-          : SYSTEM_PROMPT;
+        selectedModelId === "orionort-apex"
+          ? ORIONORT_APEX_SYSTEM_PROMPT
+          : selectedModelId === "orionort-lite" ||
+              selectedModelId === "orionort-lite-v2"
+            ? ORIONORT_LITE_SYSTEM_PROMPT
+            : SYSTEM_PROMPT;
       const selectedSystemPrompt = memoryContext
         ? `${selectedSystemPromptBase}\n\n${memoryContext}`
         : selectedSystemPromptBase;

@@ -6,6 +6,7 @@ import {
   LOCAL_MODELS,
   restoreLocalModelId,
 } from "../lib/model-catalog";
+import { formatApexPrompt } from "../lib/apex-prompt";
 
 describe("offline model catalog", () => {
   it("keeps Llama as the backwards-compatible default", () => {
@@ -81,6 +82,34 @@ describe("offline model catalog", () => {
     );
   });
 
+  it("catalogs ORIONORT-APEX as a separately verified FP16 GGUF", () => {
+    expect(restoreLocalModelId("orionort-apex")).toBe("orionort-apex");
+    expect(getLocalModelOption("orionort-apex")).toMatchObject({
+      label: "ORIONORT-APEX · SFT step 180 · FP16",
+      filename: "ORIONORT-APEX-step180-FP16.gguf",
+      bytes: 239324960,
+      sha256: "2219100bc9f35cd52acdeecfc8cedd26c705218d596d480705578ee487a66865",
+      contextSize: 2048,
+      parameters: 119566080,
+    });
+    expect(getLocalModelOption("orionort-apex").downloadUrl).toBe(
+      "https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orionort-apex-sft180/ORIONORT-APEX-step180-FP16.gguf",
+    );
+  });
+
+  it("formats APEX system, user, and assistant turns with the documented markers", () => {
+    expect(
+      formatApexPrompt([
+        { role: "system", content: "Istruzioni APEX" },
+        { role: "user", content: "Come uso range in Python?" },
+        { role: "assistant", content: "range(3) produce 0, 1, 2." },
+        { role: "user", content: "E range(1, 4)?" },
+      ]),
+    ).toBe(
+      "[SISTEMA] Istruzioni APEX\n[ISTRUZIONE]\nCome uso range in Python?\n[RISPOSTA]\nrange(3) produce 0, 1, 2.\n[/RISPOSTA]\n[ISTRUZIONE]\nE range(1, 4)?\n[RISPOSTA]\n",
+    );
+  });
+
   it("keeps separate IDs, filenames, and model contexts", () => {
     expect(getLocalModelOption("llama")).toMatchObject({
       filename: "llama-3.2-1b-instruct-q4_k_m.gguf",
@@ -94,7 +123,8 @@ describe("offline model catalog", () => {
       "orionort-nova",
       "qwen35-9b",
       "eurollm-9b",
+      "orionort-apex",
     ]);
-    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(6);
+    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(7);
   });
 });

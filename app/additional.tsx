@@ -38,12 +38,27 @@ const initialInstalled: Record<LocalModelId, boolean> = {
   "orionort-nova": false,
   "qwen35-9b": false,
   "eurollm-9b": false,
+  "orionort-apex": false,
 };
 
 type DownloadState = {
   modelId: LocalModelId;
   progress: ModelDownloadProgress | null;
 } | null;
+
+type AdditionalCategory = "generators" | "assistants" | "orionort";
+type AssistantFamily = "llama" | "qwen" | "eurollm";
+
+const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
+  "orionort-lite",
+  "orionort-lite-v2",
+  "orionort-apex",
+]);
+const ASSISTANT_MODEL_IDS_BY_FAMILY: Record<AssistantFamily, ReadonlySet<LocalModelId>> = {
+  llama: new Set(["llama"]),
+  qwen: new Set(["orionort-nova", "qwen35-9b"]),
+  eurollm: new Set(["eurollm-9b"]),
+};
 
 function formatModelSize(bytes: number): string {
   if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
@@ -103,7 +118,7 @@ function ApexDevelopmentCard() {
 
   useEffect(() => {
     let cancelled = false;
-    void AsyncStorage.getItem("orionort.apex-announcement-seen.v1").then(
+    void AsyncStorage.getItem("orionort.apex-announcement-seen.v2").then(
       async (seen) => {
         if (cancelled) return;
         if (seen === "true") return;
@@ -113,7 +128,7 @@ function ApexDevelopmentCard() {
           Animated.timing(opacity, { toValue: 0.93, duration: 180, useNativeDriver: true }),
           Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
         ]).start();
-        await AsyncStorage.setItem("orionort.apex-announcement-seen.v1", "true").catch(() => undefined);
+        await AsyncStorage.setItem("orionort.apex-announcement-seen.v2", "true").catch(() => undefined);
       },
     ).catch(() => {
       if (!cancelled) {
@@ -130,10 +145,10 @@ function ApexDevelopmentCard() {
       <View style={styles.apexIcon}><Ionicons name="rocket-outline" size={21} color="#E4D8FF" /></View>
       <View style={styles.apexCopy}>
         <View style={styles.apexHeading}>
-          <Text style={styles.apexTitle}>Sta arrivando ORIONORT-APEX</Text>
-          <Text style={styles.apexBadge}>120M</Text>
+          <Text style={styles.apexTitle}>ORIONORT-APEX è disponibile</Text>
+          <Text style={styles.apexBadge}>119,6M</Text>
         </View>
-        <Text style={styles.apexText}>Un modello da circa 120 milioni di parametri, sviluppato nel codice e ancora in piena fase di sviluppo. Il lavoro sta avanzando; architettura, addestramento e verifiche sono in corso e le specifiche potranno evolvere.</Text>
+        <Text style={styles.apexText}>Il checkpoint SFT step 180 si scarica separatamente qui sotto. È un prototipo locale sperimentale focalizzato su Python: le risposte possono essere errate o incoerenti e vanno verificate.</Text>
       </View>
     </Animated.View>
   );
@@ -243,6 +258,8 @@ export default function AdditionalScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(Platform.OS !== "web");
+  const [activeCategory, setActiveCategory] = useState<AdditionalCategory | null>(null);
+  const [activeAssistantFamily, setActiveAssistantFamily] = useState<AssistantFamily | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -330,6 +347,14 @@ export default function AdditionalScreen() {
     router.back();
   };
 
+  const visibleModels = LOCAL_MODELS.filter((model) =>
+    activeCategory === "orionort"
+      ? ORIONORT_MODEL_IDS.has(model.id)
+      : activeCategory === "assistants" && activeAssistantFamily
+        ? ASSISTANT_MODEL_IDS_BY_FAMILY[activeAssistantFamily].has(model.id)
+        : false,
+  );
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.screen}>
@@ -353,7 +378,7 @@ export default function AdditionalScreen() {
             </View>
             <Text style={styles.introTitle}>Scarica una volta, usa anche offline.</Text>
             <Text style={styles.introText}>
-              I pesi dei modelli non sono inclusi nell’APK. Ogni modello si scarica, si verifica e si gestisce separatamente nella memoria privata del telefono.
+              Scegli una categoria per trovare modelli e varianti. I pesi si scaricano separatamente dall’APK, con verifica d’integrità, e restano nella memoria privata del telefono.
             </Text>
           </View>
 
@@ -373,25 +398,122 @@ export default function AdditionalScreen() {
             </View>
           ) : null}
 
-          <Pressable
-            onPress={() => router.push("/personal-assistants")}
-            style={styles.personalCard}
-            accessibilityRole="link"
-            accessibilityLabel="Apri Assistenti personali per importare un GGUF dal telefono"
-          >
-            <View style={styles.personalIcon}><Ionicons name="folder-open-outline" size={20} color="#D0CBFF" /></View>
-            <View style={styles.personalCopy}>
-              <Text style={styles.personalTitle}>Assistenti personali</Text>
-              <Text style={styles.personalText}>Carica dal telefono e usa i tuoi modelli. Sono accettati solo file GGUF.</Text>
+          <View style={styles.categoryList}>
+            <Pressable
+              onPress={() => setActiveCategory((current) => current === "generators" ? null : "generators")}
+              style={[styles.categoryCard, activeCategory === "generators" && styles.categoryCardActive]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: activeCategory === "generators" }}
+            >
+              <View style={[styles.categoryIcon, styles.generatorCategoryIcon]}><Ionicons name="color-palette-outline" size={20} color="#FFD28B" /></View>
+              <View style={styles.categoryCopy}>
+                <Text style={styles.categoryTitle}>Generatori AI</Text>
+                <Text style={styles.categoryDetail}>Generatore immagini · Generatore video</Text>
+              </View>
+              <Ionicons name={activeCategory === "generators" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                setActiveCategory((current) => current === "assistants" ? null : "assistants");
+                setActiveAssistantFamily(null);
+              }}
+              style={[styles.categoryCard, activeCategory === "assistants" && styles.categoryCardActive]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: activeCategory === "assistants" }}
+            >
+              <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="chatbubbles-outline" size={20} color="#A9E4FF" /></View>
+              <View style={styles.categoryCopy}>
+                <Text style={styles.categoryTitle}>Assistenti AI</Text>
+                <Text style={styles.categoryDetail}>Llama · Qwen · EuroLLM · GGUF personali</Text>
+              </View>
+              <Ionicons name={activeCategory === "assistants" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
+            </Pressable>
+            <Pressable
+              onPress={() => setActiveCategory((current) => current === "orionort" ? null : "orionort")}
+              style={[styles.categoryCard, activeCategory === "orionort" && styles.categoryCardActive]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: activeCategory === "orionort" }}
+            >
+              <View style={[styles.categoryIcon, styles.orionortCategoryIcon]}><Ionicons name="planet-outline" size={20} color="#D0C9FF" /></View>
+              <View style={styles.categoryCopy}>
+                <Text style={styles.categoryTitle}>Modelli ORIONORT</Text>
+                <Text style={styles.categoryDetail}>ORIONORT-lite · lite v2 · ORIONORT-APEX</Text>
+              </View>
+              <Ionicons name={activeCategory === "orionort" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
+            </Pressable>
+          </View>
+
+          {activeCategory ? (
+            <View style={styles.categoryHeading}>
+              <Text style={styles.categoryHeadingTitle}>
+                {activeCategory === "generators" ? "Generatori AI" : activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : activeAssistantFamily === "llama" ? "Llama" : "EuroLLM" : "Assistenti AI" : "Modelli ORIONORT"}
+              </Text>
+              <Text style={styles.categoryHeadingSubtitle}>
+                {activeCategory === "generators" ? "Strumenti di creazione immagini e video" : activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? "Scegli tra le varianti Qwen disponibili" : activeAssistantFamily === "llama" ? "Modello conversazionale di Meta" : activeAssistantFamily === "eurollm" ? "Modello linguistico europeo" : "Scegli una famiglia di assistenti" : "Modelli sviluppati nel progetto OrionORT"}
+              </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#A9A2E8" />
-          </Pressable>
+          ) : null}
 
-          <ApexDevelopmentCard />
+          {activeCategory === "assistants" ? (
+            <View style={styles.categoryList}>
+              <Pressable onPress={() => setActiveAssistantFamily((current) => current === "llama" ? null : "llama")} style={[styles.categoryCard, activeAssistantFamily === "llama" && styles.categoryCardActive]} accessibilityRole="button" accessibilityState={{ expanded: activeAssistantFamily === "llama" }}>
+                <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="hardware-chip-outline" size={19} color="#A9E4FF" /></View>
+                <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>Llama · Meta</Text><Text style={styles.categoryDetail}>Llama 3.2 1B Instruct</Text></View>
+                <Ionicons name={activeAssistantFamily === "llama" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
+              </Pressable>
+              <Pressable onPress={() => setActiveAssistantFamily((current) => current === "qwen" ? null : "qwen")} style={[styles.categoryCard, activeAssistantFamily === "qwen" && styles.categoryCardActive]} accessibilityRole="button" accessibilityState={{ expanded: activeAssistantFamily === "qwen" }}>
+                <View style={[styles.categoryIcon, styles.orionortCategoryIcon]}><Ionicons name="hardware-chip-outline" size={19} color="#D0C9FF" /></View>
+                <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>Qwen · Alibaba Cloud</Text><Text style={styles.categoryDetail}>Qwen3-4B-Instruct-2507 · Qwen3.5-9B</Text></View>
+                <Ionicons name={activeAssistantFamily === "qwen" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
+              </Pressable>
+              <Pressable onPress={() => setActiveAssistantFamily((current) => current === "eurollm" ? null : "eurollm")} style={[styles.categoryCard, activeAssistantFamily === "eurollm" && styles.categoryCardActive]} accessibilityRole="button" accessibilityState={{ expanded: activeAssistantFamily === "eurollm" }}>
+                <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="hardware-chip-outline" size={19} color="#A9E4FF" /></View>
+                <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>EuroLLM</Text><Text style={styles.categoryDetail}>EuroLLM-9B-Instruct</Text></View>
+                <Ionicons name={activeAssistantFamily === "eurollm" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
+              </Pressable>
+            </View>
+          ) : null}
 
-          <VersionComparisonPanel />
+          {activeCategory === "generators" ? (
+            <View style={styles.generatorNoticeCard}>
+              <View style={styles.generatorNoticeRow}>
+                <View style={styles.generatorNoticeIcon}><Ionicons name="images-outline" size={19} color="#FFD28B" /></View>
+                <View style={styles.categoryCopy}>
+                  <Text style={styles.categoryTitle}>Generatore immagini</Text>
+                  <Text style={styles.categoryDetail}>La pagina, i modelli e il runtime di generazione non sono presenti nel sorgente attualmente collegato.</Text>
+                </View>
+              </View>
+              <View style={styles.generatorNoticeRow}>
+                <View style={styles.generatorNoticeIcon}><Ionicons name="videocam-outline" size={19} color="#FFD28B" /></View>
+                <View style={styles.categoryCopy}>
+                  <Text style={styles.categoryTitle}>Generatore video</Text>
+                  <Text style={styles.categoryDetail}>Non disponibile in questa versione del codice.</Text>
+                </View>
+              </View>
+              <Text style={styles.generatorNoticeText}>Queste schede sono informative: non avviano generazioni né download. Non ho trovato implementazioni recuperabili nelle revisioni Git disponibili.</Text>
+            </View>
+          ) : null}
 
-          {LOCAL_MODELS.map((model) => {
+          {activeCategory === "assistants" ? (
+            <Pressable
+              onPress={() => router.push("/personal-assistants")}
+              style={styles.personalCard}
+              accessibilityRole="link"
+              accessibilityLabel="Apri Assistenti personali per importare un GGUF dal telefono"
+            >
+              <View style={styles.personalIcon}><Ionicons name="folder-open-outline" size={20} color="#D0CBFF" /></View>
+              <View style={styles.personalCopy}>
+                <Text style={styles.personalTitle}>Assistenti personali</Text>
+                <Text style={styles.personalText}>Carica dal telefono e usa i tuoi modelli. Sono accettati solo file GGUF.</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#A9A2E8" />
+            </Pressable>
+          ) : null}
+
+          {activeCategory === "orionort" ? <ApexDevelopmentCard /> : null}
+          {activeCategory === "orionort" ? <VersionComparisonPanel /> : null}
+
+          {visibleModels.map((model) => {
             const isInstalled = installed[model.id];
             const isDownloading = download?.modelId === model.id;
             const progress = download?.progress;
@@ -444,6 +566,15 @@ export default function AdditionalScreen() {
                       decisioni importanti. L’esecuzione richiede memoria oltre
                       ai 188 MiB del file; prestazioni e compatibilità non sono
                       state provate su telefono.
+                    </Text>
+                  </View>
+                ) : null}
+
+                {model.id === "orionort-apex" ? (
+                  <View style={[styles.infoBanner, styles.largeModelWarning]}>
+                    <Ionicons name="warning-outline" size={17} color="#F2C875" />
+                    <Text style={styles.infoText}>
+                      Prototipo SFT step 180: 3/6 gate interni superati nel runner PyTorch; i test semantici documentati su llama.cpp Q8_0 per identità e correzione del codice non hanno superato i controlli. Non è un agente generale né un interprete Python; non è validato per produzione e non ha accesso autonomo al web o a strumenti esterni. Verifica sempre ogni output, soprattutto il codice. Il GGUF FP16 è di circa 239 MB e richiede memoria aggiuntiva per runtime e contesto; prestazioni e compatibilità sui telefoni non sono state certificate.
                     </Text>
                   </View>
                 ) : null}
@@ -536,6 +667,23 @@ const styles = {
   personalCopy: { flex: 1 },
   personalTitle: { color: "#F0EEFF", fontSize: 13, fontWeight: "700" as const },
   personalText: { color: "#A8A5C0", fontSize: 10, lineHeight: 15, marginTop: 4 },
+  categoryList: { gap: 9 },
+  categoryCard: { flexDirection: "row" as const, alignItems: "center" as const, gap: 11, padding: 13, borderRadius: 18, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#111A29" },
+  categoryCardActive: { borderColor: "#615B9B", backgroundColor: "#19182C" },
+  categoryIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center" as const, justifyContent: "center" as const },
+  generatorCategoryIcon: { backgroundColor: "#3A2A1B" },
+  assistantCategoryIcon: { backgroundColor: "#1B3340" },
+  orionortCategoryIcon: { backgroundColor: "#292545" },
+  categoryCopy: { flex: 1 },
+  categoryTitle: { color: "#E9ECF4", fontSize: 13, fontWeight: "700" as const },
+  categoryDetail: { color: "#9BA6B8", fontSize: 10, lineHeight: 15, marginTop: 4 },
+  categoryHeading: { paddingTop: 4, paddingBottom: 1 },
+  categoryHeadingTitle: { color: "#F1F3F8", fontSize: 17, fontWeight: "700" as const },
+  categoryHeadingSubtitle: { color: "#8D98AB", fontSize: 11, lineHeight: 16, marginTop: 3 },
+  generatorNoticeCard: { gap: 13, padding: 15, borderRadius: 18, borderWidth: 1, borderColor: "#4B3A2D", backgroundColor: "#1E1A18" },
+  generatorNoticeRow: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 10 },
+  generatorNoticeIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#3A2A1B", alignItems: "center" as const, justifyContent: "center" as const },
+  generatorNoticeText: { color: "#C8BBAF", fontSize: 10, lineHeight: 15 },
   apexCard: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 11, padding: 14, borderRadius: 19, borderWidth: 1, borderColor: "#594276", backgroundColor: "#20192D" },
   apexIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#352746", borderWidth: 1, borderColor: "#685084", alignItems: "center" as const, justifyContent: "center" as const },
   apexCopy: { flex: 1 },
