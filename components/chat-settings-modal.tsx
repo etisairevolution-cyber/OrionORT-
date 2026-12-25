@@ -616,7 +616,7 @@ export function ChatSettingsModal({
                 <Ionicons name="cloud-outline" size={18} color="#C3C0FF" />
                 <View style={styles.legalLinkCopy}>
                   <Text style={styles.legalLinkTitle}>Modalità online</Text>
-                  <Text style={styles.legalLinkUrl}>Prossimamente</Text>
+                  <Text style={styles.legalLinkUrl}>Collega un provider API</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
               </Pressable>

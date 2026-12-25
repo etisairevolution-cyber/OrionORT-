@@ -295,14 +295,14 @@ export default function ReferencesScreen() {
               <Text style={styles.statLabel}>contesto standard upstream</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>4.096</Text>
+              <Text style={styles.statValue}>8.192</Text>
               <Text style={styles.statLabel}>contesto impostato nell’app</Text>
             </View>
           </View>
           <Text style={styles.paragraph}>
             Meta indica 128k token per il modello standard e 8k per i modelli
             quantizzati. L’integrazione OrionORT usa invece un contesto prudente
-            di <Text style={styles.strong}>4.096 token</Text>: il contesto
+            di <Text style={styles.strong}>8.192 token</Text>: il contesto
             upstream completo non è esposto nell’app.
           </Text>
           <Text style={styles.paragraph}>
@@ -323,7 +323,7 @@ export default function ReferencesScreen() {
             <Tag>Testo in / testo out</Tag>
             <Tag>GQA</Tag>
             <Tag>Q4_K_M</Tag>
-            <Tag>Contesto app · 4096</Tag>
+            <Tag>Contesto app · 8192</Tag>
           </View>
           <ExternalSourceLink
             label="Model card ufficiale Meta Llama 3.2"
@@ -360,7 +360,7 @@ export default function ReferencesScreen() {
               <Text style={styles.statLabel}>layer dichiarati</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>4.096</Text>
+              <Text style={styles.statValue}>8.192</Text>
               <Text style={styles.statLabel}>contesto impostato nell’app</Text>
             </View>
           </View>
@@ -374,8 +374,8 @@ export default function ReferencesScreen() {
           </Text>
           <Text style={styles.paragraph}>
             Il contesto nativo dichiarato da Qwen non è quello usato qui:
-            l’integrazione mobile limita il contesto a{" "}
-            <Text style={styles.strong}>4.096 token</Text> per contenere la
+            l’integrazione mobile usa un contesto di{" "}
+            <Text style={styles.strong}>8.192 token</Text> per contenere la
             memoria. Il file ricevuto è mantenuto byte per byte; OrionORT non ne
             ha modificato i pesi e non ha eseguito fine-tuning.
           </Text>
@@ -404,7 +404,7 @@ export default function ReferencesScreen() {
             <Tag>GGUF v3</Tag>
             <Tag>Q4_K_M</Tag>
             <Tag>Apache 2.0</Tag>
-            <Tag>Contesto app · 4096</Tag>
+            <Tag>Contesto app · 8192</Tag>
           </View>
           <ExternalSourceLink
             label="Scheda ufficiale Qwen3-4B-Instruct-2507"
@@ -442,7 +442,8 @@ export default function ReferencesScreen() {
           <Text style={styles.paragraph}>
             Il contesto upstream è 262.144 token ed è dichiarato estendibile fino
             a 1.010.000 con scaling YaRN. Questi massimi non sono quelli usati
-            dall’app, che limita la finestra a 4.096 token.
+            dall’app, che imposta una finestra di 8.192 token per contenere la
+            memoria del runtime.
           </Text>
           <View style={styles.statRow}>
             <View style={styles.stat}>
@@ -454,7 +455,7 @@ export default function ReferencesScreen() {
               <Text style={styles.statLabel}>contesto upstream dichiarato</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>4.096</Text>
+              <Text style={styles.statValue}>8.192</Text>
               <Text style={styles.statLabel}>contesto impostato nell’app</Text>
             </View>
           </View>
@@ -500,7 +501,7 @@ export default function ReferencesScreen() {
             <Tag>GGUF v3</Tag>
             <Tag>Q3_K_M</Tag>
             <Tag>Solo testo nell’app</Tag>
-            <Tag>Contesto app · 4096</Tag>
+            <Tag>Contesto app · 8192</Tag>
           </View>
           <ExternalSourceLink
             label="Scheda upstream Qwen3.5-9B"

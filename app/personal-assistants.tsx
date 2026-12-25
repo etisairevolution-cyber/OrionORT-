@@ -83,9 +83,6 @@ export default function PersonalAssistantsScreen() {
       });
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
-      if (!/\.gguf$/i.test(asset.name)) {
-        throw new Error("Formato non supportato: seleziona esclusivamente un file .gguf.");
-      }
       setBusy(true);
       const assistant = await importPersonalAssistant(asset.uri, asset.name, asset.size);
       await refresh();
@@ -156,7 +153,7 @@ export default function PersonalAssistantsScreen() {
             <View style={styles.heroIcon}><Ionicons name="folder-open-outline" size={23} color="#D4CFFF" /></View>
             <Text style={styles.heroTitle}>Il tuo modello, dal tuo dispositivo.</Text>
             <Text style={styles.heroText}>Importa i pesi di un modello compatibile direttamente dai file del telefono e scegli quale usare nella chat locale.</Text>
-            <View style={styles.formatPill}><Ionicons name="document-text-outline" size={14} color="#79E0BD" /><Text style={styles.formatText}>Formato accettato: solo .GGUF</Text></View>
+            <View style={styles.formatPill}><Ionicons name="document-text-outline" size={14} color="#79E0BD" /><Text style={styles.formatText}>Solo GGUF · firma del file verificata</Text></View>
           </View>
 
           <View style={styles.privacyCard}>

@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
 
+import { hasGgufMagic, normalizeGgufFileName } from "./gguf-format";
+
 export interface PersonalAssistant {
   id: string;
   name: string;
@@ -78,13 +80,26 @@ export async function importPersonalAssistant(
   originalFileName: string,
   expectedBytes?: number | null,
 ): Promise<PersonalAssistant> {
-  if (!/\.gguf$/i.test(originalFileName.trim())) {
-    throw new Error("Assistenti personali accetta solo file con estensione .gguf.");
-  }
   if (!PERSONAL_DIRECTORY) {
     throw new Error("La memoria locale privata non è disponibile su questo dispositivo.");
   }
   if (!sourceUri) throw new Error("Il file selezionato non è accessibile.");
+
+  let header: string;
+  try {
+    header = await FileSystem.readAsStringAsync(sourceUri, {
+      encoding: "utf8",
+      position: 0,
+      length: 4,
+    });
+  } catch {
+    throw new Error("Non riesco a leggere il file selezionato. Scarica il GGUF sul telefono e riprova.");
+  }
+  if (!hasGgufMagic(header)) {
+    throw new Error("Il file selezionato non contiene la firma GGUF. Scegli il file GGUF completo, non un .bin, .pt o archivio.");
+  }
+  const storedFileName = normalizeGgufFileName(originalFileName);
+
   const folderInfo = await FileSystem.getInfoAsync(PERSONAL_DIRECTORY);
   if (!folderInfo.exists) {
     await FileSystem.makeDirectoryAsync(PERSONAL_DIRECTORY, { intermediates: true });
@@ -103,8 +118,8 @@ export async function importPersonalAssistant(
 
     const assistant: PersonalAssistant = {
       id,
-      name: originalFileName.replace(/\.gguf$/i, "").trim() || "Modello personale",
-      originalFileName,
+      name: storedFileName.replace(/\.gguf$/i, "").trim() || "Modello personale",
+      originalFileName: storedFileName,
       uri,
       bytes,
       importedAt: Date.now(),

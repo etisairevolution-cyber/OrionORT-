@@ -907,7 +907,7 @@ export default function HomeScreen() {
       const response = await session.complete(
         builtContext.messages,
         {
-          maxTokens: builtContext.maxOutputTokens,
+          maxTokens: -1,
           temperature: CHAT_RUNTIME_SETTINGS.temperature,
           topP: CHAT_RUNTIME_SETTINGS.topP,
         },
@@ -1377,7 +1377,6 @@ export default function HomeScreen() {
               placeholderTextColor="#758097"
               style={styles.input}
               multiline
-              maxLength={12000}
               editable={!isGenerating && !memoryBusy && !voiceBusy}
               returnKeyType="send"
               blurOnSubmit

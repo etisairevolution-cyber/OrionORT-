@@ -56,6 +56,7 @@ export default function OnlineModeScreen() {
   const [apiKey, setApiKey] = useState("");
   const [models, setModels] = useState<APIModel[]>([]);
   const [modelId, setModelId] = useState("");
+  const [selectedModelOutputLimit, setSelectedModelOutputLimit] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingModels, setLoadingModels] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -125,6 +126,7 @@ export default function OnlineModeScreen() {
     setApiKey("");
     setModels([]);
     setModelId("");
+    setSelectedModelOutputLimit(null);
     setStage("connect");
   };
 
@@ -137,6 +139,7 @@ export default function OnlineModeScreen() {
     setApiKey((await getOnlineAPIKey(connection.id)) ?? "");
     setModels([]);
     setModelId(connection.modelId);
+    setSelectedModelOutputLimit(connection.maxOutputTokens ?? null);
     setStage("connect");
   };
 
@@ -145,11 +148,13 @@ export default function OnlineModeScreen() {
     setScreenError("");
     setModels([]);
     setModelId("");
+    setSelectedModelOutputLimit(null);
     try {
       const result = await fetchProviderModels(provider, apiKey, baseUrl);
       if (!result.length) throw new Error("Il provider non ha restituito modelli utilizzabili con questa API.");
       setModels(result);
       setModelId(result[0].id);
+      setSelectedModelOutputLimit(result[0].maxOutputTokens ?? null);
     } catch (error) {
       setScreenError(errorText(error));
     } finally {
@@ -167,6 +172,7 @@ export default function OnlineModeScreen() {
       label: label.trim() || providerInfo.label,
       ...(provider === "gemini" || provider === "anthropic" ? {} : { baseUrl: baseUrl.trim() }),
       modelId,
+      ...(selectedModelOutputLimit !== null ? { maxOutputTokens: selectedModelOutputLimit } : {}),
       createdAt: Date.now(),
     };
     try {
@@ -340,7 +346,7 @@ export default function OnlineModeScreen() {
             <Text style={styles.formHeading}>Seleziona il provider</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.providerList}>
               {ONLINE_PROVIDERS.map((item) => (
-                <Pressable key={item.id} onPress={() => { setProvider(item.id); setBaseUrl(item.defaultBaseUrl ?? ""); setModels([]); setModelId(""); setScreenError(""); }} style={[styles.providerChip, provider === item.id && styles.providerChipSelected]} accessibilityRole="radio" accessibilityState={{ selected: provider === item.id }}>
+                <Pressable key={item.id} onPress={() => { setProvider(item.id); setBaseUrl(item.defaultBaseUrl ?? ""); setModels([]); setModelId(""); setSelectedModelOutputLimit(null); setScreenError(""); }} style={[styles.providerChip, provider === item.id && styles.providerChipSelected]} accessibilityRole="radio" accessibilityState={{ selected: provider === item.id }}>
                   <Text style={[styles.providerChipText, provider === item.id && styles.providerChipTextSelected]}>{item.label}</Text>
                 </Pressable>
               ))}
@@ -368,7 +374,7 @@ export default function OnlineModeScreen() {
                   <Text style={styles.fieldLabel}>Modello per la chat</Text>
                   <View style={styles.modelList}>
                     {models.slice(0, 100).map((model) => (
-                      <Pressable key={model.id} onPress={() => setModelId(model.id)} style={[styles.modelChoice, modelId === model.id && styles.modelChoiceSelected]} accessibilityRole="radio" accessibilityState={{ selected: modelId === model.id }}>
+                      <Pressable key={model.id} onPress={() => { setModelId(model.id); setSelectedModelOutputLimit(model.maxOutputTokens ?? null); }} style={[styles.modelChoice, modelId === model.id && styles.modelChoiceSelected]} accessibilityRole="radio" accessibilityState={{ selected: modelId === model.id }}>
                         <View style={styles.modelCopy}><Text style={styles.modelLabel} numberOfLines={1}>{model.label}</Text><Text style={styles.modelId} numberOfLines={1}>{model.id}</Text></View>
                         <Ionicons name={modelId === model.id ? "radio-button-on" : "radio-button-off"} size={20} color={modelId === model.id ? "#BDB8FF" : "#6E7890"} />
                       </Pressable>
@@ -412,7 +418,7 @@ export default function OnlineModeScreen() {
             {screenError ? <Text style={styles.chatError}>{screenError}</Text> : null}
             <View style={[styles.composerArea, { paddingBottom: Math.max(insets.bottom, 10) }]}>
               <View style={styles.composer}>
-                <TextInput value={chatInput} onChangeText={setChatInput} placeholder="Scrivi un messaggio…" placeholderTextColor="#758097" style={styles.chatInput} multiline maxLength={12000} editable={!chatBusy} onSubmitEditing={() => void sendOnlineMessage()} />
+                <TextInput value={chatInput} onChangeText={setChatInput} placeholder="Scrivi un messaggio…" placeholderTextColor="#758097" style={styles.chatInput} multiline editable={!chatBusy} onSubmitEditing={() => void sendOnlineMessage()} />
                 <Pressable onPress={() => void sendOnlineMessage()} disabled={chatBusy || !chatInput.trim()} style={[styles.sendButton, (chatBusy || !chatInput.trim()) && styles.disabledSend]} accessibilityRole="button" accessibilityLabel="Invia messaggio all’API">
                   {chatBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="arrow-up" size={20} color="#FFFFFF" />}
                 </Pressable>
