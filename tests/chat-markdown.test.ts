@@ -22,6 +22,16 @@ describe("chat markdown", () => {
     ]);
   });
 
+  it("keeps code in a code block even when the model never closes the fence", () => {
+    const blocks = parseMarkdownBlocks("Ecco lo script:\n\n```python\nprint('ciao')\nx = 1");
+    expect(blocks).toContainEqual({ type: "code", language: "python", text: "print('ciao')\nx = 1" });
+  });
+
+  it("keeps inline-start code on the fence line inside a code block", () => {
+    const blocks = parseMarkdownBlocks("```python print('ciao')");
+    expect(blocks[0]).toEqual({ type: "code", language: "python", text: "print('ciao')" });
+  });
+
   it("returns readable copy text without markdown markers and preserves code", () => {
     expect(markdownToPlainText("**Ciao** *mondo*\n\n- uno\n- `due`\n\n```js\nconst x = 1;\n```"))
       .toBe("Ciao mondo\n\n• uno\n• due\n\nconst x = 1;");

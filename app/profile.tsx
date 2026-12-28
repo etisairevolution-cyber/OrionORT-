@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,8 +11,18 @@ import {
   type AppRelease,
 } from "@/lib/app-releases";
 import { cleanupStaleModelPartials } from "@/lib/model-download";
+import { useLanguage } from "@/lib/i18n";
+import {
+  CREDITS_STORAGE_KEY,
+  DAILY_CREDIT_LIMIT,
+  MONTHLY_CREDIT_LIMIT,
+  getCreditBalance,
+  restoreCreditUsage,
+  type CreditUsageState,
+} from "@/lib/credits";
 
 function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   return (
     <View style={styles.announcementCard}>
@@ -20,15 +31,15 @@ function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
         style={styles.announcementHeader}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`Annunci versione ${release.version}: ${expanded ? "nascondi dettagli" : "mostra dettagli"}`}
+        accessibilityLabel={`${t("profile.announceLabel")} ${release.version}: ${expanded ? t("profile.hideDetails") : t("profile.showDetails")}`}
       >
         <View style={styles.announcementIcon}>
           <Ionicons name="megaphone-outline" size={17} color="#C3C0FF" />
         </View>
         <View style={styles.announcementCopy}>
           <Text style={styles.announcementVersion}>
-            Versione {release.version}
-            {release.version === APP_VERSION ? " · attuale" : ""}
+            {t("profile.versionLabel")} {release.version}
+            {release.version === APP_VERSION ? ` · ${t("profile.current")}` : ""}
           </Text>
           <Text style={styles.announcementHeadline} numberOfLines={expanded ? undefined : 2}>
             {release.headline}
@@ -57,17 +68,27 @@ function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { t, appLocale } = useLanguage();
+  const [creditUsage, setCreditUsage] = useState<CreditUsageState>(() => restoreCreditUsage(null));
+  useEffect(() => {
+    let active = true;
+    void AsyncStorage.getItem(CREDITS_STORAGE_KEY)
+      .then((saved) => { if (active) setCreditUsage(restoreCreditUsage(saved)); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  const balance = getCreditBalance(creditUsage);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityLabel="Indietro">
+          <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityLabel={t("profile.back")}>
             <Ionicons name="arrow-back" size={20} color="#E7EAF4" />
           </Pressable>
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>DISPOSITIVO · NESSUN ACCOUNT</Text>
-            <Text style={styles.title}>Profilo</Text>
+            <Text style={styles.eyebrow}>{t("profile.eyebrow")}</Text>
+            <Text style={styles.title}>{t("profile.title")}</Text>
           </View>
           <View style={styles.avatar}>
             <Ionicons name="person-outline" size={20} color="#C3C0FF" />
@@ -81,61 +102,76 @@ export default function ProfileScreen() {
                 <Ionicons name="phone-portrait-outline" size={22} color="#C3C0FF" />
               </View>
               <View style={styles.accountCopy}>
-                <Text style={styles.accountName}>OrionORT su questo telefono</Text>
-                <Text style={styles.accountEmail}>Versione {APP_VERSION} · nessun accesso richiesto</Text>
+                <Text style={styles.accountName}>{t("profile.accountName")}</Text>
+                <Text style={styles.accountEmail}>{t("profile.versionLabel")} {APP_VERSION} · {t("profile.accountEmail")}</Text>
               </View>
               <View style={styles.signedInPill}>
                 <View style={styles.onlineDot} />
-                <Text style={styles.signedInText}>Locale</Text>
+                <Text style={styles.signedInText}>{t("profile.local")}</Text>
               </View>
             </View>
-            <Text style={styles.accountFootnote}>
-              Non esiste più l’accesso con Google o e-mail: chat, modelli, memoria e
-              conversazioni restano solo su questo dispositivo. La ricerca sul web usa
-              il servizio collegato all’app, senza account.
-            </Text>
+<Text style={styles.accountFootnote}>{t("profile.accountFootnote")}</Text>
           </View>
 
-          <Text style={styles.sectionLabel}>ANNUNCI</Text>
-          <Text style={styles.announcementsIntro}>
-            Novità principali di ogni versione. Tocca una scheda e poi “&gt;” per i dettagli.
-          </Text>
+          <Text style={styles.sectionLabel}>{t("profile.announcements")}</Text>
+<Text style={styles.announcementsIntro}>{t("profile.announcementsIntro")}</Text>
           {APP_RELEASES.map((release) => (
             <ReleaseAnnouncementCard key={release.version} release={release} />
           ))}
 
-          <Text style={styles.sectionLabel}>PRIVACY E MEMORIA</Text>
+          <Text style={styles.sectionLabel}>{t("profile.privacyMemory")}</Text>
           <Pressable onPress={() => router.push("/ai-memory")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="bulb-outline" size={18} color="#C3C0FF" /></View>
-            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Memoria AI</Text><Text style={styles.linkSubtitle}>Identità, note e personalità · locale e API</Text></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.aiMemory")}</Text><Text style={styles.linkSubtitle}>{t("profile.aiMemorySub")}</Text></View>
+            <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+          </Pressable>
+          <Pressable onPress={() => router.push("/credits")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Ionicons name="wallet-outline" size={18} color="#F2C875" /></View>
+            <View style={styles.linkCopy}>
+              <Text style={styles.linkTitle}>{t("profile.credits")}</Text>
+              <Text style={styles.linkSubtitle}>{t("profile.creditsSub", { remaining: balance.remainingToday, daily: DAILY_CREDIT_LIMIT, monthly: MONTHLY_CREDIT_LIMIT })}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+          </Pressable>
+          <Pressable onPress={() => router.push("/language")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Text style={{ fontSize: 18 }}>{appLocale.flag}</Text></View>
+            <View style={styles.linkCopy}>
+              <Text style={styles.linkTitle}>{t("profile.language")}</Text>
+              <Text style={styles.linkSubtitle}>{t("profile.languageSub", { language: appLocale.englishName })}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+          </Pressable>
+          <Pressable onPress={() => router.push("/backup")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Ionicons name="swap-horizontal-outline" size={18} color="#55D6AC" /></View>
+            <View style={styles.linkCopy}>
+              <Text style={styles.linkTitle}>{t("profile.backup")}</Text>
+              <Text style={styles.linkSubtitle}>{t("profile.backupSub")}</Text>
+            </View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
 
-          <Text style={styles.sectionLabel}>ALTRE FUNZIONI</Text>
+          <Text style={styles.sectionLabel}>{t("profile.otherFeatures")}</Text>
           <Pressable onPress={() => router.push("/additional")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="download-outline" size={18} color="#55D6AC" /></View>
-            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Aggiuntive</Text><Text style={styles.linkSubtitle}>Scarica e gestisci i modelli locali</Text></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.additional")}</Text><Text style={styles.linkSubtitle}>{t("profile.additionalSub")}</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
           <Pressable onPress={() => router.push("/online")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="cloud-outline" size={18} color="#C3C0FF" /></View>
-            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Modalità online</Text><Text style={styles.linkSubtitle}>Collega un provider API</Text></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.online")}</Text><Text style={styles.linkSubtitle}>{t("profile.onlineSub")}</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
           <Pressable
             onPress={() => void cleanupStaleModelPartials()}
             style={styles.linkCard}
-            accessibilityLabel="Libera lo spazio dei download parziali dei modelli già installati"
+            accessibilityLabel={t("profile.freeSpaceLabel")}
           >
             <View style={styles.linkIcon}><Ionicons name="trash-outline" size={18} color="#F2C875" /></View>
-            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Libera spazio modelli</Text><Text style={styles.linkSubtitle}>Rimuove le copie parziali duplicate dei download</Text></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.freeSpace")}</Text><Text style={styles.linkSubtitle}>{t("profile.freeSpaceSub")}</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
 
-          <Text style={styles.offlineNote}>
-            Senza account OrionORT funziona comunque offline con un modello installato:
-            conversazioni e modelli non lasciano mai questo telefono.
-          </Text>
+<Text style={styles.offlineNote}>{t("profile.offlineNote")}</Text>
         </ScrollView>
       </View>
     </SafeAreaView>

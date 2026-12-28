@@ -10,9 +10,24 @@ export interface AppRelease {
   highlights: string[];
 }
 
-export const APP_VERSION = "1.0.8";
+export const APP_VERSION = "1.0.9";
 
 export const APP_RELEASES: readonly AppRelease[] = [
+  {
+    version: "1.0.9",
+    date: "Dicembre 2026",
+    headline:
+      "Sezione Modelli ORIONORT in revisione di sicurezza, codice in blocchi copiabili, barra minimalista, un solo sfondo, crediti intelligenti, 25 lingue e backup via cavo.",
+    highlights: [
+      "Sicurezza: toccando “Modelli ORIONORT” la sezione resta bloccata con un avviso di revisione avanzata della sicurezza. Nessun modello viene scaricato da quella sezione finché la revisione non è completata.",
+      "Codice corretto: gli script ora finiscono sempre in un blocco di codice con pulsante Copia, anche quando il modello non chiude il blocco Markdown.",
+      "Barra di scrittura minimalista e rotonda: pillola unica, alta quanto i tasti, allineata alla tastiera, in stile WhatsApp.",
+      "Un unico sfondo per tutta l'app: rimossa la foto separata per l'area chat; un solo colore o una sola foto coprono header, chat e barra senza blocchi. Le vecchie impostazioni vengono migrate da sole.",
+      "Crediti intelligenti nel Profilo: 50 crediti al giorno, massimo 1500 al mese. Il consumo dipende dal canale (locale/API) e dalla lunghezza di domanda e risposta; a esaurimento l'app avvisa invece di inviare.",
+      "Lingua con 25 lingue: alla prima apertura l'app appare in inglese; nel Profilo la scheda Lingua (>) apre la pagina con bandiere e nomi, e il modello risponde nella lingua scelta.",
+      "Backup via cavo USB-C: nel Profilo, pagina Backup con immagine del cavo; collegando i due telefoni e premendo “Avvia backup” su entrambi si trasferiscono chat e dati (memoria, aspetto, modello e crediti).",
+    ],
+  },
   {
     version: "1.0.8",
     date: "Dicembre 2026",

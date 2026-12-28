@@ -29,6 +29,7 @@ import {
   type ModelDownloadProgress,
   removeLocalModel,
 } from "@/lib/model-download";
+import { useLanguage } from "@/lib/i18n";
 
 const initialInstalled: Record<LocalModelId, boolean> = {
   llama: false,
@@ -251,6 +252,7 @@ function VersionComparisonPanel() {
 
 export default function AdditionalScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [installed, setInstalled] = useState<Record<LocalModelId, boolean>>(initialInstalled);
   const [selectedModel, setSelectedModel] = useState<LocalModelId>(DEFAULT_LOCAL_MODEL_ID);
   const [download, setDownload] = useState<DownloadState>(null);
@@ -259,6 +261,7 @@ export default function AdditionalScreen() {
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(Platform.OS !== "web");
   const [activeCategory, setActiveCategory] = useState<AdditionalCategory | null>(null);
+  const [securityNoticeVisible, setSecurityNoticeVisible] = useState(false);
   const [activeAssistantFamily, setActiveAssistantFamily] = useState<AssistantFamily | null>(null);
 
   const refresh = useCallback(async () => {
@@ -349,7 +352,7 @@ export default function AdditionalScreen() {
 
   const visibleModels = LOCAL_MODELS.filter((model) =>
     activeCategory === "orionort"
-      ? ORIONORT_MODEL_IDS.has(model.id)
+      ? false
       : activeCategory === "assistants" && activeAssistantFamily
         ? ASSISTANT_MODEL_IDS_BY_FAMILY[activeAssistantFamily].has(model.id)
         : false,
@@ -429,19 +432,32 @@ export default function AdditionalScreen() {
               <Ionicons name={activeCategory === "assistants" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
             </Pressable>
             <Pressable
-              onPress={() => setActiveCategory((current) => current === "orionort" ? null : "orionort")}
-              style={[styles.categoryCard, activeCategory === "orionort" && styles.categoryCardActive]}
+              onPress={() => setSecurityNoticeVisible((value) => !value)}
+              style={[styles.categoryCard, securityNoticeVisible && styles.categoryCardActive]}
               accessibilityRole="button"
-              accessibilityState={{ expanded: activeCategory === "orionort" }}
+              accessibilityState={{ expanded: securityNoticeVisible }}
+              accessibilityLabel={t("security.badge")}
             >
               <View style={[styles.categoryIcon, styles.orionortCategoryIcon]}><Ionicons name="planet-outline" size={20} color="#D0C9FF" /></View>
               <View style={styles.categoryCopy}>
                 <Text style={styles.categoryTitle}>Modelli ORIONORT</Text>
-                <Text style={styles.categoryDetail}>ORIONORT-lite · lite v2 · ORIONORT-APEX</Text>
+                <Text style={styles.categoryDetail}>{t("orionort.lockedDetail")}</Text>
               </View>
-              <Ionicons name={activeCategory === "orionort" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
+              <Ionicons name={securityNoticeVisible ? "lock-closed" : "lock-closed-outline"} size={18} color="#F2C875" />
             </Pressable>
           </View>
+
+          {securityNoticeVisible ? (
+            <View style={styles.securityNoticeCard} accessibilityRole="alert">
+              <View style={styles.securityNoticeIcon}>
+                <Ionicons name="shield-checkmark-outline" size={22} color="#F2C875" />
+              </View>
+              <Text style={styles.securityNoticeBadge}>{t("security.badge").toUpperCase()}</Text>
+              <Text style={styles.securityNoticeTitle}>{t("security.title")}</Text>
+              <Text style={styles.securityNoticeBody}>{t("security.body")}</Text>
+              <Text style={styles.securityNoticeRetry}>{t("security.retry")}</Text>
+            </View>
+          ) : null}
 
           {activeCategory ? (
             <View style={styles.categoryHeading}>
@@ -509,9 +525,6 @@ export default function AdditionalScreen() {
               <Ionicons name="chevron-forward" size={18} color="#A9A2E8" />
             </Pressable>
           ) : null}
-
-          {activeCategory === "orionort" ? <ApexDevelopmentCard /> : null}
-          {activeCategory === "orionort" ? <VersionComparisonPanel /> : null}
 
           {visibleModels.map((model) => {
             const isInstalled = installed[model.id];
@@ -691,6 +704,12 @@ const styles = {
   apexTitle: { color: "#F1E8FF", fontSize: 12, fontWeight: "800" as const },
   apexBadge: { color: "#E2C5FF", fontSize: 9, fontWeight: "800" as const, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: "#48335E" },
   apexText: { color: "#C3B4D0", fontSize: 10, lineHeight: 15, marginTop: 6 },
+  securityNoticeCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: "#5C4A2A", backgroundColor: "#1D180E", alignItems: "center" as const },
+  securityNoticeIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#33270F", alignItems: "center" as const, justifyContent: "center" as const },
+  securityNoticeBadge: { color: "#F2C875", fontSize: 9, fontWeight: "800" as const, letterSpacing: 1.2, marginTop: 12, textAlign: "center" as const },
+  securityNoticeTitle: { color: "#F1E8D8", fontSize: 16, fontWeight: "700" as const, marginTop: 6, textAlign: "center" as const },
+  securityNoticeBody: { color: "#D8C9A8", fontSize: 12, lineHeight: 18, marginTop: 8, textAlign: "center" as const },
+  securityNoticeRetry: { color: "#AFA284", fontSize: 11, lineHeight: 16, marginTop: 8, textAlign: "center" as const },
   largeModelWarning: { marginTop: 12 },
   errorBanner: { color: "#FFADB5", fontSize: 12, lineHeight: 17, padding: 12, borderRadius: 12, backgroundColor: "#321A24" },
   successBanner: { color: "#76E1BB", fontSize: 12, lineHeight: 17, padding: 12, borderRadius: 12, backgroundColor: "#142E29" },

@@ -33,7 +33,7 @@ const styles = {
   button: {
     width: 40,
     height: 40,
-    borderRadius: 14,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: "#344158",
     backgroundColor: "#1A2434",

@@ -17,8 +17,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
-  APP_BACKGROUND_PRESETS,
-  CHAT_BACKGROUND_PRESETS,
+  BACKGROUND_PRESETS,
   type ChatAppearance,
   type ChatAppearanceField,
   type ChatColorPreset,
@@ -478,95 +477,19 @@ export function ChatSettingsModal({
                   </Text>
                 </View>
                 <Text style={styles.appearanceDescription}>
-                  Scegli quale modello locale usare. La selezione viene
-                  ricordata su questo dispositivo.
-                </Text>
-                <View style={styles.modelChoices}>
-                  {[...LOCAL_MODELS, getLocalModelOption("personal")].map((model) => {
-                    const selected = model.id === modelId;
-                    const installed = installedModels[model.id];
-                    const disabled = modelLoading || !installed;
-                    return (
-                      <Pressable
-                        key={model.id}
-                        onPress={() => {
-                          if (installed) onChangeModel(model.id);
-                        }}
-                        disabled={disabled}
-                        style={({ pressed }) => [
-                          styles.modelChoice,
-                          selected && styles.modelChoiceSelected,
-                          disabled && styles.modelChoiceDisabled,
-                          pressed && !disabled && styles.pressed,
-                        ]}
-                        accessibilityRole="radio"
-                        accessibilityState={{
-                          selected,
-                          disabled,
-                        }}
-                      >
-                        <View style={styles.modelChoiceCopy}>
-                          <Text style={styles.modelChoiceTitle}>
-                            {model.label}
-                          </Text>
-                          <Text style={styles.modelChoiceDetail}>
-                            {installed
-                              ? model.detail
-                              : `${model.detail} · Scarica in Aggiuntive`}
-                          </Text>
-                        </View>
-                        <Ionicons
-                          name={
-                            selected ? "radio-button-on" : "radio-button-off"
-                          }
-                          size={20}
-                          color={selected ? "#A6A5F4" : "#68758A"}
-                        />
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                {modelLoading && (
-                  <Text style={styles.modelLoading}>
-                    Caricamento del modello selezionato…
-                  </Text>
-                )}
-              </View>
-
-              <View style={styles.appearanceCard}>
-                <View style={styles.appearanceHeading}>
-                  <Ionicons
-                    name="color-palette-outline"
-                    size={19}
-                    color="#A6A5F4"
-                  />
-                  <Text style={styles.appearanceTitle}>
-                    Personalizza sfondi
-                  </Text>
-                </View>
-                <Text style={styles.appearanceDescription}>
-                  Scegli colori o foto dalla libreria. Ogni immagine viene
-                  copiata nello spazio privato del telefono e deve pesare al
-                  massimo 10 MB.
+                  Un unico sfondo per tutta l’app: colore o foto coprono
+                  l’intera schermata, senza blocchi separati. Ogni immagine
+                  viene copiata nello spazio privato del telefono e deve
+                  pesare al massimo 10 MB.
                 </Text>
                 <BackgroundImageControl
-                  label="Foto per lo sfondo app"
-                  uri={appearance.appBackgroundImageUri}
-                  busy={backgroundBusy === "appBackgroundImageUri"}
-                  onPick={() => void pickBackground("appBackgroundImageUri")}
+                  label="Foto di sfondo"
+                  uri={appearance.backgroundImageUri}
+                  busy={backgroundBusy === "backgroundImageUri"}
+                  onPick={() => void pickBackground("backgroundImageUri")}
                   onClear={() => {
                     setBackgroundError("");
-                    onChangeAppearance("appBackgroundImageUri", null);
-                  }}
-                />
-                <BackgroundImageControl
-                  label="Foto per l’area chat"
-                  uri={appearance.chatBackgroundImageUri}
-                  busy={backgroundBusy === "chatBackgroundImageUri"}
-                  onPick={() => void pickBackground("chatBackgroundImageUri")}
-                  onClear={() => {
-                    setBackgroundError("");
-                    onChangeAppearance("chatBackgroundImageUri", null);
+                    onChangeAppearance("backgroundImageUri", null);
                   }}
                 />
                 {!!backgroundError && (
@@ -575,19 +498,11 @@ export function ChatSettingsModal({
                   </Text>
                 )}
                 <AppearancePalette
-                  label="Sfondo app"
-                  options={APP_BACKGROUND_PRESETS}
-                  selectedColor={appearance.appBackground}
+                  label="Sfondo"
+                  options={BACKGROUND_PRESETS}
+                  selectedColor={appearance.background}
                   onSelect={(color) =>
-                    onChangeAppearance("appBackground", color)
-                  }
-                />
-                <AppearancePalette
-                  label="Sfondo area chat"
-                  options={CHAT_BACKGROUND_PRESETS}
-                  selectedColor={appearance.chatBackground}
-                  onSelect={(color) =>
-                    onChangeAppearance("chatBackground", color)
+                    onChangeAppearance("background", color)
                   }
                 />
               </View>

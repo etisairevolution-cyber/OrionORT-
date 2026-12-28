@@ -69,7 +69,14 @@ export function ChatMessageBubble({
               <Text style={styles.codeCopyText}>{copiedTarget === target ? "Copiato" : "Copia codice"}</Text>
             </Pressable>
           </View>
-          <Text selectable style={styles.codeText}>{block.text}</Text>
+          <ScrollView
+            horizontal
+            nestedScrollEnabled
+            showsHorizontalScrollIndicator
+            style={styles.codeScroll}
+          >
+            <Text selectable style={styles.codeText}>{block.text}</Text>
+          </ScrollView>
         </View>
       );
     }
@@ -302,6 +309,7 @@ const styles = {
     lineHeight: 18,
     padding: 12,
   },
+  codeScroll: { maxHeight: 340 },
   messageActions: {
     flexDirection: "row" as const,
     alignItems: "center" as const,

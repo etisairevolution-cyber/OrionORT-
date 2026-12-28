@@ -52,11 +52,22 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
     }
 
     const fence = line.match(/^\s*```\s*([^\s`]*)?.*$/);
+    // Bug fix: alcuni modelli aprono il fence con ```linguaggio ma non lo
+    // chiudono mai, oppure scrivono ```codice sulla stessa riga. In entrambi
+    // i casi il codice deve finire in un blocco copiabile, non nel testo.
+    if (fence && !fence[0].includes("```\n") && line.replace(/^\s*```/, "").trim() && !line.trim().startsWith("```\n")) {
+      const rest = line.replace(/^\s*```\s*([^\s`]*)?/, "");
+      if (rest.trim()) {
+        blocks.push({ type: "code", language: fence[1] ?? "", text: rest.trim() });
+        index += 1;
+        continue;
+      }
+    }
     if (fence) {
       const language = fence[1] ?? "";
       const code: string[] = [];
       index += 1;
-      while (index < lines.length && !/^\s*```\s*$/.test(lines[index] ?? "")) {
+      while (index < lines.length && !/^\s*```\s*[^\s`]*\s*$/.test(lines[index] ?? "")) {
         code.push(lines[index] ?? "");
         index += 1;
       }
