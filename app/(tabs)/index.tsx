@@ -40,7 +40,7 @@ import {
   buildPromptWithinContext,
   prepareBackgroundCompression,
 } from "@/lib/chat-context";
-import { isNearChatBottom } from "@/lib/chat-scroll";
+import { getChatBottomScrollOffset, isNearChatBottom } from "@/lib/chat-scroll";
 import { deleteChatBackgroundImage } from "@/lib/chat-backgrounds";
 import {
   AI_MEMORY_STORAGE_KEY,
@@ -146,6 +146,8 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<FlatList<ChatMessage> | null>(null);
   const autoScrollEnabledRef = useRef(true);
+  const scrollContentSizeRef = useRef({ width: 0, height: 0 });
+  const scrollViewportSizeRef = useRef({ width: 0, height: 0 });
   const modelRef = useRef<LocalModelSession | null>(null);
   const changeModelRef = useRef<(modelId: LocalModelId) => void>(() => undefined);
   const reloadModelRef = useRef<() => void>(() => undefined);
@@ -311,7 +313,14 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (autoScrollEnabledRef.current) {
-      scrollRef.current?.scrollToOffset({ offset: 0, animated: true });
+      // I messaggi sono in ordine cronologico e la lista NON e invertita:
+      // l'ultimo messaggio sta in fondo, quindi si scorre all'offset massimo.
+      const scrollHeight = scrollContentSizeRef.current.height;
+      const viewportHeight = scrollViewportSizeRef.current.height;
+      scrollRef.current?.scrollToOffset({
+        offset: getChatBottomScrollOffset(scrollHeight, viewportHeight),
+        animated: true,
+      });
     }
   }, [messages, isGenerating]);
 
@@ -1181,7 +1190,6 @@ export default function HomeScreen() {
               style={styles.messagesScroll}
               contentContainerStyle={styles.messagesContent}
               data={messages}
-              inverted
               keyExtractor={(message) => message.id}
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={16}
@@ -1189,6 +1197,12 @@ export default function HomeScreen() {
               maxToRenderPerBatch={8}
               windowSize={7}
               removeClippedSubviews
+              onContentSizeChange={(width, height) => {
+                scrollContentSizeRef.current = { width, height };
+              }}
+              onLayout={(event) => {
+                scrollViewportSizeRef.current = event.nativeEvent.layout;
+              }}
               onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
                 const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
                 const nearBottom = isNearChatBottom(
@@ -1199,7 +1213,7 @@ export default function HomeScreen() {
                 autoScrollEnabledRef.current = nearBottom;
                 setAutoScrollPaused(!nearBottom);
               }}
-              ListHeaderComponent={
+              ListFooterComponent={
                 isGenerating ? (
                   <View style={styles.typingRow}>
                     <View style={styles.assistantMark}>
@@ -1245,7 +1259,13 @@ export default function HomeScreen() {
               style={styles.scrollToBottomButton}
               onPress={() => {
                 resumeAutoScroll();
-                scrollRef.current?.scrollToOffset({ offset: 0, animated: true });
+                scrollRef.current?.scrollToOffset({
+                  offset: getChatBottomScrollOffset(
+                    scrollContentSizeRef.current.height,
+                    scrollViewportSizeRef.current.height,
+                  ),
+                  animated: true,
+                });
               }}
               accessibilityRole="button"
               accessibilityLabel="Torna in fondo alla chat"

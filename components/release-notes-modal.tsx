@@ -3,15 +3,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 
-const RELEASE_VERSION = "1.0.7";
+const RELEASE_VERSION = "1.0.8";
 const RELEASE_NOTES_KEY = `orionort.release-notes.${RELEASE_VERSION}`;
 
 const RELEASE_NOTES = [
-  "Memoria AI riscritta: identità, personalità e note arrivano ai modelli a ogni messaggio, non più solo al primo.",
-  "Due interruttori: “Memoria AI locale” e “Memoria API” (spenta di partenza, con avvertenze espandibili tramite >).",
-  "Niente più riepiloghi automatici: le vecchie chat si richiamano solo su tua richiesta, con estratti pertinenti dai messaggi originali.",
-  "Note solo manuali: il modello non le crea né le modifica mai da solo; le vecchie note automatiche sono state eliminate.",
-  "Compressione delle chat lunghe solo in background: non aspetti mai per inviare il messaggio successivo.",
+  "Correzione ordine chat: domande e risposte tornano nel giusto ordine cronologico (niente più scambi capovolti).",
+  "Nessun messaggio perso: salvati e contesto al modello erano già corretti, era solo la visualizzazione a essere invertita.",
+  "Le vecchie conversazioni si rimettono a posto da sole aprendo questa versione; lo scorrimento segue comunque l'ultimo messaggio.",
 ];
 
 export function ReleaseNotesModal() {

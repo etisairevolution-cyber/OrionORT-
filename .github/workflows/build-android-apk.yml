@@ -71,23 +71,21 @@ jobs:
       - name: Prepare versioned APK name
         run: |
           VERSION=$(node -e "console.log(require('./app.config.ts'))" 2>/dev/null || true)
-          cp android/app/build/outputs/apk/release/app-release.apk orionort-1.0.7.apk
-          sha256sum orionort-1.0.7.apk
+          cp android/app/build/outputs/apk/release/app-release.apk orionort-1.0.8.apk
+          sha256sum orionort-1.0.8.apk
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.7
-          name: OrionORT 1.0.7
+          tag_name: v1.0.8
+          name: OrionORT 1.0.8
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
-          files: orionort-1.0.7.apk
+          files: orionort-1.0.8.apk
           body: |
-            ## OrionORT 1.0.7
+            ## OrionORT 1.0.8
 
-            - **Memoria AI riscritta**: identità, personalità e note manuali arrivano ai modelli a ogni messaggio (prima solo al primo, poi sparivano).
-            - **Due interruttori**: “Memoria AI locale” e “Memoria API” (spenta di partenza, avvertenze espandibili con `>`; quando è attiva i dati vanno al provider configurato).
-            - **Niente più riepiloghi chat**: le vecchie chat si richiamano solo su richiesta esplicita, con estratti pertinenti dai messaggi originali — zero sintesi automatiche, zero token sprecati.
-            - **Note solo manuali**: il modello non crea/modifica/cancella mai note da solo (vecchie note automatiche eliminate); “ricordati che…” in chat salva solo su tua richiesta esplicita.
-            - **Background senza attese**: la compressione delle chat lunghissime si prepara solo in background/momenti liberi e riparte in silenzio dopo una chiusura; l'invio non aspetta mai.
+            - **Ordine chat corretto**: la lista messaggi era invertita e mostrava risposte e domande scambiate (es. la risposta su 2+2 prima del saluto precedente). Ora la conversazione si legge in ordine cronologico dall'alto verso il basso.
+            - **Nessun dato perso**: messaggi salvati e contesto inviato al modello erano già corretti; era solo la visualizzazione. Le vecchie chat si rimettono a posto da sole con questa versione.
+            - **Scorrimento adattato**: l'autoscroll segue l'ultimo messaggio durante la generazione e il pulsante “torna in fondo” porta davvero all'ultima riga.

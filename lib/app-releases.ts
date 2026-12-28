@@ -10,9 +10,20 @@ export interface AppRelease {
   highlights: string[];
 }
 
-export const APP_VERSION = "1.0.7";
+export const APP_VERSION = "1.0.8";
 
 export const APP_RELEASES: readonly AppRelease[] = [
+  {
+    version: "1.0.8",
+    date: "Dicembre 2026",
+    headline:
+      "Correzione importante: in chat i messaggi tornano nel giusto ordine cronologico (prima risposte e domande apparivano scambiate).",
+    highlights: [
+      "Ordine della chat corretto: con la lista invertita, l'ultimo scambio appariva capovolto — la risposta alla domanda su 2+2 sembrava precedere il saluto precedente. Ora utente e assistente si leggono dall'alto verso il basso, come in ogni chat.",
+      "Nessun dato perso: i messaggi salvati e il contesto inviato al modello erano già nell'ordine giusto; era solo la visualizzazione a mostrarli al contrario. Le vecchie conversazioni si rimettono a posto da sole aprendo questa versione.",
+      "Scorrimento adattato alla correzione: l'app segue comunque l'ultimo messaggio mentre il modello scrive, e il pulsante per tornare in fondo porta davvero all'ultima riga.",
+    ],
+  },
   {
     version: "1.0.7",
     date: "Dicembre 2026",
