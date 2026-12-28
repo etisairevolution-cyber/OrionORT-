@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPromptWithinContext } from "../lib/chat-context";
+import {
+  buildPromptWithinContext,
+  prepareBackgroundCompression,
+} from "../lib/chat-context";
 import { fitWebSearchPrompt, type WebSearchResult } from "../lib/web-search";
 import type {
   ChatMessage,
@@ -171,7 +174,7 @@ describe("progressive local chat context", () => {
     expect(built.messages.at(-1)?.content).toBe(fitted.prompt);
   });
 
-  it("summarizes the oldest content when token load grows and keeps recent turns verbatim", async () => {
+  it("never compresses at send time: uses ready compression + recent verbatim, no model calls while sending", async () => {
     const { session, calls } = createMockSession();
     const history = Array.from({ length: 20 }, (_, index) =>
       message(
@@ -190,23 +193,50 @@ describe("progressive local chat context", () => {
       1024,
     );
 
-    expect(first.summarizedMessageCount).toBeGreaterThan(0);
-    expect(first.summary).toContain("Memoria aggiornata");
-    expect(first.messages[0]?.content).toContain("Memoria sintetica");
+    // Nessuna compressione in primo piano: nessun token speso all'invio.
+    expect(first.summarizedMessageCount).toBe(0);
+    expect(first.summary).toBe("");
     expect(first.messages.at(-1)?.content).toBe(latest.content);
     expect(
       first.messages.some((item) => item.content.includes("recente")),
     ).toBe(true);
     expect(first.maxOutputTokens).toBeGreaterThan(0);
+    expect(calls.length).toBe(0);
+
+    // La compressione si prepara solo in background (modello libero).
+    const prepared = await prepareBackgroundCompression(
+      session,
+      history,
+      "Sei Llama, rispondi in italiano.",
+      1024,
+    );
+    expect(prepared).not.toBeNull();
+    expect(prepared!.summarizedMessageCount).toBeGreaterThan(0);
+    expect(prepared!.summary).toContain("Memoria aggiornata");
     expect(calls.length).toBeGreaterThan(0);
     expect(calls[0]).toMatchObject({
       maxTokens: 204,
       temperature: 0.5,
       topP: 0.8,
     });
+
+    // E una volta pronta, l'invio la usa subito senza altre attese.
+    const callsBefore = calls.length;
+    const built = await buildPromptWithinContext(
+      session,
+      history,
+      latest,
+      "Sei Llama, rispondi in italiano.",
+      1024,
+      prepared!.summary,
+      prepared!.summarizedMessageCount,
+    );
+    expect(built.messages[0]?.content).toContain("Memoria sintetica");
+    expect(built.summary).toBe(prepared!.summary);
+    expect(calls.length).toBe(callsBefore);
   });
 
-  it("extends the existing summary as new turns push older details out of the context", async () => {
+  it("extends the existing summary in background as new turns push older details out", async () => {
     const { session } = createMockSession();
     const history = Array.from({ length: 20 }, (_, index) =>
       message(
@@ -215,36 +245,49 @@ describe("progressive local chat context", () => {
         `fatto-${index} `.repeat(50),
       ),
     );
-    const first = await buildPromptWithinContext(
+    const first = await prepareBackgroundCompression(
       session,
       history,
-      message("u-1", "user", "Continua"),
       "Sei Llama.",
       1024,
     );
+    expect(first).not.toBeNull();
     const extendedHistory = [
       ...history,
       message("u-2", "user", "Aggiungo un altro dettaglio."),
       message("a-2", "assistant", "Ricevuto, lo terrò presente."),
     ];
-    const second = await buildPromptWithinContext(
+    const second = await prepareBackgroundCompression(
+      session,
+      extendedHistory,
+      "Sei Llama.",
+      1024,
+      first!.summary,
+      first!.summarizedMessageCount,
+    );
+    // Se serve altra compressione, estende quella esistente; se la prima
+    // compressione basta ancora, in background non si spreca nulla (null).
+    const effective = second ?? first!;
+    expect(effective.summarizedMessageCount).toBeGreaterThanOrEqual(
+      first!.summarizedMessageCount,
+    );
+    expect(effective.summary).toContain("Memoria aggiornata");
+
+    // All'invio si usa subito la compressione pronta, senza nuovi calcoli.
+    const built = await buildPromptWithinContext(
       session,
       extendedHistory,
       message("u-3", "user", "Cosa ricordi?"),
       "Sei Llama.",
       1024,
-      first.summary,
-      first.summarizedMessageCount,
+      effective.summary,
+      effective.summarizedMessageCount,
     );
-
-    expect(second.summarizedMessageCount).toBeGreaterThanOrEqual(
-      first.summarizedMessageCount,
-    );
-    expect(second.summary).toContain("Memoria aggiornata");
-    expect(second.maxOutputTokens).toBeGreaterThan(0);
+    expect(built.summarizedMessageCount).toBe(effective.summarizedMessageCount);
+    expect(built.maxOutputTokens).toBeGreaterThan(0);
   });
 
-  it("keeps byte-token summaries within a 512-token window", async () => {
+  it("keeps byte-token background summaries within a 512-token window", async () => {
     const { session, calls } = createByteMockSession();
     const history = Array.from({ length: 12 }, (_, index) =>
       message(
@@ -254,19 +297,40 @@ describe("progressive local chat context", () => {
       ),
     );
 
+    const prepared = await prepareBackgroundCompression(
+      session,
+      history,
+      "Sei OrionORT, assistente utile e accurato. Rispondi in italiano salvo diversa richiesta. Sii conciso ma completo, usa il contesto e non inventare.",
+      512,
+    );
+    expect(prepared).not.toBeNull();
+    expect(prepared!.summarizedMessageCount).toBeGreaterThan(0);
+    expect(calls.length).toBeGreaterThan(0);
+    expect(
+      calls.every((call) => call.inputTokens + call.maxTokens <= 512),
+    ).toBe(true);
+
     const built = await buildPromptWithinContext(
       session,
       history,
       message("latest", "user", "Che cosa ricordi?"),
       "Sei OrionORT, assistente utile e accurato. Rispondi in italiano salvo diversa richiesta. Sii conciso ma completo, usa il contesto e non inventare.",
       512,
+      prepared!.summary,
+      prepared!.summarizedMessageCount,
     );
-
-    expect(built.summarizedMessageCount).toBeGreaterThan(0);
     expect(built.maxOutputTokens).toBeGreaterThan(0);
-    expect(calls.length).toBeGreaterThan(0);
-    expect(
-      calls.every((call) => call.inputTokens + call.maxTokens <= 512),
-    ).toBe(true);
+    const prompt = `${built.messages
+      .map((item) => {
+        const speaker =
+          item.role === "system"
+            ? "Istruzioni"
+            : item.role === "user"
+              ? "Utente"
+              : "Assistente";
+        return `${speaker}: ${item.content}`;
+      })
+      .join("\n\n")}\n\nAssistente:`;
+    expect(new TextEncoder().encode(prompt).length + built.maxOutputTokens).toBeLessThanOrEqual(512);
   });
 });

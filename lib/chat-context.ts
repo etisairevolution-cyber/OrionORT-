@@ -189,9 +189,101 @@ async function compactLatestText(
 }
 
 /**
+ * Prepara in background (modello libero: app in background o nessun invio
+ * in corso) la compressione del prefisso più vecchio della chat corrente.
+ * Ritorna la nuova sintesi invisibile e quanti messaggi copre, oppure null
+ * se non serve ancora comprimere. Non viene mai chiamato durante l'invio:
+ * il messaggio dell'utente non deve mai aspettare questo lavoro.
+ */
+export async function prepareBackgroundCompression(
+  session: LocalModelSession,
+  previousMessages: ChatMessage[],
+  systemPrompt: string,
+  contextSize: number,
+  previousSummary = "",
+  previousSummarizedMessageCount = 0,
+): Promise<{ summary: string; summarizedMessageCount: number } | null> {
+  const summaryTokenLimit = getSummaryTokenLimit(contextSize);
+  const summarizedCount = Math.max(
+    0,
+    Math.min(
+      previousMessages.length,
+      Math.floor(previousSummarizedMessageCount),
+    ),
+  );
+  if (previousMessages.length - summarizedCount <= RECENT_MESSAGES_TO_KEEP) {
+    return null;
+  }
+  const countedMessages: CountedMessage[] = await Promise.all(
+    previousMessages.map(async (message, index) => {
+      if (index < summarizedCount)
+        return { index, message, tokens: [], cost: 0 };
+      const tokens = message.content.trim()
+        ? await session.tokenize(message.content)
+        : [];
+      const valid = !message.failed && message.content.trim().length > 0;
+      return {
+        index,
+        message,
+        tokens,
+        cost: valid ? tokens.length + MESSAGE_OVERHEAD_TOKENS : 0,
+      };
+    }),
+  );
+  const systemBaseTokens =
+    (await session.tokenize(systemPrompt)).length + MESSAGE_OVERHEAD_TOKENS;
+  const existingSummaryTokens = previousSummary
+    ? (await session.tokenize(previousSummary)).length
+    : 0;
+  const targetPromptTokens = Math.max(
+    64,
+    contextSize - MINIMUM_REPLY_TOKENS - CONTEXT_SAFETY_MARGIN,
+  );
+  const unsummarizedCost = countedMessages
+    .slice(summarizedCount)
+    .reduce((total, item) => total + item.cost, 0);
+  const projectedPromptTokens =
+    systemBaseTokens + existingSummaryTokens + unsummarizedCost;
+  if (projectedPromptTokens <= contextSize * SUMMARY_TRIGGER_RATIO) {
+    return null;
+  }
+  let detailStartIndex = Math.max(
+    summarizedCount,
+    previousMessages.length - RECENT_MESSAGES_TO_KEEP,
+  );
+  const summaryReserve = summaryTokenLimit + 24;
+  const fixedCost = systemBaseTokens + summaryReserve;
+  let detailedCost = countedMessages
+    .slice(detailStartIndex)
+    .reduce((total, item) => total + item.cost, 0);
+  while (
+    fixedCost + detailedCost > targetPromptTokens &&
+    detailStartIndex < previousMessages.length
+  ) {
+    detailedCost -= countedMessages[detailStartIndex].cost;
+    detailStartIndex += 1;
+  }
+  if (detailStartIndex <= summarizedCount) return null;
+  const summary = await summarizeArchivedMessages(
+    session,
+    previousSummary,
+    countedMessages.slice(summarizedCount, detailStartIndex),
+    contextSize,
+    summaryTokenLimit,
+  );
+  return { summary, summarizedMessageCount: detailStartIndex };
+}
+
+/**
  * Mantiene i messaggi originali nell'archivio locale; quando il carico in token cresce,
  * trasforma solo il prefisso più vecchio in una memoria interna e conserva recenti dettagli.
  * Il budget di risposta è il residuo reale della finestra, non un limite fisso breve.
+ *
+ * All'invio NON si comprime mai in primo piano: si usa subito la compressione
+ * già preparata in background (se c'è) e i messaggi recenti verbatim. Se la
+ * compressione preparata non basta a far stare tutto, si tagliano i dettagli
+ * più vecchi fuori dal prompt (restano nell'archivio locale) invece di far
+ * aspettare l'utente. La compressione mancante verrà preparata in background.
  */
 export async function buildPromptWithinContext(
   session: LocalModelSession,
@@ -242,8 +334,8 @@ export async function buildPromptWithinContext(
   const latestCost = latestTokens.length + MESSAGE_OVERHEAD_TOKENS;
   const projectedPromptTokens =
     systemBaseTokens + existingSummaryTokens + unsummarizedCost + latestCost;
-  let nextSummary = previousSummary;
-  let nextSummarizedCount = summarizedCount;
+  const nextSummary = previousSummary;
+  const nextSummarizedCount = summarizedCount;
   let detailStartIndex = summarizedCount;
 
   if (projectedPromptTokens > contextSize * SUMMARY_TRIGGER_RATIO) {
@@ -269,17 +361,9 @@ export async function buildPromptWithinContext(
       detailedCost -= countedMessages[detailStartIndex].cost;
       detailStartIndex += 1;
     }
-
-    if (detailStartIndex > summarizedCount) {
-      nextSummary = await summarizeArchivedMessages(
-        session,
-        previousSummary,
-        countedMessages.slice(summarizedCount, detailStartIndex),
-        contextSize,
-        summaryTokenLimit,
-      );
-      nextSummarizedCount = detailStartIndex;
-    }
+    // Niente compressione in primo piano: i dettagli oltre la compressione
+    // già preparata restano fuori da questo prompt (ma nell'archivio locale)
+    // e verranno compressi in background. L'invio non aspetta mai.
   }
 
   const detailedMessages = countedMessages

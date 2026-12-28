@@ -82,7 +82,7 @@ describe("online API generation", () => {
     expect(firstBody).not.toHaveProperty("max_completion_tokens");
     expect(firstBody.messages[0].content).toContain("OrionORT");
     expect(firstBody.messages[0].content).toContain("Camigliano");
-    expect(firstBody.messages[0].content).toContain("Memoria AI locale");
+    expect(firstBody.messages[0].content).toContain("Memoria API");
     const secondBody = requestBody(fetchMock, 1);
     expect(secondBody.messages.at(-2)).toEqual({
       role: "assistant",
@@ -149,7 +149,7 @@ describe("online API generation", () => {
     const body = requestBody(fetchMock);
     expect(body.max_tokens).toBe(8192);
     expect(body.system).toContain("modalità online dell’app mobile OrionORT");
-    expect(body.system).toContain("non viene inviata");
+    expect(body.system).toContain("Memoria API");
     expect(body).not.toHaveProperty("maxOutputTokens");
   });
 

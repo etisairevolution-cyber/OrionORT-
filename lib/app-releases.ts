@@ -10,9 +10,22 @@ export interface AppRelease {
   highlights: string[];
 }
 
-export const APP_VERSION = "1.0.6";
+export const APP_VERSION = "1.0.7";
 
 export const APP_RELEASES: readonly AppRelease[] = [
+  {
+    version: "1.0.7",
+    date: "Dicembre 2026",
+    headline:
+      "Memoria AI riscritta: i modelli hanno contesto a ogni messaggio, niente più riepiloghi, note solo manuali e due interruttori (locale e API).",
+    highlights: [
+      "Contesto vero a ogni messaggio: con la Memoria AI attiva, i modelli ricevono sempre identità, tratti di personalità e le tue note manuali. Prima la memoria entrava solo al primo messaggio e poi spariva: per questo sembrava che i modelli non avessero contesto.",
+      "Due interruttori separati nella pagina Memoria AI: “Memoria AI locale” (dati solo sul telefono) e “Memoria API” (spenta di partenza; quando è attiva, quei dati vengono inviati al provider online che hai configurato — le avvertenze complete si aprono con la freccia >).",
+      "Niente più riepiloghi delle chat: sparisce la lista nella pagina Memoria AI e non si creano più sintesi automatiche. Se chiedi tu di richiamare una vecchia chat (“ti ricordi…”, “cosa ci siamo detti su…”), vengono inseriti solo gli estratti pertinenti dai messaggi originali già salvati, senza sprecare token per riassumere.",
+      "Note e preferenze solo manuali: il modello non crea, non modifica e non cancella mai note da solo. Le vecchie note automatiche sono state eliminate; resta solo “ricordati che…” in chat, che salva una nota perché lo chiedi tu esplicitamente.",
+      "Aggiornamenti senza far aspettare: la compressione interna delle chat lunghissime si prepara solo in background o nei momenti liberi (se Android chiude l’app, riparte in silenzio alla riapertura). Invii il messaggio successivo subito, senza attese e senza token sprecati in primo piano.",
+    ],
+  },
   {
     version: "1.0.6",
     date: "Dicembre 2026",

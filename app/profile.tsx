@@ -107,7 +107,7 @@ export default function ProfileScreen() {
           <Text style={styles.sectionLabel}>PRIVACY E MEMORIA</Text>
           <Pressable onPress={() => router.push("/ai-memory")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="bulb-outline" size={18} color="#C3C0FF" /></View>
-            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Memoria AI</Text><Text style={styles.linkSubtitle}>Ricordi, note e riepiloghi solo sul telefono</Text></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>Memoria AI</Text><Text style={styles.linkSubtitle}>Identità, note e personalità · locale e API</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
 

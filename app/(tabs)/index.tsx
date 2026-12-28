@@ -36,18 +36,20 @@ import {
   type ChatAppearance,
   type ChatAppearanceField,
 } from "@/lib/chat-appearance";
-import { buildPromptWithinContext } from "@/lib/chat-context";
+import {
+  buildPromptWithinContext,
+  prepareBackgroundCompression,
+} from "@/lib/chat-context";
 import { isNearChatBottom } from "@/lib/chat-scroll";
 import { deleteChatBackgroundImage } from "@/lib/chat-backgrounds";
 import {
   AI_MEMORY_STORAGE_KEY,
-  AI_MEMORY_CLEARED_CHAT_SUMMARIES_KEY,
   CHAT_HISTORY_STORAGE_KEY,
+  addManualMemoryNote,
   buildAIMemoryContext,
   createEmptyAIMemory,
-  hasAtLeastTwoExchanges,
-  restoreAIMemory,
-  summarizeConversationLocally,
+  extractExplicitRememberNote,
+  loadAIMemory,
   type AIMemoryState,
 } from "@/lib/ai-memory";
 import { getVerifiedLocalModelUri } from "@/lib/model-download";
@@ -154,10 +156,11 @@ export default function HomeScreen() {
   const appearanceRef = useRef<ChatAppearance>(DEFAULT_CHAT_APPEARANCE);
   const memoryRef = useRef<AIMemoryState>(createEmptyAIMemory());
   const isGeneratingRef = useRef(false);
-  const memoryWorkerRef = useRef(false);
-  const memoryQueueRef = useRef(new Map<string, ChatConversation>());
-  const processMemoryQueueRef = useRef<() => void>(() => undefined);
-  const scheduleMemorySummaryRef = useRef<(conversation: ChatConversation | undefined) => void>(() => undefined);
+  // Compressione della chat corrente: SOLO in background / momenti liberi.
+  // Non blocca mai l'invio: se è in corso e l'utente scrive, si ferma.
+  const compressionWorkerRef = useRef(false);
+  const compressionRequestedRef = useRef(false);
+  const runBackgroundCompressionRef = useRef<() => void>(() => undefined);
   const hydratedRef = useRef(false);
   const bootStartedRef = useRef(false);
 
@@ -297,6 +300,10 @@ export default function HomeScreen() {
           conversationsRef.current,
           setStorageError,
         );
+        // Momento libero ideale: prepara la compressione della chat
+        // corrente mentre l'app è in background (se interrotta dalla
+        // chiusura, verrà ripresa in silenzio alla riapertura).
+        runBackgroundCompressionRef.current();
       }
     });
     return () => subscription.remove();
@@ -385,122 +392,110 @@ export default function HomeScreen() {
     void AsyncStorage.setItem(AI_MEMORY_STORAGE_KEY, JSON.stringify(next)).catch(() => undefined);
   }, []);
 
-  const processMemoryQueue = useCallback(async () => {
-    if (memoryWorkerRef.current || isGeneratingRef.current || !memoryRef.current.enabled) return;
+  /**
+   * Compressione invisibile della chat corrente, SOLO quando il modello è
+   * libero (app in background o nessun invio in corso). Se l'utente inizia
+   * a generare, il worker si ferma e verrà riprovato al prossimo momento
+   * libero: l'invio non aspetta mai e non spreca token in primo piano.
+   * Se Android chiude l'app a metà lavoro, alla riapertura la richiesta
+   * resta in sospeso e viene completata in silenzio (runBackgroundCompression
+   * è richiamato quando il modello diventa pronto).
+   */
+  const runBackgroundCompression = useCallback(async () => {
+    if (compressionWorkerRef.current || isGeneratingRef.current) return;
     const session = modelRef.current;
-    if (!session) return;
-    const pending = [...memoryRef.current.pendingConversationIds];
-    if (!pending.length) return;
-    memoryWorkerRef.current = true;
+    if (!session || !compressionRequestedRef.current) return;
+    const conversation = conversationsRef.current.find(
+      (item) => item.id === activeConversationIdRef.current,
+    );
+    if (!conversation || conversation.messages.length === 0) {
+      compressionRequestedRef.current = false;
+      return;
+    }
+    compressionWorkerRef.current = true;
     setMemoryBusy(true);
-    let failed = false;
     try {
-      for (const conversationId of pending) {
-        if (!memoryRef.current.enabled || isGeneratingRef.current) break;
-        const conversation = memoryQueueRef.current.get(conversationId) ?? conversationsRef.current.find((item) => item.id === conversationId);
-        if (!conversation || !hasAtLeastTwoExchanges(conversation)) {
-          saveAIMemory({ ...memoryRef.current, pendingConversationIds: memoryRef.current.pendingConversationIds.filter((id) => id !== conversationId) });
-          memoryQueueRef.current.delete(conversationId);
-          continue;
+      const prepared = await prepareBackgroundCompression(
+        session,
+        conversation.messages,
+        "",
+        getLocalModelOption(selectedModelRef.current).contextSize,
+        conversation.summary ?? "",
+        conversation.summarizedMessageCount ?? 0,
+      );
+      if (prepared) {
+        const stillThere = conversationsRef.current.find(
+          (item) => item.id === conversation.id,
+        );
+        // Applica solo se nel frattempo non è arrivata una compressione più
+        // recente e se l'utente non ha iniziato a generare.
+        if (
+          stillThere &&
+          (stillThere.summarizedMessageCount ?? 0) <=
+            prepared.summarizedMessageCount &&
+          !isGeneratingRef.current
+        ) {
+          replaceConversations(
+            conversationsRef.current.map((item) =>
+              item.id === conversation.id
+                ? {
+                    ...item,
+                    summary: prepared.summary,
+                    summarizedMessageCount: prepared.summarizedMessageCount,
+                  }
+                : item,
+            ),
+          );
+          void persistChatSnapshot(
+            activeConversationIdRef.current,
+            conversationsRef.current,
+            setStorageError,
+          );
         }
-        try {
-          const persisted = restoreAIMemory(await AsyncStorage.getItem(AI_MEMORY_STORAGE_KEY));
-          memoryRef.current = persisted;
-          setAIMemory(persisted);
-          if (!persisted.enabled || !persisted.pendingConversationIds.includes(conversationId)) {
-            memoryQueueRef.current.delete(conversationId);
-            continue;
-          }
-          const updated = await summarizeConversationLocally(session, conversation, persisted, getLocalModelOption(selectedModelRef.current).contextSize);
-          const latest = restoreAIMemory(await AsyncStorage.getItem(AI_MEMORY_STORAGE_KEY));
-          memoryQueueRef.current.delete(conversationId);
-          if (!latest.enabled || !latest.pendingConversationIds.includes(conversationId)) {
-            memoryRef.current = latest;
-            setAIMemory(latest);
-            continue;
-          }
-          const previousAutoIds = new Set(persisted.userMemory.filter((item) => item.source === "automatic").map((item) => item.id));
-          const latestAutoIds = new Set(latest.userMemory.filter((item) => item.source === "automatic").map((item) => item.id));
-          const nextAuto = updated.userMemory.filter((item) => item.source === "automatic" && (!previousAutoIds.has(item.id) || latestAutoIds.has(item.id)));
-          const latestManual = latest.userMemory.filter((item) => item.source === "manual");
-          const updatedSummary = updated.chatSummaries.find((item) => item.conversationId === conversationId);
-          const merged = {
-            ...latest,
-            userMemory: [...latestManual, ...nextAuto].slice(0, 15),
-            chatSummaries: [
-              ...(updatedSummary ? [updatedSummary] : []),
-              ...latest.chatSummaries.filter((item) => item.conversationId !== conversationId),
-            ],
-            pendingConversationIds: latest.pendingConversationIds.filter((id) => id !== conversationId),
-          };
-          saveAIMemory(merged);
-        } catch {
-          // Mantieni l'ID in attesa per il prossimo ritorno in primo piano; non riprovare in ciclo.
-          failed = true;
-          break;
-        }
+        if (!isGeneratingRef.current) compressionRequestedRef.current = false;
+      } else {
+        compressionRequestedRef.current = false;
       }
+    } catch {
+      // Interrotto (es. chiusura app): resta richiesto per la riapertura.
     } finally {
-      memoryWorkerRef.current = false;
+      compressionWorkerRef.current = false;
       setMemoryBusy(false);
-      const newlyQueued = memoryRef.current.pendingConversationIds.some((id) => !pending.includes(id));
-      if (!failed && newlyQueued) setTimeout(() => processMemoryQueueRef.current(), 0);
     }
-  }, [saveAIMemory]);
-  const scheduleMemorySummary = useCallback((conversation: ChatConversation | undefined) => {
-    if (!conversation || !memoryRef.current.enabled || !hasAtLeastTwoExchanges(conversation)) return;
-    memoryQueueRef.current.set(conversation.id, conversation);
-    if (!memoryRef.current.pendingConversationIds.includes(conversation.id)) {
-      saveAIMemory({ ...memoryRef.current, pendingConversationIds: [...memoryRef.current.pendingConversationIds, conversation.id] });
-    }
-    void persistChatSnapshot(activeConversationIdRef.current, conversationsRef.current, setStorageError);
-    processMemoryQueueRef.current();
-  }, [saveAIMemory]);
+  }, []);
+
   useEffect(() => {
-    processMemoryQueueRef.current = () => { void processMemoryQueue(); };
-    scheduleMemorySummaryRef.current = scheduleMemorySummary;
-  }, [aiMemory, processMemoryQueue, scheduleMemorySummary]);
+    runBackgroundCompressionRef.current = () => {
+      compressionRequestedRef.current = true;
+      void runBackgroundCompression();
+    };
+  }, [runBackgroundCompression]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void Promise.all([
-        AsyncStorage.getItem(AI_MEMORY_STORAGE_KEY),
-        AsyncStorage.getItem(AI_MEMORY_CLEARED_CHAT_SUMMARIES_KEY),
-      ]).then(([raw, clearedSummaries]) => {
-        if (!active) return;
-        const restored = restoreAIMemory(raw);
-        memoryRef.current = restored;
-        setAIMemory(restored);
-        if (clearedSummaries === "true") {
-          const clearedConversations = conversationsRef.current.map((conversation) => ({
-            ...conversation,
-            summary: undefined,
-            summarizedMessageCount: 0,
-          }));
-          conversationsRef.current = clearedConversations;
-          setConversations(clearedConversations);
-          void AsyncStorage.removeItem(AI_MEMORY_CLEARED_CHAT_SUMMARIES_KEY);
-          void persistChatSnapshot(activeConversationIdRef.current, clearedConversations, setStorageError);
-        }
-        restored.pendingConversationIds.forEach((id) => {
-          const conversation = conversationsRef.current.find((item) => item.id === id);
-          if (conversation) memoryQueueRef.current.set(id, conversation);
-        });
-        processMemoryQueueRef.current();
-      }).catch(() => undefined);
+      void loadAIMemory((key) => AsyncStorage.getItem(key))
+        .then((restored) => {
+          if (!active) return;
+          memoryRef.current = restored;
+          setAIMemory(restored);
+          // Se una compressione era stata interrotta dalla chiusura
+          // dell'app, la riprendiamo in silenzio appena possibile.
+          runBackgroundCompressionRef.current();
+        })
+        .catch(() => undefined);
       return () => { active = false; };
     }, []),
   );
 
   useEffect(() => {
-    if (modelStatus === "ready") processMemoryQueueRef.current();
-  }, [modelStatus, aiMemory.pendingConversationIds]);
+    if (modelStatus === "ready") runBackgroundCompressionRef.current();
+  }, [modelStatus]);
+
 
   const selectConversation = (conversationId: string) => {
     if (isGenerating || voiceBusy) return;
     resumeAutoScroll();
-    scheduleMemorySummary(conversationsRef.current.find((conversation) => conversation.id === activeConversationIdRef.current));
     const selected = conversationsRef.current.find(
       (conversation) => conversation.id === conversationId,
     );
@@ -519,7 +514,7 @@ export default function HomeScreen() {
     const active = conversationsRef.current.find(
       (conversation) => conversation.id === activeConversationIdRef.current,
     );
-    scheduleMemorySummary(active);
+    // La compressione della chat precedente resta al background: qui non si blocca nulla.
     if (active && active.messages.length === 0) {
       setHistoryVisible(false);
       return;
@@ -535,12 +530,7 @@ export default function HomeScreen() {
   };
 
   const performDeleteConversation = (conversationId: string) => {
-    memoryQueueRef.current.delete(conversationId);
-    saveAIMemory({
-      ...memoryRef.current,
-      chatSummaries: memoryRef.current.chatSummaries.filter((item) => item.conversationId !== conversationId),
-      pendingConversationIds: memoryRef.current.pendingConversationIds.filter((id) => id !== conversationId),
-    });
+    // Niente riepiloghi/nota automatiche da pulire: la memoria v2 non li conserva.
     let remaining = conversationsRef.current.filter(
       (conversation) => conversation.id !== conversationId,
     );
@@ -578,7 +568,7 @@ export default function HomeScreen() {
   };
 
   const reloadModel = useCallback(async () => {
-    if (!isNativeInferenceAvailable() || memoryWorkerRef.current) return;
+    if (!isNativeInferenceAvailable() || compressionWorkerRef.current) return;
     const modelId = selectedModelRef.current;
     const previousSession = modelRef.current;
     modelRef.current = null;
@@ -616,7 +606,7 @@ export default function HomeScreen() {
       modelId === selectedModelRef.current ||
       isGenerating ||
       voiceBusy ||
-      memoryWorkerRef.current ||
+      compressionWorkerRef.current ||
       modelStatus === "loading"
     ) {
       return;
@@ -724,9 +714,20 @@ export default function HomeScreen() {
   ) => {
     const content = text.trim();
     const session = modelRef.current;
-    if (!content || isGenerating || voiceBusy || memoryWorkerRef.current) return;
+    if (!content || isGenerating || voiceBusy) return;
+    // Se c'era una compressione in background, l'invio non aspetta: usa
+    // subito ciò che è già pronto e riproverà al prossimo momento libero.
     if (!session && modelStatus !== "unsupported") return;
     resumeAutoScroll();
+
+    // "Ricordati che …": su richiesta ESPLICITA dell'utente diventa una nota
+    // manuale (le note sono solo manuali; il modello non le crea mai da sé).
+    if (!reuseLastUserMessage && memoryRef.current.localEnabled) {
+      const explicitNote = extractExplicitRememberNote(content);
+      if (explicitNote) {
+        saveAIMemory(addManualMemoryNote(memoryRef.current, explicitNote));
+      }
+    }
 
     const sourceMessages = messagesRef.current;
     let reusedUserIndex = -1;
@@ -790,12 +791,14 @@ export default function HomeScreen() {
       );
       const isWebSearch = Boolean(webResults?.length);
       const contextSize = getLocalModelOption(selectedModelId).contextSize;
+      // Memoria AI locale a OGNI messaggio (identità, personalità, note
+      // manuali). Le vecchie chat entrano solo su richiamo esplicito.
       const memoryContext = buildAIMemoryContext(
         memoryRef.current,
         content,
         conversationsRef.current,
         activeConversationIdRef.current,
-        beforeMessages.length === 0,
+        "local",
       );
       const selectedSystemPromptBase =
         selectedModelId === "orionort-apex"
@@ -912,11 +915,10 @@ export default function HomeScreen() {
     } finally {
       isGeneratingRef.current = false;
       setIsGenerating(false);
-      const completedConversation = conversationsRef.current.find((conversation) => conversation.id === activeConversationIdRef.current);
-      if (completedConversation && memoryRef.current.pendingConversationIds.includes(completedConversation.id)) {
-        memoryQueueRef.current.set(completedConversation.id, completedConversation);
-      }
-      processMemoryQueueRef.current();
+      // La compressione si prepara solo nei momenti liberi (background o
+      // subito dopo, se il modello è già libero): mai durante l'invio.
+      compressionRequestedRef.current = true;
+      setTimeout(() => runBackgroundCompressionRef.current(), 0);
     }
   };
 
@@ -929,7 +931,7 @@ export default function HomeScreen() {
   };
 
   const runWebSearch = async (question: string) => {
-    if (!question.trim() || webSearchBusy || isGenerating || memoryWorkerRef.current) return;
+    if (!question.trim() || webSearchBusy || isGenerating) return;
     setWebSearchBusy(true);
     setWebSearchError("");
     try {
@@ -1038,8 +1040,7 @@ export default function HomeScreen() {
           </View>
           <Pressable
             onPress={() => {
-              scheduleMemorySummary(conversationsRef.current.find((conversation) => conversation.id === activeConversationIdRef.current));
-              router.push("/profile");
+                        router.push("/profile");
             }}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
             accessibilityRole="button"
@@ -1084,7 +1085,7 @@ export default function HomeScreen() {
             >
               {statusText}
             </Text>
-            {aiMemory.enabled && (
+            {(aiMemory.localEnabled || aiMemory.apiEnabled) && (
               <Pressable
                 onPress={() => router.push("/ai-memory")}
                 style={styles.memoryActiveBadge}
@@ -1256,7 +1257,7 @@ export default function HomeScreen() {
         </View>
 
         {memoryBusy && (
-          <Text style={styles.memoryStatus}>Aggiornamento della Memoria AI sul dispositivo…</Text>
+          <Text style={styles.memoryStatus}>Preparazione silenziosa del contesto in background… Puoi continuare a scrivere.</Text>
         )}
 
         <View
@@ -1274,7 +1275,7 @@ export default function HomeScreen() {
         >
           <View style={styles.composer}>
             <VoiceInputButton
-              disabled={isGenerating || memoryBusy}
+              disabled={isGenerating}
               onTranscript={(text) => {
                 const transcript = text.trim();
                 if (!transcript) return;
@@ -1296,7 +1297,6 @@ export default function HomeScreen() {
               }}
               disabled={
                 isGenerating ||
-                memoryBusy ||
                 voiceBusy ||
                 modelStatus === "loading" ||
                 modelStatus === "error"
@@ -1304,8 +1304,7 @@ export default function HomeScreen() {
               style={({ pressed }) => [
                 styles.webSearchButton,
                 (isGenerating ||
-                  memoryBusy ||
-                  voiceBusy ||
+                    voiceBusy ||
                   modelStatus === "loading" ||
                   modelStatus === "error") &&
                   styles.webSearchDisabled,
@@ -1332,7 +1331,7 @@ export default function HomeScreen() {
               placeholderTextColor="#758097"
               style={styles.input}
               multiline
-              editable={!isGenerating && !memoryBusy && !voiceBusy}
+              editable={!isGenerating && !voiceBusy}
               returnKeyType="send"
               blurOnSubmit={false}
               autoCorrect
@@ -1347,14 +1346,12 @@ export default function HomeScreen() {
               }
               disabled={
                 voiceBusy ||
-                memoryBusy ||
                 (!isGenerating && (!canSendMessage || !inputValue.trim()))
               }
               style={({ pressed }) => [
                 styles.sendButton,
                 (voiceBusy ||
-                  memoryBusy ||
-                  (!isGenerating && (!canSendMessage || !inputValue.trim()))) &&
+                    (!isGenerating && (!canSendMessage || !inputValue.trim()))) &&
                   styles.sendButtonDisabled,
                 pressed && styles.pressed,
               ]}

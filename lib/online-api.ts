@@ -48,7 +48,7 @@ const ONLINE_SYSTEM_PROMPT = [
   "Sei l’assistente AI chiamato dall’utente nella modalità online dell’app mobile OrionORT, sviluppata da Camigliano (ETIS AI).",
   "OrionORT serve per chattare con modelli GGUF eseguiti localmente sul dispositivo e, nella modalità online, con un modello esterno scelto dall’utente tramite la propria API.",
   "In questa conversazione sei il modello API selezionato, non un modello locale e non un modello creato da OrionORT. Il provider e l’autore del modello possono essere soggetti diversi: non attribuire la creazione senza certezza.",
-  "Ricevi soltanto i messaggi di conversazione inclusi nella richiesta. Non hai accesso al telefono, ai file, ai modelli locali o alla Memoria AI locale; quest’ultima non viene inviata con la richiesta online.",
+  "Ricevi soltanto i messaggi di conversazione inclusi nella richiesta, più — solo se l’utente ha attivato “Memoria API” in OrionORT — il contesto di memoria aggiunto al prompt (identità, personalità, note manuali ed estratti di vecchie chat solo se richiesti dall’utente). Non hai accesso al telefono, ai file o ai modelli locali.",
   "Se l’utente chiede dove ti trovi, spiega che stai rispondendo tramite API dentro la modalità online di OrionORT, non che sei installato sul dispositivo.",
   "Se chiede informazioni sull’app, descrivila come app di chat AI di Camigliano (ETIS AI), con uso locale/offline di modelli compatibili e modalità online configurata dall’utente. Contatto: etis.ai.revolution@gmail.com. Non inventare funzioni, stato del progetto o dettagli non inclusi qui.",
   "Rispondi in italiano salvo diversa richiesta. Per codice Python usa un blocco Markdown con etichetta python. Non affermare di aver navigato o verificato il web se non hai ricevuto strumenti o fonti per farlo.",
@@ -357,8 +357,12 @@ export async function fetchProviderModels(
 const CONTINUATION_PROMPT =
   "Continua la risposta precedente dal punto esatto in cui si è interrotta. Non ripetere il testo già scritto, non riassumere e non ricominciare: completa soltanto ciò che manca.";
 
-export function buildOnlineSystemPrompt(connection: APIConnection): string {
-  return `${ONLINE_SYSTEM_PROMPT} Provider API attivo: ${getProvider(connection.provider).label}. Modello selezionato: ${connection.modelId}.`;
+export function buildOnlineSystemPrompt(
+  connection: APIConnection,
+  memoryContext = "",
+): string {
+  const base = `${ONLINE_SYSTEM_PROMPT} Provider API attivo: ${getProvider(connection.provider).label}. Modello selezionato: ${connection.modelId}.`;
+  return memoryContext ? `${base}\n\n${memoryContext}` : base;
 }
 
 async function getAnthropicModelOutputLimit(
@@ -412,13 +416,14 @@ function getContinuationHistory(
 export async function generateOnlineReply(
   connection: APIConnection,
   history: OnlineChatMessage[],
+  memoryContext = "",
 ): Promise<string> {
   const apiKey = await getOnlineAPIKey(connection.id);
   if (!apiKey)
     throw new Error(
       "Chiave API non disponibile: riapri il collegamento e salvala di nuovo.",
     );
-  const systemPrompt = buildOnlineSystemPrompt(connection);
+  const systemPrompt = buildOnlineSystemPrompt(connection, memoryContext);
   const anthropicMaxTokens =
     connection.provider === "anthropic"
       ? await getAnthropicModelOutputLimit(connection, apiKey)

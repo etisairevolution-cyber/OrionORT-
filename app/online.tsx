@@ -32,6 +32,21 @@ import {
   type APIProvider,
   type OnlineChatMessage,
 } from "@/lib/online-api";
+import {
+  AI_MEMORY_STORAGE_KEY,
+  CHAT_HISTORY_STORAGE_KEY,
+  addManualMemoryNote,
+  buildAIMemoryContext,
+  createEmptyAIMemory,
+  extractExplicitRememberNote,
+  loadAIMemory,
+  type AIMemoryState,
+} from "@/lib/ai-memory";
+import {
+  deserializeChatHistoryCompact,
+  restoreChatHistory,
+  type ChatConversation,
+} from "@/lib/chat-history";
 
 const WELCOME_SEEN_KEY = "orionort.online-welcome-seen.v1";
 type Stage = "boot" | "welcome" | "connections" | "connect" | "chat";
@@ -65,6 +80,8 @@ export default function OnlineModeScreen() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
+  const [aiMemory, setAIMemory] = useState<AIMemoryState>(createEmptyAIMemory());
+  const [localConversations, setLocalConversations] = useState<ChatConversation[]>([]);
 
   const providerInfo = useMemo(
     () => ONLINE_PROVIDERS.find((item) => item.id === provider) ?? ONLINE_PROVIDERS[0],
@@ -83,6 +100,30 @@ export default function OnlineModeScreen() {
     }).catch(() => {
       if (active) setStage("welcome");
     });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      loadAIMemory((key) => AsyncStorage.getItem(key)),
+      AsyncStorage.getItem(CHAT_HISTORY_STORAGE_KEY),
+    ])
+      .then(([memory, rawHistory]) => {
+        if (!active) return;
+        setAIMemory(memory);
+        if (rawHistory) {
+          try {
+            const restored =
+              deserializeChatHistoryCompact(rawHistory) ??
+              restoreChatHistory(rawHistory, null);
+            setLocalConversations(restored.conversations);
+          } catch {
+            setLocalConversations([]);
+          }
+        }
+      })
+      .catch(() => undefined);
     return () => { active = false; };
   }, []);
 
@@ -221,7 +262,23 @@ export default function OnlineModeScreen() {
     const storageKey = `orionort.online-chat.v1.${activeConnection.id}`;
     try {
       const history: OnlineChatMessage[] = nextMessages.map(({ role, content: text }) => ({ role, content: text }));
-      const answer = await generateOnlineReply(activeConnection, history);
+      // "Ricordati che …": solo su richiesta esplicita diventa nota manuale,
+      // e vale già per questa stessa risposta.
+      let memoryForRequest = aiMemory;
+      if (aiMemory.apiEnabled) {
+        const explicitNote = extractExplicitRememberNote(content);
+        if (explicitNote) {
+          memoryForRequest = addManualMemoryNote(aiMemory, explicitNote);
+          if (memoryForRequest !== aiMemory) {
+            setAIMemory(memoryForRequest);
+            void AsyncStorage.setItem(AI_MEMORY_STORAGE_KEY, JSON.stringify(memoryForRequest)).catch(() => undefined);
+          }
+        }
+      }
+      // Memoria API (se attiva): identità/personalità/note a ogni messaggio;
+      // vecchie chat locali solo su richiamo esplicito dell'utente.
+      const memoryContext = buildAIMemoryContext(memoryForRequest, content, localConversations, "", "api");
+      const answer = await generateOnlineReply(activeConnection, history, memoryContext);
       const assistantMessage: ChatMessage = { id: idFor("assistant"), role: "assistant", content: answer };
       const completed = [...nextMessages, assistantMessage];
       setChatMessages(completed);
