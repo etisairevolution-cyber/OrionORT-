@@ -155,3 +155,77 @@ export function restoreChatHistory(
     conversations: [newConversation],
   };
 }
+
+/**
+ * Serializzazione compatta stile WhatsApp per lo spazio su disco:
+ * chiavi corte, campi vuoti omessi, messaggi come tuple
+ * [id, ruolo(0/1), contenuto, eventuale reasoning]. Il formato in memoria
+ * resta invariato; cambia solo come viene salvato in AsyncStorage.
+ * `restoreChatHistory` continua ad accettare anche il vecchio formato.
+ */
+export interface CompactChatHistoryState {
+  v: 1;
+  a: string;
+  c: {
+    i: string;
+    t: string;
+    u: number;
+    m: [string, 0 | 1, string, string?][];
+    s?: string;
+    n?: number;
+  }[];
+}
+
+export function serializeChatHistoryCompact(state: ChatHistoryState): string {
+  const compact: CompactChatHistoryState = {
+    v: 1,
+    a: state.activeConversationId,
+    c: state.conversations.map((conversation) => ({
+      i: conversation.id,
+      t: conversation.title,
+      u: conversation.updatedAt,
+      m: conversation.messages.map((message) =>
+        message.reasoningContent
+          ? [message.id, message.role === "user" ? 0 : 1, message.content, message.reasoningContent]
+          : [message.id, message.role === "user" ? 0 : 1, message.content],
+      ),
+      ...(conversation.summary ? { s: conversation.summary } : {}),
+      ...(conversation.summarizedMessageCount > 0
+        ? { n: conversation.summarizedMessageCount }
+        : {}),
+    })),
+  };
+  return JSON.stringify(compact);
+}
+
+export function deserializeChatHistoryCompact(raw: string | null): ChatHistoryState | null {
+  if (!raw) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const record = parsed as Partial<CompactChatHistoryState>;
+  if (record.v !== 1 || !Array.isArray(record.c)) return null;
+  const conversations: ChatConversation[] = record.c.map((item) => ({
+    id: item.i,
+    title: item.t,
+    updatedAt: item.u,
+    messages: (item.m ?? []).map(([id, role, content, reasoningContent]) => ({
+      id,
+      role: role === 0 ? ("user" as const) : ("assistant" as const),
+      content,
+      ...(reasoningContent ? { reasoningContent } : {}),
+    })),
+    summary: item.s,
+    summarizedMessageCount: item.n ?? 0,
+  }));
+  const activeConversationId =
+    conversations.find((conversation) => conversation.id === record.a)?.id ??
+    conversations[0]?.id ??
+    "";
+  if (!activeConversationId) return null;
+  return { version: 2, activeConversationId, conversations };
+}

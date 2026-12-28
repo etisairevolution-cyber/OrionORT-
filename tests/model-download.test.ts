@@ -69,6 +69,12 @@ vi.mock("../lib/personal-assistants", () => ({
   getActivePersonalAssistantUri: vi.fn(async () => null),
 }));
 
+// Il modulo download ora legge lo spazio libero dal percorso legacy:
+// senza questo mock Vitest/Rollup prova a parsare il modulo reale.
+vi.mock("expo-file-system/legacy", () => ({
+  getFreeDiskStorageAsync: vi.fn(async () => 0),
+}));
+
 import { getLocalModelOption } from "../lib/model-catalog";
 import { getVerifiedLocalModelFile } from "../lib/model-download";
 

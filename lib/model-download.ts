@@ -1,4 +1,7 @@
 import { Directory, DownloadTask, File, Paths } from "expo-file-system";
+import { getFreeDiskStorageAsync } from "expo-file-system/legacy";
+
+import { downloadModelStreaming } from "./model-download-streaming";
 
 import {
   getLocalModelOption,
@@ -17,6 +20,14 @@ export type ModelDownloadProgress = {
 };
 
 const activeDownloads = new Map<LocalModelId, DownloadTask>();
+const activeStreamingControllers = new Map<LocalModelId, AbortController>();
+
+/**
+ * Sopra i 2 GiB il percorso nativo (DownloadTask + digest sull'intero file)
+ * va in overflow `Int` lato Android e crasha: si usa lo streaming JS con
+ * ripresa Range e rename atomico (una sola copia su disco).
+ */
+const LARGE_MODEL_STREAMING_THRESHOLD = 2 * 1024 * 1024 * 1024;
 const verifiedFileSnapshots = new Map<
   string,
   { size: number; modificationTime: number }
@@ -122,6 +133,34 @@ export async function getInstalledLocalModels(): Promise<Record<LocalModelId, bo
   } as Record<LocalModelId, boolean>;
 }
 
+async function assertEnoughFreeSpace(modelBytes: number, label: string): Promise<void> {
+  try {
+    const free = await getFreeDiskStorageAsync();
+    // Margine per il file parziale temporaneo durante la verifica.
+    if (free > 0 && free < modelBytes * 1.05) {
+      throw new Error(
+        `Spazio insufficiente per ${label}: liberi circa ${Math.round(free / 1_000_000_000)} GB, servono circa ${Math.round(modelBytes / 1_000_000_000)} GB. Libera spazio e riprova.`,
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Spazio insufficiente")) throw error;
+    // Se la lettura dello spazio fallisce, si procede comunque.
+  }
+}
+
+/** Rimuove i `.download-partial` dei modelli già installati (doppia copia). */
+export async function cleanupStaleModelPartials(): Promise<void> {
+  for (const model of LOCAL_MODELS) {
+    const partial = new File(Paths.document, `${model.filename}.download-partial`);
+    const installed = modelFile(model.id);
+    try {
+      if (partial.exists && installed.exists) removeIfPresent(partial);
+    } catch {
+      // Pulizia best-effort.
+    }
+  }
+}
+
 export async function downloadLocalModel(
   modelId: LocalModelId,
   onProgress?: (progress: ModelDownloadProgress) => void,
@@ -136,6 +175,37 @@ export async function downloadLocalModel(
   const model = getLocalModelOption(modelId);
   const directory = new Directory(Paths.document);
   if (!directory.exists) directory.create({ intermediates: true });
+
+  // Modelli grandi (> 2 GiB, in pratica quelli sopra i 4 GB): streaming con
+  // ripresa e una sola copia su disco. Niente DownloadTask nativo/digest.
+  if (model.bytes > LARGE_MODEL_STREAMING_THRESHOLD) {
+    await assertEnoughFreeSpace(model.bytes, model.label);
+    const controller = new AbortController();
+    activeStreamingControllers.set(modelId, controller);
+    try {
+      const downloaded = await downloadModelStreaming({
+        url: model.downloadUrl,
+        fileName: model.filename,
+        expectedBytes: model.bytes,
+        expectedSha256: model.sha256,
+        label: model.label,
+        signal: controller.signal,
+        onProgress,
+      });
+      const marker = verificationFile(modelId);
+      await marker.write(`${model.sha256}\n`);
+      const installedInfo = downloaded.info();
+      if (typeof installedInfo.modificationTime === "number") {
+        verifiedFileSnapshots.set(downloaded.uri, {
+          size: installedInfo.size ?? model.bytes,
+          modificationTime: installedInfo.modificationTime,
+        });
+      }
+      return;
+    } finally {
+      activeStreamingControllers.delete(modelId);
+    }
+  }
 
   const destination = modelFile(modelId);
   const temporaryFile = new File(
@@ -197,13 +267,14 @@ export async function downloadLocalModel(
 
 export function cancelLocalModelDownload(modelId: LocalModelId): void {
   activeDownloads.get(modelId)?.cancel();
+  activeStreamingControllers.get(modelId)?.abort();
 }
 
 export async function removeLocalModel(modelId: LocalModelId): Promise<void> {
   if (modelId === "personal") {
     throw new Error("Gestisci i GGUF personali dalla sezione Assistenti personali.");
   }
-  if (activeDownloads.has(modelId)) {
+  if (activeDownloads.has(modelId) || activeStreamingControllers.has(modelId)) {
     throw new Error("Annulla prima il download del modello.");
   }
   removeIfPresent(modelFile(modelId));

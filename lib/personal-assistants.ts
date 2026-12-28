@@ -10,6 +10,14 @@ export interface PersonalAssistant {
   uri: string;
   bytes: number;
   importedAt: number;
+  /**
+   * `true` quando il modello è collegato al file originale sul telefono
+   * (nessuna seconda copia da 5 GB): l'app usa direttamente quel file.
+   * `false`/assente = copia privata storica dentro l'app.
+   */
+  linkedToOriginal?: boolean;
+  /** URI originale (Downloads/Documenti) quando collegato senza copia. */
+  sourceUri?: string;
 }
 
 const ASSISTANTS_KEY = "orionort.personal-assistants.v1";
@@ -107,6 +115,50 @@ export async function importPersonalAssistant(
 
   const id = createId();
   const uri = `${PERSONAL_DIRECTORY}${id}.gguf`;
+
+  // Già presente? Se un assistente con stessa dimensione (e stesso nome
+  // file) esiste già, non si crea un'altra copia: si riattiva quello.
+  const sourceInfoForDedup = await FileSystem.getInfoAsync(sourceUri).catch(() => null);
+  const sourceBytes = getReportedFileSize(sourceInfoForDedup) ?? expectedBytes ?? 0;
+  if (sourceBytes > 0) {
+    const existing = (await readStoredAssistants()).find(
+      (item) =>
+        item.bytes === sourceBytes &&
+        item.originalFileName.toLowerCase() === storedFileName.toLowerCase(),
+    );
+    if (existing) {
+      if (!(await AsyncStorage.getItem(ACTIVE_ASSISTANT_KEY))) {
+        await AsyncStorage.setItem(ACTIVE_ASSISTANT_KEY, existing.id);
+      }
+      return existing;
+    }
+  }
+
+  // Niente doppia copia quando possibile: se il file scelto vive già nella
+  // memoria stabile del telefono (non nella cache temporanea del picker),
+  // l'assistente punta direttamente a quel file. Così un GGUF da 5 GB
+  // scaricato da Hugging Face occupa 5 GB una volta sola, non due.
+  const isCachePickerUri =
+    sourceUri.includes("/cache/") || sourceUri.includes("cache%2F");
+  if (!isCachePickerUri && sourceBytes > 0) {
+    const assistant: PersonalAssistant = {
+      id,
+      name: storedFileName.replace(/\.gguf$/i, "").trim() || "Modello personale",
+      originalFileName: storedFileName,
+      uri: sourceUri,
+      sourceUri,
+      linkedToOriginal: true,
+      bytes: sourceBytes,
+      importedAt: Date.now(),
+    };
+    const current = await readStoredAssistants();
+    await saveAssistants([assistant, ...current]);
+    if (!(await AsyncStorage.getItem(ACTIVE_ASSISTANT_KEY))) {
+      await AsyncStorage.setItem(ACTIVE_ASSISTANT_KEY, assistant.id);
+    }
+    return assistant;
+  }
+
   try {
     await FileSystem.copyAsync({ from: sourceUri, to: uri });
     const info = await FileSystem.getInfoAsync(uri);
@@ -146,7 +198,11 @@ export async function deletePersonalAssistant(id: string): Promise<void> {
   const current = await readStoredAssistants();
   const target = current.find((item) => item.id === id);
   if (!target) return;
-  await FileSystem.deleteAsync(target.uri, { idempotent: true }).catch(() => undefined);
+  // Se collegato all'originale, si rimuove solo il collegamento:
+  // il file dell'utente in Downloads resta intatto.
+  if (!target.linkedToOriginal) {
+    await FileSystem.deleteAsync(target.uri, { idempotent: true }).catch(() => undefined);
+  }
   const remaining = current.filter((item) => item.id !== id);
   await saveAssistants(remaining);
   const activeId = await AsyncStorage.getItem(ACTIVE_ASSISTANT_KEY);

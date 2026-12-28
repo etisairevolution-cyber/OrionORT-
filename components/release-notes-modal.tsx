@@ -3,14 +3,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 
-const RELEASE_VERSION = "1.0.5";
+const RELEASE_VERSION = "1.0.6";
 const RELEASE_NOTES_KEY = `orionort.release-notes.${RELEASE_VERSION}`;
 
 const RELEASE_NOTES = [
-  "Importa GGUF personali dal telefono e selezionali per la chat locale.",
-  "Nuova modalità online: gestisci le tue API e scegli il modello del provider; la Memoria AI non viene inviata.",
-  "Risposte AI senza bolla, interfaccia rinnovata e blocchi di codice copiabili.",
-  "Annuncio di ORIONORT-APEX, modello da circa 120 milioni di parametri in sviluppo.",
+  "Download dei modelli sopra i 4 GB senza crash, con ripresa automatica se la connessione cade.",
+  "Una sola copia per modello su disco: niente più doppia copia da 5 GB, anche per i GGUF personali.",
+  "Niente più account: via accesso con Google/e-mail, l’app è subito pronta e tutta locale.",
+  "Barra di scrittura che si adatta alla tastiera e chat più leggera in stile WhatsApp.",
+  "Ricerca web senza account e nuova scheda Annunci nel Profilo, con i dettagli di ogni versione.",
 ];
 
 export function ReleaseNotesModal() {

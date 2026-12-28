@@ -67,3 +67,73 @@ export function appendWebSources(
   });
   return `${answer.trim()}\n\nFonti consultate:\n${sourceLines.join("\n")}`;
 }
+
+/**
+ * Ricerca web diretta dall'app, senza account e senza chiave nell'APK:
+ * usa l'endpoint HTML pubblico di DuckDuckGo e ne estrae i primi risultati.
+ * Niente login, niente quota legata a un profilo.
+ */
+export async function searchWebDirect(question: string): Promise<WebSearchResult[]> {
+  const query = question.trim();
+  if (!query) return [];
+  let html: string;
+  try {
+    const response = await fetch(
+      `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
+      {
+        headers: {
+          "user-agent":
+            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+          accept: "text/html",
+        },
+      },
+    );
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    html = await response.text();
+  } catch {
+    throw new Error(
+      "Nessuna connessione Internet raggiungibile per la ricerca. Attiva Wi-Fi o rete dati e riprova.",
+    );
+  }
+  const results: WebSearchResult[] = [];
+  const anchorPattern = /<a[^>]+class="[^"]*result__a[^"]*"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+  const snippetPattern = /<a[^>]+class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
+  const decode = (value: string) =>
+    value
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/\s+/g, " ")
+      .trim();
+  const snippets: string[] = [];
+  let snippetMatch: RegExpExecArray | null;
+  while ((snippetMatch = snippetPattern.exec(html)) !== null) {
+    snippets.push(decode(snippetMatch[1]));
+  }
+  let match: RegExpExecArray | null;
+  let index = 0;
+  while ((match = anchorPattern.exec(html)) !== null && results.length < MAX_PROMPT_RESULTS) {
+    const rawHref = match[1];
+    let url = rawHref;
+    try {
+      const parsed = new URL(rawHref, "https://html.duckduckgo.com");
+      const uddg = parsed.searchParams.get("uddg");
+      url = uddg ?? parsed.toString();
+    } catch {
+      continue;
+    }
+    const title = decode(match[2]);
+    const content = snippets[index] ?? "";
+    index += 1;
+    if (title && content && /^https?:\/\//i.test(url)) {
+      results.push({ title, url, content });
+    }
+  }
+  if (!results.length) {
+    throw new Error("La ricerca non ha trovato pagine utilizzabili. Prova con un’altra domanda.");
+  }
+  return results;
+}

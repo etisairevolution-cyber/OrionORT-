@@ -18,7 +18,6 @@ interface WebSearchModalProps {
   error: string;
   onClose: () => void;
   onSearch: (question: string) => void;
-  onOpenProfile: () => void;
 }
 
 export function WebSearchModal({
@@ -27,7 +26,6 @@ export function WebSearchModal({
   error,
   onClose,
   onSearch,
-  onOpenProfile,
 }: WebSearchModalProps) {
   const insets = useSafeAreaInsets();
   const [question, setQuestion] = useState("");
@@ -54,7 +52,7 @@ export function WebSearchModal({
           accessibilityLabel="Chiudi ricerca web"
         />
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "padding"}
           style={[styles.card, { marginBottom: Math.max(insets.bottom, 12) }]}
         >
           <View style={styles.header}>
@@ -96,8 +94,8 @@ export function WebSearchModal({
           <View style={styles.privacyRow}>
             <Ionicons name="cloud-outline" size={14} color="#8B96AA" />
             <Text style={styles.privacyText}>
-              Per la ricerca serve Internet. La domanda e i risultati passano
-              dal servizio Jina; la generazione della risposta resta locale.
+              Per la ricerca serve Internet. La domanda viene cercata sul web
+              senza account; la generazione della risposta resta locale.
             </Text>
           </View>
           {!!error && (
@@ -105,17 +103,6 @@ export function WebSearchModal({
               <Ionicons name="alert-circle-outline" size={17} color="#FF9BA6" />
               <View style={styles.errorCopy}>
                 <Text style={styles.errorText}>{error}</Text>
-                {/accedere|accedi/i.test(error) && (
-                  <Pressable
-                    onPress={onOpenProfile}
-                    style={styles.profileLink}
-                    accessibilityRole="link"
-                    accessibilityLabel="Apri il profilo per accedere"
-                  >
-                    <Text style={styles.profileLinkText}>Apri il profilo</Text>
-                    <Ionicons name="arrow-forward" size={13} color="#C3C0FF" />
-                  </Pressable>
-                )}
               </View>
             </View>
           )}

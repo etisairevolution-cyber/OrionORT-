@@ -3,8 +3,6 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure } from "./_core/trpc";
-import { consumeJinaSearch, getJinaDailyUsage } from "./db";
 
 interface JinaSearchEntry {
   title?: unknown;
@@ -96,17 +94,11 @@ export const appRouter = router({
   }),
 
   webSearch: router({
-    usage: protectedProcedure.query(async ({ ctx }) => {
-      try {
-        return await getJinaDailyUsage(ctx.user.id);
-      } catch {
-        throw new TRPCError({
-          code: "SERVICE_UNAVAILABLE",
-          message: "La quota di ricerca non è al momento disponibile.",
-        });
-      }
+    // Nessun account: la ricerca è pubblica e limitata solo dal rate-limit per IP.
+    usage: publicProcedure.query(async () => {
+      return { used: 0, limit: 20, remaining: 20 };
     }),
-    search: protectedProcedure
+    search: publicProcedure
       .input(z.object({ question: z.string().min(1).max(1000) }))
       .mutation(async ({ input, ctx }) => {
         enforceSearchRateLimit(
@@ -120,22 +112,7 @@ export const appRouter = router({
           });
         }
 
-        let quota;
-        try {
-          quota = await consumeJinaSearch(ctx.user.id);
-        } catch {
-          throw new TRPCError({
-            code: "SERVICE_UNAVAILABLE",
-            message: "La quota di ricerca non è al momento disponibile.",
-          });
-        }
-        if (!quota.allowed) {
-          throw new TRPCError({
-            code: "TOO_MANY_REQUESTS",
-            message:
-              "Hai esaurito le 20 ricerche web di oggi. La quota si rinnova a mezzanotte, ora italiana.",
-          });
-        }
+        const quota = { allowed: true, used: 0, limit: 20, remaining: 20 };
 
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 25_000);
@@ -224,7 +201,7 @@ export const appRouter = router({
 
   // TODO: add feature routers here, e.g.
   // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
+  //   list: publicProcedure.query(({ ctx }) =>
   //     db.getUserTodos(ctx.user.id)
   //   ),
   // }),

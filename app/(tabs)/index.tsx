@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
+  FlatList,
   Image,
   KeyboardAvoidingView,
   type NativeScrollEvent,
@@ -13,7 +14,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  type ScrollViewInstance,
   Text,
   TextInput,
   View,
@@ -24,14 +24,11 @@ import {
 } from "react-native-safe-area-context";
 
 import { ChatMessageBubble } from "@/components/chat-message-bubble";
-import { AccountPromptModal } from "@/components/account-prompt-modal";
 import { ChatHistoryModal } from "@/components/chat-history-modal";
 import { ChatSettingsModal } from "@/components/chat-settings-modal";
 import { ReleaseNotesModal } from "@/components/release-notes-modal";
 import { VoiceInputButton } from "@/components/voice-input-button";
 import { WebSearchModal } from "@/components/web-search-modal";
-import { useAuth } from "@/hooks/use-auth";
-import { startOAuthLogin } from "@/constants/oauth";
 import {
   CHAT_APPEARANCE_STORAGE_KEY,
   DEFAULT_CHAT_APPEARANCE,
@@ -58,9 +55,9 @@ import { ORIONORT_APEX_SYSTEM_PROMPT } from "@/lib/apex-prompt";
 import {
   appendWebSources,
   fitWebSearchPrompt,
+  searchWebDirect,
   type WebSearchResult,
 } from "@/lib/web-search";
-import { trpc } from "@/lib/trpc";
 import {
   CHAT_RUNTIME_SETTINGS,
   CONTEXT_SAFETY_MARGIN,
@@ -75,8 +72,10 @@ import {
 } from "@/lib/model-catalog";
 import {
   createNewConversation,
+  deserializeChatHistoryCompact,
   NEW_CHAT_TITLE,
   restoreChatHistory,
+  serializeChatHistoryCompact,
   titleFromMessages,
   type ChatConversation,
 } from "@/lib/chat-history";
@@ -88,7 +87,6 @@ import {
 
 const CHAT_HISTORY_KEY = CHAT_HISTORY_STORAGE_KEY;
 const LEGACY_HISTORY_KEY = "llama-chat.history.v1";
-const ACCOUNT_PROMPT_DISMISSED_KEY = "orionort.account-prompt-dismissed.v1";
 const SYSTEM_PROMPT =
   "Sei OrionORT, un assistente AI utile, chiaro e affidabile. Rispondi in italiano, a meno che l’utente chieda un’altra lingua. Adatta la lunghezza alla richiesta: rispondi brevemente alle domande semplici e con il dettaglio necessario a quelle complesse. Quando la richiesta è soddisfatta, concludi; non ripetere contenuti, non divagare e non continuare senza motivo. Se non sei sicuro, dichiaralo e non inventare fatti. Usa la conversazione e la memoria sintetica per mantenere il contesto.";
 const ORIONORT_LITE_SYSTEM_PROMPT =
@@ -113,7 +111,7 @@ function errorMessage(error: unknown): string {
 function webSearchErrorMessage(error: unknown): string {
   const message = errorMessage(error);
   if (/unauthorized|forbidden|unauthenticated|session required/i.test(message)) {
-    return "Per usare la ricerca sul web devi prima accedere dal profilo.";
+    return "Ricerca web non disponibile: riprova tra poco.";
   }
   if (
     /network request failed|failed to fetch|fetch failed|networkerror|offline|timed? ?out/i.test(
@@ -133,7 +131,7 @@ async function persistChatSnapshot(
   try {
     await AsyncStorage.setItem(
       CHAT_HISTORY_KEY,
-      JSON.stringify({ version: 2, activeConversationId, conversations }),
+      serializeChatHistoryCompact({ version: 2, activeConversationId, conversations }),
     );
     setStorageError(false);
   } catch {
@@ -142,11 +140,9 @@ async function persistChatSnapshot(
 }
 
 export default function HomeScreen() {
-  const webSearchMutation = trpc.webSearch.search.useMutation();
-  const auth = useAuth();
-  const refreshAuth = auth.refresh;
+  const refreshAuth = useCallback(async () => undefined, []);
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const scrollRef = useRef<FlatList<ChatMessage> | null>(null);
   const autoScrollEnabledRef = useRef(true);
   const modelRef = useRef<LocalModelSession | null>(null);
   const changeModelRef = useRef<(modelId: LocalModelId) => void>(() => undefined);
@@ -195,34 +191,6 @@ export default function HomeScreen() {
     message: string;
     error: boolean;
   } | null>(null);
-  const [accountPromptDismissed, setAccountPromptDismissed] = useState<boolean | null>(
-    null,
-  );
-  const [accountPromptError, setAccountPromptError] = useState("");
-  const accountPromptVisible =
-    accountPromptDismissed === false && !auth.loading && !auth.isAuthenticated;
-
-  useEffect(() => {
-    let cancelled = false;
-    void AsyncStorage.getItem(ACCOUNT_PROMPT_DISMISSED_KEY)
-      .then((value) => {
-        if (!cancelled) setAccountPromptDismissed(value === "true");
-      })
-      .catch(() => {
-        if (!cancelled) setAccountPromptDismissed(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (accountPromptDismissed !== false || !auth.isAuthenticated) return;
-    void AsyncStorage.setItem(ACCOUNT_PROMPT_DISMISSED_KEY, "true").then(
-      () => setAccountPromptDismissed(true),
-      () => setAccountPromptDismissed(true),
-    );
-  }, [accountPromptDismissed, auth.isAuthenticated]);
 
   useEffect(() => {
     if (bootStartedRef.current) return;
@@ -244,7 +212,9 @@ export default function HomeScreen() {
         appearanceRef.current = restoredAppearance;
         setAppearance(restoredAppearance);
 
-        const restoredState = restoreChatHistory(savedChatState, legacyHistory);
+        const restoredState =
+          deserializeChatHistoryCompact(savedChatState) ??
+          restoreChatHistory(savedChatState, legacyHistory);
         const restoredActive =
           restoredState.conversations.find(
             (conversation) =>
@@ -334,7 +304,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (autoScrollEnabledRef.current) {
-      scrollRef.current?.scrollToEnd({ animated: true });
+      scrollRef.current?.scrollToOffset({ offset: 0, animated: true });
     }
   }, [messages, isGenerating]);
 
@@ -377,25 +347,6 @@ export default function HomeScreen() {
       CHAT_APPEARANCE_STORAGE_KEY,
       JSON.stringify(next),
     ).catch(() => undefined);
-  };
-
-  const continueOffline = () => {
-    setAccountPromptError("");
-    setAccountPromptDismissed(true);
-    void AsyncStorage.setItem(ACCOUNT_PROMPT_DISMISSED_KEY, "true");
-  };
-
-  const signInFromPrompt = async () => {
-    setAccountPromptError("");
-    try {
-      await startOAuthLogin();
-    } catch (error) {
-      setAccountPromptError(
-        error instanceof Error
-          ? error.message
-          : "Non riesco ad aprire il portale di accesso. Riprova dal profilo.",
-      );
-    }
   };
 
   const updateActiveConversation = (
@@ -979,16 +930,13 @@ export default function HomeScreen() {
 
   const runWebSearch = async (question: string) => {
     if (!question.trim() || webSearchBusy || isGenerating || memoryWorkerRef.current) return;
-    if (!auth.isAuthenticated) {
-      setWebSearchError("Per usare la ricerca sul web devi prima accedere dal profilo.");
-      return;
-    }
     setWebSearchBusy(true);
     setWebSearchError("");
     try {
-      const response = await webSearchMutation.mutateAsync({ question });
+      // Ricerca diretta collegata al servizio web: nessun account, nessuna chiave nell'APK.
+      const results = await searchWebDirect(question);
       setWebSearchVisible(false);
-      await sendMessage(question, response.results);
+      await sendMessage(question, results);
     } catch (error) {
       setWebSearchError(webSearchErrorMessage(error));
     } finally {
@@ -1066,7 +1014,8 @@ export default function HomeScreen() {
               : appearance.appBackground,
           },
         ]}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "padding"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
         <View style={styles.header}>
           <View style={styles.brandMark}>
@@ -1096,11 +1045,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Apri il profilo"
           >
-            <Ionicons
-              name={auth.isAuthenticated ? "person-circle" : "person-circle-outline"}
-              size={21}
-              color={auth.isAuthenticated ? "#A6A5F4" : "#D7DCEC"}
-            />
+            <Ionicons name="person-circle-outline" size={21} color="#D7DCEC" />
           </Pressable>
           <Pressable
             onPress={() => setHistoryVisible(true)}
@@ -1186,113 +1131,120 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <ScrollView
-          ref={scrollRef}
-          style={styles.messagesScroll}
-          contentContainerStyle={
-            messages.length === 0 ? styles.emptyContent : styles.messagesContent
-          }
-          keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={16}
-          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-            const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-            const nearBottom = isNearChatBottom(
-              contentOffset.y,
-              contentSize.height,
-              layoutMeasurement.height,
-            );
-            autoScrollEnabledRef.current = nearBottom;
-            setAutoScrollPaused(!nearBottom);
-          }}
-          onContentSizeChange={() => {
-            if (autoScrollEnabledRef.current) {
-              scrollRef.current?.scrollToEnd({ animated: true });
-            }
-          }}
-        >
           {messages.length === 0 ? (
-            <View style={styles.emptyState}>
-              <View style={styles.heroMark}>
-                <Ionicons name="sparkles" size={26} color="#DDDBFF" />
+            <ScrollView
+              style={styles.messagesScroll}
+              contentContainerStyle={styles.emptyContent}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.emptyState}>
+                <View style={styles.heroMark}>
+                  <Ionicons name="sparkles" size={26} color="#DDDBFF" />
+                </View>
+                <Text style={styles.heroTitle}>Ciao, sono OrionORT.</Text>
+                <Text style={styles.heroDescription}>
+                  Una chat AI privata, con il modello sul tuo telefono. Scrivi
+                  quello che vuoi fare.
+                </Text>
+                <View style={styles.suggestions}>
+                  {SUGGESTIONS.map((suggestion, index) => (
+                    <Pressable
+                      key={suggestion}
+                      onPress={() => setInputValue(suggestion)}
+                      style={({ pressed }) => [
+                        styles.suggestion,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Ionicons
+                        name={
+                          index === 0
+                            ? "document-text-outline"
+                            : index === 1
+                              ? "bulb-outline"
+                              : "create-outline"
+                        }
+                        size={16}
+                        color="#AFAEF2"
+                      />
+                      <Text style={styles.suggestionText}>{suggestion}</Text>
+                      <Ionicons name="arrow-up-outline" size={15} color="#737D94" />
+                    </Pressable>
+                  ))}
+                </View>
               </View>
-              <Text style={styles.heroTitle}>Ciao, sono OrionORT.</Text>
-              <Text style={styles.heroDescription}>
-                Una chat AI privata, con il modello sul tuo telefono. Scrivi
-                quello che vuoi fare.
-              </Text>
-              <View style={styles.suggestions}>
-                {SUGGESTIONS.map((suggestion, index) => (
-                  <Pressable
-                    key={suggestion}
-                    onPress={() => setInputValue(suggestion)}
-                    style={({ pressed }) => [
-                      styles.suggestion,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Ionicons
-                      name={
-                        index === 0
-                          ? "document-text-outline"
-                          : index === 1
-                            ? "bulb-outline"
-                            : "create-outline"
-                      }
-                      size={16}
-                      color="#AFAEF2"
-                    />
-                    <Text style={styles.suggestionText}>{suggestion}</Text>
-                    <Ionicons
-                      name="arrow-up-outline"
-                      size={15}
-                      color="#737D94"
-                    />
-                  </Pressable>
-                ))}
-              </View>
-            </View>
+            </ScrollView>
           ) : (
-            <View style={styles.messageList}>
-              {messages.map((message) => {
-                const responseIsStreaming = isGenerating && message.id === messages[messages.length - 1]?.id;
-                const canRegenerate = message.id === latestAssistantMessageId &&
+            <FlatList<ChatMessage>
+              ref={scrollRef}
+              style={styles.messagesScroll}
+              contentContainerStyle={styles.messagesContent}
+              data={messages}
+              inverted
+              keyExtractor={(message) => message.id}
+              keyboardShouldPersistTaps="handled"
+              scrollEventThrottle={16}
+              initialNumToRender={12}
+              maxToRenderPerBatch={8}
+              windowSize={7}
+              removeClippedSubviews
+              onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+                const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+                const nearBottom = isNearChatBottom(
+                  contentOffset.y,
+                  contentSize.height,
+                  layoutMeasurement.height,
+                );
+                autoScrollEnabledRef.current = nearBottom;
+                setAutoScrollPaused(!nearBottom);
+              }}
+              ListHeaderComponent={
+                isGenerating ? (
+                  <View style={styles.typingRow}>
+                    <View style={styles.assistantMark}>
+                      <Ionicons name="sparkles" size={14} color="#D7D9FF" />
+                    </View>
+                    <View style={styles.typingBubble}>
+                      <ActivityIndicator size="small" color="#A6A5F4" />
+                      <Text style={styles.typingText}>
+                        {messages[messages.length - 1]?.content
+                          ? "Sto continuando…"
+                          : "Sto pensando…"}
+                      </Text>
+                    </View>
+                  </View>
+                ) : undefined
+              }
+              renderItem={({ item: message }) => {
+                const responseIsStreaming =
+                  isGenerating && message.id === messages[messages.length - 1]?.id;
+                const canRegenerate =
+                  message.id === latestAssistantMessageId &&
                   modelStatus === "ready" &&
                   !isGenerating &&
                   !message.content.includes("Fonti consultate:");
                 return (
                   <ChatMessageBubble
-                    key={message.id}
                     message={message}
-                    showActions={message.role === "assistant" && !!message.content.trim() && !message.failed && !responseIsStreaming}
+                    showActions={
+                      message.role === "assistant" &&
+                      !!message.content.trim() &&
+                      !message.failed &&
+                      !responseIsStreaming
+                    }
                     canRegenerate={canRegenerate}
                     onRegenerate={regenerateLastResponse}
                   />
                 );
-              })}
-              {isGenerating && (
-                <View style={styles.typingRow}>
-                  <View style={styles.assistantMark}>
-                    <Ionicons name="sparkles" size={14} color="#D7D9FF" />
-                  </View>
-                  <View style={styles.typingBubble}>
-                    <ActivityIndicator size="small" color="#A6A5F4" />
-                    <Text style={styles.typingText}>
-                      {messages[messages.length - 1]?.content
-                        ? "Sto continuando…"
-                        : "Sto pensando…"}
-                    </Text>
-                  </View>
-                </View>
-              )}
-            </View>
+              }}
+            />
           )}
-          </ScrollView>
           {isGenerating && autoScrollPaused && (
             <Pressable
               style={styles.scrollToBottomButton}
               onPress={() => {
                 resumeAutoScroll();
-                scrollRef.current?.scrollToEnd({ animated: true });
+                scrollRef.current?.scrollToOffset({ offset: 0, animated: true });
               }}
               accessibilityRole="button"
               accessibilityLabel="Torna in fondo alla chat"
@@ -1382,7 +1334,10 @@ export default function HomeScreen() {
               multiline
               editable={!isGenerating && !memoryBusy && !voiceBusy}
               returnKeyType="send"
-              blurOnSubmit
+              blurOnSubmit={false}
+              autoCorrect
+              spellCheck
+              textAlignVertical="center"
               onSubmitEditing={() => void sendMessage()}
               accessibilityLabel="Messaggio"
             />
@@ -1435,8 +1390,14 @@ export default function HomeScreen() {
                 : selectedModelId === "eurollm-9b"
                   ? "EuroLLM-9B-Instruct · modello locale"
                   : selectedModelId === "qwen35-9b"
-                  ? "Qwen3.5-9B · modello locale"
-                  : "Qwen3-4B-Instruct-2507 · modello locale"}
+                    ? "Qwen3.5-9B · modello locale"
+                    : selectedModelId === "orionort-nova"
+                      ? "Qwen3-4B-Instruct-2507 · modello locale"
+                      : selectedModelId === "orionort-apex"
+                        ? "ORIONORT-APEX · modello locale"
+                        : selectedModelId === "personal"
+                          ? "Assistente personale · modello locale"
+                          : "Nessun modello selezionato"}
           </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
@@ -1464,10 +1425,6 @@ export default function HomeScreen() {
           setWebSearchError("");
         }}
         onSearch={(question) => void runWebSearch(question)}
-        onOpenProfile={() => {
-          setWebSearchVisible(false);
-          router.push("/profile");
-        }}
       />
       <ChatSettingsModal
         visible={settingsVisible}
@@ -1489,12 +1446,6 @@ export default function HomeScreen() {
         onOpenSettings={openSettingsFromMenu}
         settingsDisabled={modelStatus === "loading"}
         onDelete={confirmDeleteConversation}
-      />
-      <AccountPromptModal
-        visible={accountPromptVisible}
-        error={accountPromptError}
-        onSignIn={signInFromPrompt}
-        onContinueOffline={continueOffline}
       />
       <ReleaseNotesModal />
     </SafeAreaView>
