@@ -32,6 +32,8 @@ import {
   type LocalModelId,
 } from "@/lib/model-catalog";
 import { getInstalledLocalModels } from "@/lib/model-download";
+import { useLanguage } from "@/lib/i18n";
+import { localizeErrorMessage } from "@/lib/localized-errors";
 
 interface OpenSourceLicense {
   id: string;
@@ -174,6 +176,7 @@ function BackgroundImageControl({
   onPick: () => void;
   onClear: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.backgroundControl}>
       {uri ? (
@@ -186,7 +189,7 @@ function BackgroundImageControl({
       <View style={styles.backgroundCopy}>
         <Text style={styles.backgroundTitle}>{label}</Text>
         <Text style={styles.backgroundSubtitle}>
-          {uri ? "Salvata solo sul dispositivo" : "Nessuna foto selezionata"}
+          {uri ? t("settings.photoSaved") : t("settings.noPhoto")}
         </Text>
       </View>
       {uri && (
@@ -195,7 +198,7 @@ function BackgroundImageControl({
           disabled={busy}
           style={styles.backgroundIconButton}
           accessibilityRole="button"
-          accessibilityLabel={`Rimuovi ${label.toLowerCase()}`}
+          accessibilityLabel={t("settings.removePhoto", { label })}
         >
           <Ionicons name="trash-outline" size={16} color="#E9A1A9" />
         </Pressable>
@@ -209,7 +212,7 @@ function BackgroundImageControl({
           pressed && !busy && styles.pressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel={`Scegli foto per ${label.toLowerCase()}`}
+        accessibilityLabel={t("settings.pickPhoto", { label })}
       >
         {busy ? (
           <ActivityIndicator size="small" color="#C3C0FF" />
@@ -230,6 +233,7 @@ export function ChatSettingsModal({
   onChangeAppearance,
   onClose,
 }: ChatSettingsModalProps) {
+  const { t, locale } = useLanguage();
   const insets = useSafeAreaInsets();
   const [licenseExpanded, setLicenseExpanded] = useState(false);
   const [activeDocument, setActiveDocument] = useState<LegalDocument | null>(
@@ -284,7 +288,7 @@ export function ChatSettingsModal({
     setBackgroundBusy(field);
     try {
       if (Platform.OS === "web") {
-        throw new Error("La scelta delle foto è disponibile nell’app installata sul telefono.");
+        throw new Error(t("settings.photoWebOnly"));
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
@@ -297,7 +301,7 @@ export function ChatSettingsModal({
         typeof asset.fileSize === "number" &&
         asset.fileSize > MAX_CHAT_BACKGROUND_BYTES
       ) {
-        throw new Error("L’immagine supera il limite massimo di 10 MB.");
+        throw new Error(t("settings.photoTooBig"));
       }
       const saved = await saveChatBackgroundImage(
         asset.uri,
@@ -307,9 +311,7 @@ export function ChatSettingsModal({
       onChangeAppearance(field, saved.uri);
     } catch (error) {
       setBackgroundError(
-        error instanceof Error
-          ? error.message
-          : "Non riesco a salvare l’immagine selezionata.",
+        localizeErrorMessage(error, locale, t, "settings.photoSaveError"),
       );
     } finally {
       setBackgroundBusy(null);
@@ -370,8 +372,8 @@ export function ChatSettingsModal({
           onPress={handleRequestClose}
           accessibilityLabel={
             activeDocument
-              ? "Torna alle informazioni sul modello"
-              : "Chiudi impostazioni"
+              ? t("settings.backToModel")
+              : t("settings.closeLabel")
           }
         />
         <KeyboardAvoidingView
@@ -394,24 +396,24 @@ export function ChatSettingsModal({
                 onPress={() => setActiveDocument(null)}
                 style={styles.backButton}
                 accessibilityRole="button"
-                accessibilityLabel="Torna alle informazioni sul modello"
+                accessibilityLabel={t("settings.backToModel")}
               >
                 <Ionicons name="arrow-back" size={19} color="#D6DCEE" />
               </Pressable>
             )}
             <View style={{ flex: 1 }}>
               <Text style={styles.eyebrow}>
-                {activeDocument ? "DOCUMENTO LEGALE" : "OrionORT"}
+                {activeDocument ? t("settings.legalDocument") : "OrionORT"}
               </Text>
               <Text style={styles.title}>
-                {activeDocument?.title ?? "Impostazioni"}
+                {activeDocument?.title ?? t("settings.title")}
               </Text>
             </View>
             <Pressable
               onPress={onClose}
               style={styles.closeButton}
               accessibilityRole="button"
-              accessibilityLabel="Chiudi"
+              accessibilityLabel={t("settings.close")}
             >
               <Ionicons name="close" size={20} color="#D6DCEE" />
             </Pressable>
@@ -420,16 +422,13 @@ export function ChatSettingsModal({
           {activeDocument ? (
             <>
               <View style={styles.documentSourceBar}>
-                <Text style={styles.documentSourceHint}>
-                  Testo integrale in inglese. Tieni premuto per selezionare e
-                  copiare.
-                </Text>
+<Text style={styles.documentSourceHint}>{t("settings.docFullEnglish")}</Text>
                 <Pressable
                   onPress={() => openExternalUrl(activeDocument.sourceUrl)}
                   accessibilityRole="link"
-                  accessibilityLabel="Apri la fonte ufficiale della licenza"
+                  accessibilityLabel={t("settings.officialSourceLabel")}
                 >
-                  <Text style={styles.sourceLink}>Fonte ufficiale</Text>
+                  <Text style={styles.sourceLink}>{t("settings.officialSource")}</Text>
                 </Pressable>
               </View>
               <ScrollView
@@ -450,20 +449,11 @@ export function ChatSettingsModal({
               <View style={styles.managedCard}>
                 <Ionicons name="sparkles-outline" size={19} color="#A6A5F4" />
                 <View style={styles.managedCopy}>
-                  <Text style={styles.sectionTitle}>
-                    Configurazione automatica
-                  </Text>
-                  <Text style={styles.helper}>
-                    La chat adatta il contesto e la lunghezza delle risposte
-                    alla conversazione. Le impostazioni sono gestite dall’app e
-                    non sono modificabili; il prompt di sistema resta interno.
-                  </Text>
+<Text style={styles.sectionTitle}>{t("settings.autoConfig")}</Text>
+<Text style={styles.helper}>{t("settings.autoConfigBody")}</Text>
                 </View>
               </View>
-              <Text style={styles.privacyNote}>
-                Chat e sintesi di memoria restano salvate solo su questo
-                dispositivo.
-              </Text>
+<Text style={styles.privacyNote}>{t("settings.privacyNote")}</Text>
 
               <View style={styles.modelCard}>
                 <View style={styles.appearanceHeading}>
@@ -472,18 +462,11 @@ export function ChatSettingsModal({
                     size={19}
                     color="#A6A5F4"
                   />
-                  <Text style={styles.appearanceTitle}>
-                    Modello per la chat
-                  </Text>
+<Text style={styles.appearanceTitle}>{t("settings.modelForChat")}</Text>
                 </View>
-                <Text style={styles.appearanceDescription}>
-                  Un unico sfondo per tutta l’app: colore o foto coprono
-                  l’intera schermata, senza blocchi separati. Ogni immagine
-                  viene copiata nello spazio privato del telefono e deve
-                  pesare al massimo 10 MB.
-                </Text>
+<Text style={styles.appearanceDescription}>{t("settings.backgroundDesc")}</Text>
                 <BackgroundImageControl
-                  label="Foto di sfondo"
+                  label={t("settings.backgroundPhoto")}
                   uri={appearance.backgroundImageUri}
                   busy={backgroundBusy === "backgroundImageUri"}
                   onPick={() => void pickBackground("backgroundImageUri")}
@@ -498,7 +481,7 @@ export function ChatSettingsModal({
                   </Text>
                 )}
                 <AppearancePalette
-                  label="Sfondo"
+                  label={t("settings.background")}
                   options={BACKGROUND_PRESETS}
                   selectedColor={appearance.background}
                   onSelect={(color) =>
@@ -517,8 +500,8 @@ export function ChatSettingsModal({
               >
                 <Ionicons name="download-outline" size={18} color="#55D6AC" />
                 <View style={styles.legalLinkCopy}>
-                  <Text style={styles.legalLinkTitle}>Aggiuntive</Text>
-                  <Text style={styles.legalLinkUrl}>Scarica e gestisci i modelli locali</Text>
+                  <Text style={styles.legalLinkTitle}>{t("profile.additional")}</Text>
+                  <Text style={styles.legalLinkUrl}>{t("settings.additionalSub")}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
               </Pressable>
@@ -532,8 +515,8 @@ export function ChatSettingsModal({
               >
                 <Ionicons name="cloud-outline" size={18} color="#C3C0FF" />
                 <View style={styles.legalLinkCopy}>
-                  <Text style={styles.legalLinkTitle}>Modalità online</Text>
-                  <Text style={styles.legalLinkUrl}>Collega un provider API</Text>
+                  <Text style={styles.legalLinkTitle}>{t("profile.online")}</Text>
+                  <Text style={styles.legalLinkUrl}>{t("settings.onlineSub")}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
               </Pressable>
@@ -550,9 +533,7 @@ export function ChatSettingsModal({
                     size={19}
                     color="#A6A5F4"
                   />
-                  <Text style={styles.licenseTitle}>
-                    Informazioni sul modello AI
-                  </Text>
+<Text style={styles.licenseTitle}>{t("settings.modelInfo")}</Text>
                 </View>
                 <Ionicons
                   name={licenseExpanded ? "chevron-up" : "chevron-down"}
@@ -562,34 +543,25 @@ export function ChatSettingsModal({
               </Pressable>
               {licenseExpanded && (
                 <View style={styles.licenseCard}>
-                  <Text style={styles.licenseBody}>
-                    L’app permette di scaricare separatamente Llama 3.2 (1B
-                    Instruct) di Meta, ORIONORT-lite, Qwen3-4B-Instruct-2507 e
-                    Qwen3.5-9B e EuroLLM-9B-Instruct dalla sezione Aggiuntive. I file GGUF non sono
-                    inclusi nell’APK. La chat utilizza il modello selezionato.
-                  </Text>
+                  <Text style={styles.licenseBody}>{t("settings.modelInfoBody")}</Text>
                   <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
-                  <Text style={styles.licenseSubheading}>
-                    Attribuzione e Copyright
-                  </Text>
+                  <Text style={styles.licenseSubheading}>{t("settings.attribution")}</Text>
                   <Text style={styles.licenseBody}>
                     Llama 3.2 is licensed under the Llama 3.2 Community License,
                     Copyright © Meta Platforms, Inc. All Rights Reserved.
                   </Text>
                   <Text style={styles.licenseSubheading}>Qwen3-4B-Instruct-2507</Text>
                   <Text style={styles.licenseBody}>
-                    {LICENSE_CATALOG.qwen3ModelNotice.parameters.toLocaleString("it-IT")} parametri · {LICENSE_CATALOG.qwen3ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {LICENSE_CATALOG.qwen3ModelNotice.sha256}. Provenienza tecnica e licenza: {LICENSE_CATALOG.qwen3ModelNotice.upstreamName}. {LICENSE_CATALOG.qwen3ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen3ModelNotice.relationshipNotice} La riga Copyright Alibaba Cloud nell’appendice della licenza è conservata nel testo integrale, ma non viene dichiarata come attribuzione di copyright verificata del singolo GGUF.
+                    {LICENSE_CATALOG.qwen3ModelNotice.parameters.toLocaleString("it-IT")} {t("settings.parametersWord")} · {LICENSE_CATALOG.qwen3ModelNotice.bytes.toLocaleString("it-IT")} {t("settings.bytesWord")} · SHA-256 {LICENSE_CATALOG.qwen3ModelNotice.sha256}. {t("settings.provenanceLicense")} {LICENSE_CATALOG.qwen3ModelNotice.upstreamName}. {LICENSE_CATALOG.qwen3ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen3ModelNotice.relationshipNotice} {t("settings.qwen3CopyrightNotice")}
                   </Text>
                   <Pressable
                     onPress={openQwen3License}
                     style={styles.legalLinkButton}
                     accessibilityRole="button"
-                    accessibilityLabel="Leggi la licenza Apache 2.0 completa per Qwen3-4B-Instruct-2507"
+                    accessibilityLabel={t("settings.readApacheLabel", { model: "Qwen3-4B-Instruct-2507" })}
                   >
                     <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>
-                        Leggi la licenza Apache 2.0 completa
-                      </Text>
+<Text style={styles.legalLinkTitle}>{t("settings.readApache")}</Text>
                       <Text style={styles.legalLinkUrl}>
                         {LICENSE_CATALOG.qwen3License.sourceUrl}
                       </Text>
@@ -598,17 +570,17 @@ export function ChatSettingsModal({
                   </Pressable>
                   <Text style={styles.licenseSubheading}>Qwen3.5-9B</Text>
                   <Text style={styles.licenseBody}>
-                    {LICENSE_CATALOG.qwen35ModelNotice.parameters.toLocaleString("it-IT")} parametri linguistici upstream; le forme dei tensori nel GGUF fornito sommano {LICENSE_CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString("it-IT")} parametri · {LICENSE_CATALOG.qwen35ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {LICENSE_CATALOG.qwen35ModelNotice.sha256}. {LICENSE_CATALOG.qwen35ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen35ModelNotice.relationshipNotice} Il GGUF fornito non contiene tensori vision; nell’app è supportata solo la chat testuale, non input immagine/video o tool calling. La riga Copyright Alibaba Cloud nell’appendice è mantenuta nella copia integrale, non come attribuzione verificata del singolo GGUF.
+                    {LICENSE_CATALOG.qwen35ModelNotice.parameters.toLocaleString("it-IT")} {t("settings.upstreamLinguisticParams")}; {t("settings.tensorShapesSum")} {LICENSE_CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString("it-IT")} {t("settings.parametersWord")} · {LICENSE_CATALOG.qwen35ModelNotice.bytes.toLocaleString("it-IT")} {t("settings.bytesWord")} · SHA-256 {LICENSE_CATALOG.qwen35ModelNotice.sha256}. {LICENSE_CATALOG.qwen35ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen35ModelNotice.relationshipNotice} {t("settings.qwen35VisionNotice")}
                   </Text>
                   <Pressable
                     onPress={openQwen35License}
                     style={styles.legalLinkButton}
                     accessibilityRole="button"
-                    accessibilityLabel="Leggi la licenza Apache 2.0 completa per Qwen3.5-9B"
+                    accessibilityLabel={t("settings.readApacheLabel", { model: "Qwen3.5-9B" })}
                   >
                     <View style={styles.legalLinkCopy}>
                       <Text style={styles.legalLinkTitle}>
-                        Leggi la licenza Apache 2.0 completa
+                        {t("settings.readApache")}
                       </Text>
                       <Text style={styles.legalLinkUrl}>
                         {LICENSE_CATALOG.qwen35License.sourceUrl}
@@ -616,13 +588,8 @@ export function ChatSettingsModal({
                     </View>
                     <Ionicons name="document-text-outline" size={18} color="#A6A5F4" />
                   </Pressable>
-                  <Text style={styles.licenseSubheading}>Condizioni d’uso</Text>
-                  <Text style={styles.licenseBody}>
-                    L’utilizzo del modello è soggetto ai termini della Llama 3.2
-                    Community License Agreement e alla Acceptable Use Policy di
-                    Meta. Qui puoi consultare direttamente la policy ufficiale e
-                    il testo integrale dell’accordo incluso con l’app.
-                  </Text>
+                  <Text style={styles.licenseSubheading}>{t("settings.termsOfUse")}</Text>
+                  <Text style={styles.licenseBody}>{t("settings.termsBody")}</Text>
 
                   <Pressable
                     onPress={() => {
@@ -631,15 +598,11 @@ export function ChatSettingsModal({
                     }}
                     style={styles.legalLinkButton}
                     accessibilityRole="link"
-                    accessibilityLabel="Apri Riferimenti e modelli"
+                    accessibilityLabel={t("settings.referencesLabel")}
                   >
                     <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>
-                        Riferimenti & modelli
-                      </Text>
-                      <Text style={styles.legalLinkUrl}>
-                        OrionORT · ORIONORT-lite 30M · contatti
-                      </Text>
+<Text style={styles.legalLinkTitle}>{t("settings.references")}</Text>
+<Text style={styles.legalLinkUrl}>{t("settings.referencesSub")}</Text>
                     </View>
                     <Ionicons name="arrow-forward" size={17} color="#A6A5F4" />
                   </Pressable>
@@ -651,15 +614,11 @@ export function ChatSettingsModal({
                     }}
                     style={styles.legalLinkButton}
                     accessibilityRole="link"
-                    accessibilityLabel="Apri il portale legale OrionORT"
+                    accessibilityLabel={t("settings.legalPortalLabel")}
                   >
                     <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>
-                        Portale legale OrionORT
-                      </Text>
-                      <Text style={styles.legalLinkUrl}>
-                        AUP · licenza OrionORT · licenze di terze parti
-                      </Text>
+<Text style={styles.legalLinkTitle}>{t("settings.legalPortal")}</Text>
+<Text style={styles.legalLinkUrl}>{t("settings.legalPortalSub")}</Text>
                     </View>
                     <Ionicons name="open-outline" size={17} color="#A6A5F4" />
                   </Pressable>
@@ -670,12 +629,10 @@ export function ChatSettingsModal({
                     }
                     style={styles.legalLinkButton}
                     accessibilityRole="link"
-                    accessibilityLabel="Apri la Acceptable Use Policy ufficiale di Meta"
+                    accessibilityLabel={t("settings.metaAupLabel")}
                   >
                     <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>
-                        Acceptable Use Policy — Meta
-                      </Text>
+                      <Text style={styles.legalLinkTitle}>{t("settings.metaAup")}</Text>
                       <Text style={styles.legalLinkUrl}>
                         {LICENSE_CATALOG.acceptableUsePolicyUrl}
                       </Text>
@@ -687,12 +644,10 @@ export function ChatSettingsModal({
                     onPress={openLlamaLicense}
                     style={styles.legalLinkButton}
                     accessibilityRole="button"
-                    accessibilityLabel="Leggi il testo integrale della licenza Llama 3.2"
+                    accessibilityLabel={t("settings.readFullLicenseLabel")}
                   >
                     <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>
-                        Leggi il testo completo della licenza
-                      </Text>
+<Text style={styles.legalLinkTitle}>{t("settings.readFullLicense")}</Text>
                       <Text style={styles.legalLinkUrl}>
                         Llama 3.2 Community License · English
                       </Text>
@@ -707,12 +662,9 @@ export function ChatSettingsModal({
                   <Text
                     style={[styles.licenseSubheading, styles.openSourceHeading]}
                   >
-                    Librerie Open Source
+                    {t("settings.openSource")}
                   </Text>
-                  <Text style={styles.licenseBody}>
-                    Motori e binding nativi inclusi nell’app. Tocca una voce per
-                    leggere il testo completo della relativa licenza.
-                  </Text>
+                  <Text style={styles.licenseBody}>{t("settings.openSourceBody")}</Text>
                   <View style={styles.libraryList}>
                     {LICENSE_CATALOG.openSource.map((entry) => (
                       <Pressable
@@ -739,20 +691,13 @@ export function ChatSettingsModal({
                       </Pressable>
                     ))}
                   </View>
-                  <Text style={styles.noticeHint}>
-                    Nel pacchetto Android è incluso anche un file NOTICE con
-                    l’attribuzione Llama e i testi completi Apache 2.0 e MIT.
-                  </Text>
+                  <Text style={styles.noticeHint}>{t("settings.noticeHint")}</Text>
                   <Text
                     style={[styles.licenseSubheading, styles.openSourceHeading]}
                   >
-                    ORIONORT-lite
+                    {t("settings.orionLite")}
                   </Text>
-                  <Text style={styles.licenseBody}>
-                    Il file GGUF fornito per questa app non dichiara una licenza
-                    nei propri metadati. Verifica la licenza del titolare del
-                    modello prima di redistribuire l’app.
-                  </Text>
+                  <Text style={styles.licenseBody}>{t("settings.orionLiteBody")}</Text>
                 </View>
               )}
             </ScrollView>
@@ -767,7 +712,7 @@ export function ChatSettingsModal({
             accessibilityRole="button"
           >
             <Text style={styles.closeActionText}>
-              {activeDocument ? "Torna alle informazioni" : "Chiudi"}
+              {activeDocument ? t("settings.backToInfo") : t("settings.close")}
             </Text>
           </Pressable>
         </KeyboardAvoidingView>

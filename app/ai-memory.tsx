@@ -21,8 +21,10 @@ import {
   type AIMemoryIdentity,
   type AIMemoryState,
 } from "@/lib/ai-memory";
+import { useLanguage } from "@/lib/i18n";
 
 export default function AIMemoryScreen() {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [memory, setMemory] = useState<AIMemoryState>(createEmptyAIMemory());
   const [identityDraft, setIdentityDraft] = useState<AIMemoryIdentity>(createEmptyAIMemoryIdentity());
@@ -44,7 +46,7 @@ export default function AIMemoryScreen() {
         // (note automatiche eliminate, riepiloghi scartati, Memoria API spenta).
         void AsyncStorage.setItem(AI_MEMORY_STORAGE_KEY, JSON.stringify(restored)).catch(() => undefined);
       })
-      .catch(() => setError("Non riesco a leggere la memoria locale."))
+      .catch(() => setError(t("memory.readError")))
       .finally(() => mounted && setLoading(false));
     return () => { mounted = false; };
   }, []);
@@ -56,7 +58,7 @@ export default function AIMemoryScreen() {
       await AsyncStorage.setItem(AI_MEMORY_STORAGE_KEY, JSON.stringify(next));
       setMemory(next);
     } catch {
-      setError("Salvataggio sul dispositivo non riuscito. Controlla lo spazio disponibile.");
+      setError(t("memory.saveError"));
     } finally {
       setSaving(false);
     }
@@ -66,8 +68,8 @@ export default function AIMemoryScreen() {
     const next = addManualMemoryNote(memory, note);
     if (next === memory) {
       setError(memory.userMemory.length >= MAX_USER_MEMORY_ITEMS
-        ? `Hai già raggiunto il massimo di ${MAX_USER_MEMORY_ITEMS} note manuali. Elimina una voce per aggiungerne un’altra.`
-        : "Inserisci una nota nuova e non vuota.");
+        ? t("memory.maxNotes", { max: MAX_USER_MEMORY_ITEMS })
+        : t("memory.emptyNote"));
       return;
     }
     setNote("");
@@ -81,7 +83,7 @@ export default function AIMemoryScreen() {
   const toggleTrait = (trait: (typeof AI_PERSONALITY_TRAITS)[number]) => {
     const next = toggleAIPersonalityTrait(memory, trait);
     if (next === memory) {
-      setError("Puoi selezionare al massimo 5 tratti. Deselezionane uno per aggiungerne un altro.");
+      setError(t("memory.maxTraits"));
       return;
     }
     void save(next);
@@ -99,19 +101,19 @@ export default function AIMemoryScreen() {
       setMemory(cleared);
       setIdentityDraft(createEmptyAIMemoryIdentity());
     } catch {
-      setError("Non è stato possibile cancellare la Memoria AI.");
+      setError(t("memory.clearError"));
     }
   };
 
   const confirmClear = () => {
-    const prompt = "Verranno cancellati identità, personalità AI e note manuali. Gli interruttori Memoria AI locale / Memoria API restano come sono. Le chat originali non verranno eliminate.";
+    const prompt = t("memory.clearPrompt");
     if (Platform.OS === "web") {
       if (typeof window !== "undefined" && window.confirm(prompt)) void clearEverything();
       return;
     }
-    Alert.alert("Svuotare la Memoria AI?", prompt, [
-      { text: "Annulla", style: "cancel" },
-      { text: "Svuota memoria", style: "destructive", onPress: () => void clearEverything() },
+    Alert.alert(t("memory.clearTitle"), prompt, [
+      { text: t("chat.cancel"), style: "cancel" },
+      { text: t("memory.clearAction"), style: "destructive", onPress: () => void clearEverything() },
     ]);
   };
 
@@ -119,76 +121,62 @@ export default function AIMemoryScreen() {
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel="Indietro"><Ionicons name="arrow-back" size={20} color="#E7EAF4" /></Pressable>
-          <View style={styles.headerCopy}><Text style={styles.eyebrow}>PRIVACY SUL DISPOSITIVO</Text><Text style={styles.title}>Memoria AI</Text></View>
+          <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel={t("profile.back")}><Ionicons name="arrow-back" size={20} color="#E7EAF4" /></Pressable>
+          <View style={styles.headerCopy}><Text style={styles.eyebrow}>{t("memory.eyebrow")}</Text><Text style={styles.title}>{t("memory.title")}</Text></View>
           <Ionicons name="bulb-outline" size={22} color="#C3C0FF" />
         </View>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 24, 32) }]}>
           <View style={styles.privacyCard}>
             <View style={styles.privacyIcon}><Ionicons name="phone-portrait-outline" size={20} color="#78DFC0" /></View>
-            <Text style={styles.cardTitle}>Solo su questo telefono</Text>
-            <Text style={styles.body}>Identità, tratti e note sono salvati localmente e non vengono sincronizzati sui server di OrionORT. Vengono aggiunti al contesto dei modelli solo quando il rispettivo interruttore è attivo: i modelli locali li vedono restando sul dispositivo; con “Memoria API” attiva li riceve anche il provider online che hai configurato. Le vecchie chat non vengono mai inserite in automatico: solo quando le chiedi tu (“ti ricordi…”) vengono cercati gli estratti pertinenti nei messaggi originali già salvati.</Text>
+            <Text style={styles.cardTitle}>{t("memory.onlyPhone")}</Text>
+            <Text style={styles.body}>{t("memory.privacyBody")}</Text>
           </View>
 
           <View style={styles.toggleCard}>
             <View style={styles.toggleCopy}>
-              <Text style={styles.cardTitle}>Memoria AI locale</Text>
-              <Text style={styles.muted}>{memory.localEnabled ? "I modelli sul telefono ricevono identità, personalità e note a ogni messaggio." : "Disattivata: i modelli locali non ricevono la memoria."}</Text>
+              <Text style={styles.cardTitle}>{t("memory.localTitle")}</Text>
+              <Text style={styles.muted}>{memory.localEnabled ? t("memory.localOn") : t("memory.localOff")}</Text>
               <Pressable onPress={() => setLocalWarningsOpen((open) => !open)} style={styles.warningToggle} accessibilityRole="button" accessibilityState={{ expanded: localWarningsOpen }}>
                 <Ionicons name={localWarningsOpen ? "chevron-down" : "chevron-forward"} size={15} color="#F1C978" />
-                <Text style={styles.warningToggleText}>Avvertenze e come funziona</Text>
+                <Text style={styles.warningToggleText}>{t("memory.warningsHow")}</Text>
               </Pressable>
               {localWarningsOpen ? (
-                <Text style={styles.warningBody}>
-                  • I dati restano sul telefono: con i modelli locali il contesto non esce dal dispositivo.{"\n"}
-                  • A ogni messaggio il modello locale riceve identità, tratti di personalità e le tue note manuali.{"\n"}
-                  • Le vecchie chat entrano solo se le chiedi tu (“ti ricordi…”, “cosa ci siamo detti su…”): vengono inseriti solo gli estratti pertinenti, non tutti i messaggi.{"\n"}
-                  • Le note sono solo manuali: il modello non le crea, non le modifica e non le cancella mai da solo. In chat, “ricordati che…” salva una nota solo perché lo hai chiesto tu.{"\n"}
-                  • Quando una chat diventa lunghissima, le parti vecchie vengono compresse in background per farla stare nella finestra del modello: l’invio non aspetta mai.
-                </Text>
+                <Text style={styles.warningBody}>{t("memory.localWarnings")}</Text>
               ) : null}
             </View>
-            {loading ? <ActivityIndicator color="#A6A5F4" /> : <Switch value={memory.localEnabled} onValueChange={(value) => void save(setLocalMemoryEnabled(memory, value))} trackColor={{ false: "#384154", true: "#6259E8" }} thumbColor="#FFFFFF" accessibilityLabel="Attiva Memoria AI locale" />}
+            {loading ? <ActivityIndicator color="#A6A5F4" /> : <Switch value={memory.localEnabled} onValueChange={(value) => void save(setLocalMemoryEnabled(memory, value))} trackColor={{ false: "#384154", true: "#6259E8" }} thumbColor="#FFFFFF" accessibilityLabel={t("memory.localSwitch")} />}
           </View>
 
           <View style={styles.toggleCard}>
             <View style={styles.toggleCopy}>
-              <Text style={styles.cardTitle}>Memoria API</Text>
-              <Text style={styles.muted}>{memory.apiEnabled ? "I modelli online ricevono identità, personalità e note a ogni messaggio." : "Spenta di partenza: i provider online non ricevono la memoria."}</Text>
+              <Text style={styles.cardTitle}>{t("memory.apiTitle")}</Text>
+              <Text style={styles.muted}>{memory.apiEnabled ? t("memory.apiOn") : t("memory.apiOff")}</Text>
               <Pressable onPress={() => setApiWarningsOpen((open) => !open)} style={styles.warningToggle} accessibilityRole="button" accessibilityState={{ expanded: apiWarningsOpen }}>
                 <Ionicons name={apiWarningsOpen ? "chevron-down" : "chevron-forward"} size={15} color="#F1C978" />
-                <Text style={styles.warningToggleText}>Avvertenze — leggi prima di attivare</Text>
+                <Text style={styles.warningToggleText}>{t("memory.warningsRead")}</Text>
               </Pressable>
               {apiWarningsOpen ? (
-                <Text style={styles.warningBody}>
-                  • ATTENZIONE: con “Memoria API” attiva, identità, tratti di personalità e note manuali escono dal telefono e vengono inviati al provider online che hai configurato (OpenAI, Gemini, Anthropic, OpenRouter, ecc.), insieme a ogni messaggio.{"\n"}
-                  • Quei dati vengono trattati secondo la privacy policy, i termini e le eventuali policy di conservazione del provider: OrionORT non può cancellarli dai loro server né controllarne l’uso.{"\n"}
-                  • Non inserire mai in identità o note password, codici, dati sanitari/finanziari o informazioni che non vuoi condividere con un servizio esterno.{"\n"}
-                  • Più contesto invii, più token consumi: possono applicarsi costi e limiti del tuo piano API.{"\n"}
-                  • Le vecchie chat entrano solo su tua richiesta (“ti ricordi…”): in quel caso anche gli estratti pertinenti vengono inviati al provider.{"\n"}
-                  • Le note restano solo manuali: il modello non le crea né le modifica da solo.{"\n"}
-                  • Per fermare subito l’invio, spegni questo interruttore: dal momento dello spegnimento nessun dato di memoria verrà più incluso nelle richieste online.
-                </Text>
+                <Text style={styles.warningBody}>{t("memory.apiWarnings")}</Text>
               ) : null}
             </View>
-            {loading ? <ActivityIndicator color="#A6A5F4" /> : <Switch value={memory.apiEnabled} onValueChange={(value) => void save(setApiMemoryEnabled(memory, value))} trackColor={{ false: "#384154", true: "#6259E8" }} thumbColor="#FFFFFF" accessibilityLabel="Attiva Memoria API" />}
+            {loading ? <ActivityIndicator color="#A6A5F4" /> : <Switch value={memory.apiEnabled} onValueChange={(value) => void save(setApiMemoryEnabled(memory, value))} trackColor={{ false: "#384154", true: "#6259E8" }} thumbColor="#FFFFFF" accessibilityLabel={t("memory.apiSwitch")} />}
           </View>
 
-          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Identità</Text><Text style={styles.localBadge}>Solo sul dispositivo</Text></View>
+          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t("memory.identity")}</Text><Text style={styles.localBadge}>{t("memory.onlyDevice")}</Text></View>
           <View style={styles.identityCard}>
-            <IdentityField label="Nome" value={identityDraft.name} placeholder="Il tuo nome" onChangeText={(name) => setIdentityDraft((current) => ({ ...current, name }))} maxLength={100} />
-            <IdentityField label="Cognome" value={identityDraft.surname} placeholder="Il tuo cognome" onChangeText={(surname) => setIdentityDraft((current) => ({ ...current, surname }))} maxLength={100} />
-            <IdentityField label="Scuola / Lavoro" value={identityDraft.schoolOrWork} placeholder="Es. studente, professione" onChangeText={(schoolOrWork) => setIdentityDraft((current) => ({ ...current, schoolOrWork }))} maxLength={160} />
-            <IdentityField label="Data di nascita / Età" value={identityDraft.birthOrAge} placeholder="Facoltativo" onChangeText={(birthOrAge) => setIdentityDraft((current) => ({ ...current, birthOrAge }))} maxLength={80} />
-            <IdentityField label="Hobby e interessi" value={identityDraft.hobbiesAndInterests} placeholder="Cosa ti piace fare o seguire?" onChangeText={(hobbiesAndInterests) => setIdentityDraft((current) => ({ ...current, hobbiesAndInterests }))} maxLength={300} multiline />
+            <IdentityField label={t("memory.name")} value={identityDraft.name} placeholder={t("memory.namePh")} onChangeText={(name) => setIdentityDraft((current) => ({ ...current, name }))} maxLength={100} />
+            <IdentityField label={t("memory.surname")} value={identityDraft.surname} placeholder={t("memory.surnamePh")} onChangeText={(surname) => setIdentityDraft((current) => ({ ...current, surname }))} maxLength={100} />
+            <IdentityField label={t("memory.schoolWork")} value={identityDraft.schoolOrWork} placeholder={t("memory.schoolWorkPh")} onChangeText={(schoolOrWork) => setIdentityDraft((current) => ({ ...current, schoolOrWork }))} maxLength={160} />
+            <IdentityField label={t("memory.birthAge")} value={identityDraft.birthOrAge} placeholder={t("memory.optional")} onChangeText={(birthOrAge) => setIdentityDraft((current) => ({ ...current, birthOrAge }))} maxLength={80} />
+            <IdentityField label={t("memory.hobbies")} value={identityDraft.hobbiesAndInterests} placeholder={t("memory.hobbiesPh")} onChangeText={(hobbiesAndInterests) => setIdentityDraft((current) => ({ ...current, hobbiesAndInterests }))} maxLength={300} multiline />
             <Pressable onPress={saveIdentity} disabled={saving || loading} style={[styles.saveIdentityButton, (saving || loading) && styles.disabled]}>
               <Ionicons name="save-outline" size={16} color="#FFFFFF" />
-              <Text style={styles.saveIdentityText}>{saving ? "Salvataggio…" : "Salva identità"}</Text>
+              <Text style={styles.saveIdentityText}>{saving ? t("memory.saving") : t("memory.saveIdentity")}</Text>
             </Pressable>
           </View>
 
-          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Personalità AI</Text><Text style={styles.counter}>{memory.personalityTraits.length}/5 selezionati</Text></View>
-          <Text style={styles.muted}>Scegli fino a 5 tratti. Si applicano quando è attiva la Memoria AI locale e/o la Memoria API.</Text>
+          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t("memory.personality")}</Text><Text style={styles.counter}>{t("memory.selectedTraits", { count: memory.personalityTraits.length })}</Text></View>
+          <Text style={styles.muted}>{t("memory.traitsHelp")}</Text>
           <View style={styles.traitGrid}>
             {AI_PERSONALITY_TRAITS.map((trait) => {
               const selected = memory.personalityTraits.includes(trait);
@@ -202,18 +190,18 @@ export default function AIMemoryScreen() {
             })}
           </View>
 
-          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Note e preferenze</Text><Text style={styles.counter}>{memory.userMemory.length}/{MAX_USER_MEMORY_ITEMS}</Text></View>
-          <Text style={styles.muted}>Solo note manuali, scritte da te qui o salvate quando in chat chiedi esplicitamente “ricordati che…”. Il modello non le crea, non le modifica e non le cancella mai automaticamente. Puoi rimuovere ogni voce singolarmente.</Text>
+          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t("memory.notesPrefs")}</Text><Text style={styles.counter}>{memory.userMemory.length}/{MAX_USER_MEMORY_ITEMS}</Text></View>
+          <Text style={styles.muted}>{t("memory.notesHelp")}</Text>
           {loading ? <ActivityIndicator color="#A6A5F4" style={{ margin: 20 }} /> : memory.userMemory.length ? memory.userMemory.map((item) => (
-            <View key={item.id} style={styles.itemCard}><View style={styles.itemText}><Text style={styles.body}>{item.text}</Text><Text style={styles.meta}>Nota manuale</Text></View><Pressable onPress={() => void save(removeUserMemoryItem(memory, item.id))} accessibilityLabel="Elimina nota"><Ionicons name="close-circle-outline" size={21} color="#A8B2C3" /></Pressable></View>
-          )) : <Text style={styles.empty}>Nessuna nota salvata.</Text>}
+            <View key={item.id} style={styles.itemCard}><View style={styles.itemText}><Text style={styles.body}>{item.text}</Text><Text style={styles.meta}>{t("memory.manualNote")}</Text></View><Pressable onPress={() => void save(removeUserMemoryItem(memory, item.id))} accessibilityLabel={t("memory.deleteNote")}><Ionicons name="close-circle-outline" size={21} color="#A8B2C3" /></Pressable></View>
+          )) : <Text style={styles.empty}>{t("memory.noNotes")}</Text>}
 
-          <Text style={styles.sectionTitle}>Aggiungi una nota</Text>
-          <View style={styles.noteComposer}><TextInput value={note} onChangeText={setNote} placeholder="Es. Preferisco risposte sintetiche" placeholderTextColor="#77839A" style={styles.input} maxLength={500} multiline /><Pressable onPress={addNote} disabled={saving || !note.trim()} style={[styles.addButton, (!note.trim() || saving) && styles.disabled]} accessibilityLabel="Aggiungi nota"><Ionicons name="add" size={20} color="#FFFFFF" /></Pressable></View>
+          <Text style={styles.sectionTitle}>{t("memory.addNote")}</Text>
+          <View style={styles.noteComposer}><TextInput value={note} onChangeText={setNote} placeholder={t("memory.notePh")} placeholderTextColor="#77839A" style={styles.input} maxLength={500} multiline /><Pressable onPress={addNote} disabled={saving || !note.trim()} style={[styles.addButton, (!note.trim() || saving) && styles.disabled]} accessibilityLabel={t("memory.addNoteLabel")}><Ionicons name="add" size={20} color="#FFFFFF" /></Pressable></View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
-          <Pressable onPress={confirmClear} disabled={saving || loading} style={styles.clearButton}><Ionicons name="trash-outline" size={17} color="#FF9EA9" /><Text style={styles.clearText}>Svuota tutta la Memoria AI</Text></Pressable>
-          <Text style={styles.footer}>La cancellazione non elimina i messaggi originali della cronologia. Le vecchie chat restano consultabili e vengono richiamate solo quando le chiedi tu in chat.</Text>
+          <Pressable onPress={confirmClear} disabled={saving || loading} style={styles.clearButton}><Ionicons name="trash-outline" size={17} color="#FF9EA9" /><Text style={styles.clearText}>{t("memory.clearAll")}</Text></Pressable>
+          <Text style={styles.footer}>{t("memory.footer")}</Text>
         </ScrollView>
       </View>
     </SafeAreaView>

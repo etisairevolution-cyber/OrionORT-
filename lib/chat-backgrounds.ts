@@ -20,16 +20,16 @@ export async function saveChatBackgroundImage(
 ): Promise<{ uri: string; bytes: number }> {
   const source = new File(sourceUri);
   if (!source.exists) {
-    throw new Error("Non riesco ad aprire l’immagine selezionata.");
+    throw new Error("LOCAL_ERROR:imageOpen");
   }
 
   const actualSourceBytes = source.info().size;
   const sourceBytes = actualSourceBytes ?? fileSizeHint;
   if (!Number.isSafeInteger(sourceBytes) || !sourceBytes || sourceBytes <= 0) {
-    throw new Error("Non riesco a verificare la dimensione dell’immagine.");
+    throw new Error("LOCAL_ERROR:imageSizeCheck");
   }
   if (sourceBytes > MAX_CHAT_BACKGROUND_BYTES) {
-    throw new Error("L’immagine supera il limite massimo di 10 MB.");
+    throw new Error("LOCAL_ERROR:imageTooBig");
   }
 
   const directory = new Directory(Paths.document, CHAT_BACKGROUND_DIRECTORY);
@@ -49,7 +49,7 @@ export async function saveChatBackgroundImage(
     } catch {
       // Do not retain an oversized or incomplete image if cleanup itself fails.
     }
-    throw new Error("La copia dell’immagine non è completa o supera 10 MB.");
+    throw new Error("LOCAL_ERROR:imageCopyIncomplete");
   }
 
   return { uri: destination.uri, bytes: copiedBytes };

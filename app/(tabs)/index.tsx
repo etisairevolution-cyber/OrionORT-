@@ -42,6 +42,7 @@ import {
 } from "@/lib/chat-context";
 import { getChatBottomScrollOffset, isNearChatBottom } from "@/lib/chat-scroll";
 import { getReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
+import { isNotInstalledError, localizeSentinel } from "@/lib/localized-errors";
 import {
   CREDITS_STORAGE_KEY,
   estimateCreditCost,
@@ -115,20 +116,20 @@ function createMessageId(): string {
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
-  return "Errore imprevisto durante l’uso del modello locale.";
+  return "UNEXPECTED_ERROR";
 }
 
 function webSearchErrorMessage(error: unknown): string {
   const message = errorMessage(error);
   if (/unauthorized|forbidden|unauthenticated|session required/i.test(message)) {
-    return "Ricerca web non disponibile: riprova tra poco.";
+    return "WEB_UNAVAILABLE";
   }
   if (
     /network request failed|failed to fetch|fetch failed|networkerror|offline|timed? ?out/i.test(
       message,
     )
   ) {
-    return "Nessuna connessione Internet raggiungibile. Attiva Wi-Fi o rete dati e riprova.";
+    return "NO_INTERNET";
   }
   return message;
 }
@@ -281,7 +282,7 @@ export default function HomeScreen() {
       } catch (error) {
         if (cancelled) return;
         setModelStatus("error");
-        setModelError(errorMessage(error));
+        setModelError(errorMessage(error) === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : errorMessage(error));
       }
     };
 
@@ -593,14 +594,14 @@ export default function HomeScreen() {
     );
     if (!target) return;
     const confirmDelete = () => performDeleteConversation(conversationId);
-    const confirmation = `Eliminare “${target.title}”? La cancellazione non si può annullare.`;
+    const confirmation = t("chat.deleteConfirm", { title: target.title });
     if (Platform.OS === "web") {
       if (window.confirm(confirmation)) confirmDelete();
       return;
     }
-    Alert.alert("Elimina chat", confirmation, [
-      { text: "Annulla", style: "cancel" },
-      { text: "Elimina", style: "destructive", onPress: confirmDelete },
+    Alert.alert(t("chat.deleteChat"), confirmation, [
+      { text: t("chat.cancel"), style: "cancel" },
+      { text: t("chat.delete"), style: "destructive", onPress: confirmDelete },
     ]);
   };
 
@@ -634,7 +635,7 @@ export default function HomeScreen() {
       setModelProgress(100);
     } catch (error) {
       setModelStatus("error");
-      setModelError(errorMessage(error));
+      setModelError(errorMessage(error) === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : errorMessage(error));
     }
   }, []);
 
@@ -692,7 +693,7 @@ export default function HomeScreen() {
     } catch (error) {
       if (selectedModelRef.current !== modelId) return;
       setModelStatus("error");
-      setModelError(errorMessage(error));
+      setModelError(errorMessage(error) === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : errorMessage(error));
     }
   }, [isGenerating, modelStatus, voiceBusy]);
 
@@ -724,12 +725,12 @@ export default function HomeScreen() {
             if (!active) return;
             setModelStatus("error");
             setModelError(
-              `${getLocalModelOption(savedModel).label} non è installato. Scaricalo dalla sezione Aggiuntive.`,
+              t("chat.modelNotInstalled", { model: getLocalModelOption(savedModel).label }),
             );
           } else if (
             installedUri &&
             modelStatus === "error" &&
-            /non è installato/i.test(modelError)
+            isNotInstalledError(modelError)
           ) {
             reloadModelRef.current();
           }
@@ -790,10 +791,10 @@ export default function HomeScreen() {
         role: "assistant",
         content: webResults?.length
           ? appendWebSources(
-              "Anteprima Web: il modello GGUF non viene eseguito nel browser, quindi qui non posso generare una risposta basata sulla ricerca. Nell’APK Android i risultati saranno passati al modello locale.",
+              t("chat.webPreviewNoSearch"),
               webResults,
             )
-          : "Anteprima Web: il modello GGUF non viene eseguito nel browser, quindi questa non è una risposta generata. Nell’APK Android il messaggio verrà elaborato localmente.",
+          : t("chat.webPreviewNoModel"),
       };
       replaceMessages([...beforeMessages, userMessage, previewNotice]);
       void persistChatSnapshot(
@@ -871,9 +872,7 @@ export default function HomeScreen() {
           (value) => session.tokenize(value),
         );
         if (!fittedPrompt.fits) {
-          throw new Error(
-            "La domanda è troppo lunga per il contesto del modello selezionato. Accorciala e riprova.",
-          );
+          throw new Error(t("chat.questionTooLong"));
         }
         promptUserMessage = { ...userMessage, content: fittedPrompt.prompt };
       }
@@ -929,7 +928,7 @@ export default function HomeScreen() {
         (reasoningContent ? "" : streamedText.trim());
       const finalText = webResults?.length
         ? appendWebSources(
-            generatedText || "Non è stata generata una risposta.",
+            generatedText || t("chat.noResponse"),
             webResults,
           )
         : generatedText;
@@ -937,7 +936,7 @@ export default function HomeScreen() {
         message.id === assistantId
           ? {
               ...message,
-              content: finalText || "Non è stata generata una risposta.",
+              content: finalText || t("chat.noResponse"),
               reasoningContent: reasoningContent || undefined,
             }
           : message,
@@ -950,7 +949,7 @@ export default function HomeScreen() {
       setCreditUsage(nextCreditUsage);
       void AsyncStorage.setItem(CREDITS_STORAGE_KEY, JSON.stringify(nextCreditUsage)).catch(() => undefined);
     } catch (error) {
-      const message = `Non riesco a completare la risposta. ${errorMessage(error)}`;
+      const rawErr = errorMessage(error); const message = t("chat.cannotComplete", { error: rawErr === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : rawErr });
       const next = messagesRef.current.map((item) =>
         item.id === assistantId
           ? { ...item, content: message, failed: true }
@@ -985,7 +984,7 @@ export default function HomeScreen() {
       setWebSearchVisible(false);
       await sendMessage(question, results);
     } catch (error) {
-      setWebSearchError(webSearchErrorMessage(error));
+      setWebSearchError((() => { const m = webSearchErrorMessage(error); return m === "WEB_UNAVAILABLE" ? t("chat.webSearchUnavailable") : m === "NO_INTERNET" ? t("chat.noInternet") : m === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : m; })());
     } finally {
       setWebSearchBusy(false);
     }
@@ -1001,14 +1000,14 @@ export default function HomeScreen() {
 
   const statusText =
     modelStatus === "ready"
-      ? `Pronto · ${getLocalModelOption(selectedModelId).label}`
+      ? t("chat.readyModel", { model: getLocalModelOption(selectedModelId).label })
       : modelStatus === "loading"
         ? modelProgress > 0
-          ? `Caricamento ${getLocalModelOption(selectedModelId).label} · ${modelProgress}%`
-          : `Preparazione di ${getLocalModelOption(selectedModelId).label}…`
+          ? t("chat.loadingModel", { model: getLocalModelOption(selectedModelId).label, percent: modelProgress })
+          : t("chat.preparingModel", { model: getLocalModelOption(selectedModelId).label })
         : modelStatus === "unsupported"
-          ? "Anteprima Web · installa l’APK Android"
-          : "Modello non avviato";
+          ? t("chat.webPreviewUnsupported")
+          : t("chat.modelNotStarted");
   const statusColor =
     modelStatus === "ready"
       ? "#45D5A1"
@@ -1020,7 +1019,7 @@ export default function HomeScreen() {
   const canSendMessage =
     modelStatus === "ready" || modelStatus === "unsupported";
   const latestAssistantMessageId = [...messages].reverse().find((message) => message.role === "assistant")?.id;
-  const selectedModelMissing = /non è installato/i.test(modelError);
+  const selectedModelMissing = isNotInstalledError(modelError);
   const fullScreenWallpaperUri = appearance.backgroundImageUri;
 
   const openSettingsFromMenu = () => {
@@ -1088,7 +1087,7 @@ export default function HomeScreen() {
             }}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Apri il profilo"
+            accessibilityLabel={t("chat.openProfile")}
           >
             <Ionicons name="person-circle-outline" size={21} color="#D7DCEC" />
           </Pressable>
@@ -1102,7 +1101,7 @@ export default function HomeScreen() {
               pressed && styles.pressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Apri menu chat: cronologia, impostazioni e nuova chat"
+            accessibilityLabel={t("chat.openMenu")}
           >
             <Ionicons name="menu-outline" size={23} color="#D7DCEC" />
           </Pressable>
@@ -1134,7 +1133,7 @@ export default function HomeScreen() {
                 onPress={() => router.push("/ai-memory")}
                 style={styles.memoryActiveBadge}
                 accessibilityRole="button"
-                accessibilityLabel="Memoria AI attiva. Apri le impostazioni della memoria."
+                accessibilityLabel={t("chat.memoryActive")}
               >
                 <Ionicons name="bulb-outline" size={15} color="#C6C3FF" />
               </Pressable>
@@ -1148,20 +1147,19 @@ export default function HomeScreen() {
                 }
               >
                 <Text style={styles.retryText}>
-                  {selectedModelMissing ? "Aggiuntive" : "Riprova"}
+                  {selectedModelMissing ? t("chat.additional") : t("chat.retry")}
                 </Text>
               </Pressable>
             )}
           </View>
           {modelStatus === "error" && !!modelError && (
             <Text style={styles.errorDetail} numberOfLines={6}>
-              {modelError}
+              {localizeSentinel(modelError, locale, t) ?? modelError}
             </Text>
           )}
           {modelStatus === "unsupported" && (
             <Text style={styles.errorDetail}>
-              Puoi provare la chat qui; le risposte reali con il modello GGUF
-              sono disponibili solo nell’APK Android.
+              {t("chat.webPreviewHint")}
             </Text>
           )}
         </View>
@@ -1431,20 +1429,20 @@ export default function HomeScreen() {
             {selectedModelId === "llama"
               ? "Built with Llama · 3.2 1B Instruct"
               : selectedModelId === "orionort-lite-v2"
-                ? "ORIONORT-lite v2 · modello sperimentale"
+                ? t("chat.modelLiteV2")
                 : selectedModelId === "orionort-lite"
-                ? "ORIONORT-lite · modello locale"
+                ? t("chat.modelLite")
                 : selectedModelId === "eurollm-9b"
-                  ? "EuroLLM-9B-Instruct · modello locale"
+                  ? t("chat.modelEuro")
                   : selectedModelId === "qwen35-9b"
-                    ? "Qwen3.5-9B · modello locale"
+                    ? t("chat.modelQwen35")
                     : selectedModelId === "orionort-nova"
-                      ? "Qwen3-4B-Instruct-2507 · modello locale"
+                      ? t("chat.modelQwen3")
                       : selectedModelId === "orionort-apex"
-                        ? "ORIONORT-APEX · modello locale"
+                        ? t("chat.modelApex")
                         : selectedModelId === "personal"
-                          ? "Assistente personale · modello locale"
-                          : "Nessun modello selezionato"}
+                          ? t("chat.personalAssistant")
+                          : t("chat.noModelSelected")}
           </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
@@ -1456,8 +1454,8 @@ export default function HomeScreen() {
               numberOfLines={1}
             >
               {storageError
-                ? "Cronologia non salvata · controlla lo spazio disponibile"
-                : "Offline per progettazione · cronologia solo su questo dispositivo"}
+                ? t("chat.historyNotSaved")
+                : t("chat.offlineFooter")}
             </Text>
           </View>
         </View>

@@ -42,7 +42,7 @@ function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
             {release.version === APP_VERSION ? ` · ${t("profile.current")}` : ""}
           </Text>
           <Text style={styles.announcementHeadline} numberOfLines={expanded ? undefined : 2}>
-            {release.headline}
+            {t(release.headlineKey)}
           </Text>
         </View>
         <Ionicons
@@ -53,11 +53,11 @@ function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
       </Pressable>
       {expanded ? (
         <View style={styles.announcementBody}>
-          <Text style={styles.announcementDate}>{release.date}</Text>
-          {release.highlights.map((item) => (
-            <View key={item} style={styles.announcementBullet}>
+          <Text style={styles.announcementDate}>{t(release.dateKey)}</Text>
+          {release.highlightKeys.map((itemKey) => (
+            <View key={itemKey} style={styles.announcementBullet}>
               <Ionicons name="checkmark-circle" size={15} color="#55D6AC" />
-              <Text style={styles.announcementBulletText}>{item}</Text>
+              <Text style={styles.announcementBulletText}>{t(itemKey)}</Text>
             </View>
           ))}
         </View>

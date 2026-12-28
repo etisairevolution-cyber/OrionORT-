@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { ChatConversation } from "@/lib/chat-history";
+import { useLanguage } from "@/lib/i18n";
 
 interface ChatHistoryModalProps {
   visible: boolean;
@@ -21,7 +22,7 @@ function conversationPreview(conversation: ChatConversation): string {
   const latest = [...conversation.messages]
     .reverse()
     .find((message) => message.content.trim().length > 0);
-  return latest?.content.replace(/\s+/g, " ").trim() ?? "Nessun messaggio";
+  return latest?.content.replace(/\s+/g, " ").trim() ?? "";
 }
 
 function formatUpdatedAt(value: number): string {
@@ -42,6 +43,7 @@ export function ChatHistoryModal({
   settingsDisabled = false,
   onDelete,
 }: ChatHistoryModalProps) {
+  const { t } = useLanguage();
   const sortedConversations = [...conversations].sort(
     (left, right) => right.updatedAt - left.updatedAt,
   );
@@ -56,8 +58,8 @@ export function ChatHistoryModal({
       <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
         <View style={styles.header}>
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>CRONOLOGIA · IMPOSTAZIONI</Text>
-            <Text style={styles.title}>Chat</Text>
+            <Text style={styles.eyebrow}>{t("history.eyebrow")}</Text>
+            <Text style={styles.title}>{t("history.title")}</Text>
           </View>
           <Pressable
             onPress={onClose}
@@ -65,7 +67,7 @@ export function ChatHistoryModal({
               styles.closeButton,
               pressed && styles.pressed,
             ]}
-            accessibilityLabel="Chiudi cronologia"
+            accessibilityLabel={t("history.close")}
           >
             <Ionicons name="close" size={21} color="#D9DEEA" />
           </Pressable>
@@ -79,10 +81,8 @@ export function ChatHistoryModal({
           {sortedConversations.length === 0 ? (
             <View style={styles.emptyState}>
               <Ionicons name="chatbubbles-outline" size={28} color="#A6A5F4" />
-              <Text style={styles.emptyTitle}>Ancora nessuna chat</Text>
-              <Text style={styles.emptyDescription}>
-                Le nuove conversazioni appariranno qui.
-              </Text>
+              <Text style={styles.emptyTitle}>{t("history.emptyTitle")}</Text>
+<Text style={styles.emptyDescription}>{t("history.emptyDesc")}</Text>
             </View>
           ) : (
             sortedConversations.map((conversation) => {
@@ -100,7 +100,7 @@ export function ChatHistoryModal({
                       pressed && styles.pressed,
                     ]}
                     accessibilityRole="button"
-                    accessibilityLabel={`Apri chat: ${conversation.title}`}
+                    accessibilityLabel={t("history.openChat", { title: conversation.title })}
                     accessibilityState={{ selected, disabled }}
                   >
                     <View style={styles.rowText}>
@@ -116,7 +116,7 @@ export function ChatHistoryModal({
                         numberOfLines={2}
                         ellipsizeMode="tail"
                       >
-                        {conversationPreview(conversation)}
+                        {conversationPreview(conversation) || t("history.noMessage")}
                       </Text>
                       <Text style={styles.date}>
                         {formatUpdatedAt(conversation.updatedAt)}
@@ -132,7 +132,7 @@ export function ChatHistoryModal({
                       pressed && styles.pressed,
                     ]}
                     accessibilityRole="button"
-                    accessibilityLabel={`Elimina chat: ${conversation.title}`}
+                    accessibilityLabel={t("history.deleteChat", { title: conversation.title })}
                   >
                     <Ionicons name="trash-outline" size={17} color="#8C96AA" />
                   </Pressable>
@@ -152,10 +152,10 @@ export function ChatHistoryModal({
               pressed && styles.pressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Crea nuova chat"
+            accessibilityLabel={t("history.newChatLabel")}
           >
             <Ionicons name="create-outline" size={19} color="#11131A" />
-            <Text style={styles.newChatText}>Nuova chat</Text>
+            <Text style={styles.newChatText}>{t("history.newChat")}</Text>
           </Pressable>
           <Pressable
             onPress={onOpenSettings}
@@ -166,17 +166,15 @@ export function ChatHistoryModal({
               pressed && styles.pressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Apri impostazioni chat"
+            accessibilityLabel={t("history.settingsLabel")}
           >
             <Ionicons name="settings-outline" size={18} color="#D9DEEA" />
-            <Text style={styles.settingsText}>Impostazioni</Text>
+            <Text style={styles.settingsText}>{t("history.settings")}</Text>
           </Pressable>
         </View>
         <View style={styles.footer}>
           <Ionicons name="phone-portrait-outline" size={13} color="#657188" />
-          <Text style={styles.footerText}>
-            Cronologia privata, salvata su questo dispositivo
-          </Text>
+<Text style={styles.footerText}>{t("history.footer")}</Text>
         </View>
       </SafeAreaView>
     </Modal>

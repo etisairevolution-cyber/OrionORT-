@@ -49,6 +49,6 @@ export async function loadLocalModel(
   _onProgress?: InitializationProgress,
 ): Promise<LocalModelSession> {
   throw new Error(
-    "L’inferenza locale è disponibile nell’app Android installata, non nell’anteprima Web o in Expo Go.",
+    "LOCAL_ERROR:localInferenceWeb",
   );
 }

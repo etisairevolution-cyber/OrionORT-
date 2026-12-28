@@ -65,7 +65,7 @@ function idFor(prefix: string): string {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : "Richiesta non riuscita. Riprova.";
+  return error instanceof Error ? error.message : "REQUEST_FAILED";
 }
 
 export default function OnlineModeScreen() {
@@ -180,7 +180,7 @@ export default function OnlineModeScreen() {
     setScreenError("");
     setEditingId(null);
     setProvider("openai");
-    setLabel("OpenAI personale");
+    setLabel(t("online.personalLabel"));
     setBaseUrl("https://api.openai.com/v1");
     setApiKey("");
     setModels([]);
@@ -210,12 +210,12 @@ export default function OnlineModeScreen() {
     setSelectedModelOutputLimit(null);
     try {
       const result = await fetchProviderModels(provider, apiKey, baseUrl);
-      if (!result.length) throw new Error("Il provider non ha restituito modelli utilizzabili con questa API.");
+      if (!result.length) throw new Error(t("online.noModels"));
       setModels(result);
       setModelId(result[0].id);
       setSelectedModelOutputLimit(result[0].maxOutputTokens ?? null);
     } catch (error) {
-      setScreenError(errorText(error));
+      setScreenError(errorText(error) === "REQUEST_FAILED" ? t("online.requestFailed") : errorText(error));
     } finally {
       setLoadingModels(false);
     }
@@ -239,7 +239,7 @@ export default function OnlineModeScreen() {
       setConnections(await getOnlineConnections());
       setStage("connections");
     } catch (error) {
-      setScreenError(errorText(error));
+      setScreenError(errorText(error) === "REQUEST_FAILED" ? t("online.requestFailed") : errorText(error));
     } finally {
       setSaving(false);
     }
@@ -251,12 +251,12 @@ export default function OnlineModeScreen() {
       setConnections(await getOnlineConnections());
     };
     if (Platform.OS === "web") {
-      if (window.confirm(`Rimuovere “${connection.label}” e cancellare la chiave API salvata su questo dispositivo?`)) void remove();
+      if (window.confirm(t("online.removeApiWeb", { label: connection.label }))) void remove();
       return;
     }
-    Alert.alert("Rimuovi API", `Rimuovere “${connection.label}” e cancellare la chiave salvata?`, [
-      { text: "Annulla", style: "cancel" },
-      { text: "Rimuovi", style: "destructive", onPress: () => void remove() },
+    Alert.alert(t("online.removeApiTitle"), t("online.removeApiBody", { label: connection.label }), [
+      { text: t("chat.cancel"), style: "cancel" },
+      { text: t("chat.delete"), style: "destructive", onPress: () => void remove() },
     ]);
   };
 
@@ -312,7 +312,7 @@ export default function OnlineModeScreen() {
       setChatMessages(completed);
       await AsyncStorage.setItem(storageKey, JSON.stringify(completed)).catch(() => undefined);
     } catch (error) {
-      setScreenError(errorText(error));
+      setScreenError(errorText(error) === "REQUEST_FAILED" ? t("online.requestFailed") : errorText(error));
       await AsyncStorage.setItem(storageKey, JSON.stringify(nextMessages)).catch(() => undefined);
     } finally {
       setChatBusy(false);
@@ -339,15 +339,15 @@ export default function OnlineModeScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.header}>
-          <Pressable onPress={goBack} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Indietro">
+          <Pressable onPress={goBack} style={styles.iconButton} accessibilityRole="button" accessibilityLabel={t("common.back")}>
             <Ionicons name="arrow-back" size={20} color="#E7EAF4" />
           </Pressable>
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>ORIONORT · API PERSONALI</Text>
-            <Text style={styles.headerTitle}>{stage === "chat" ? activeConnection?.label : stage === "connect" ? "Collega un’API" : "Modalità online"}</Text>
+            <Text style={styles.eyebrow}>{t("online.eyebrow")}</Text>
+            <Text style={styles.headerTitle}>{stage === "chat" ? activeConnection?.label : stage === "connect" ? t("online.connectApi") : t("online.mode")}</Text>
           </View>
           {stage === "connections" ? (
-            <Pressable onPress={openNewConnection} style={[styles.iconButton, styles.addButton]} accessibilityRole="button" accessibilityLabel="Aggiungi API">
+            <Pressable onPress={openNewConnection} style={[styles.iconButton, styles.addButton]} accessibilityRole="button" accessibilityLabel={t("online.addApi")}>
               <Ionicons name="add" size={23} color="#111522" />
             </Pressable>
           ) : null}
@@ -360,20 +360,20 @@ export default function OnlineModeScreen() {
               <View style={styles.orbitDot} />
             </Animated.View>
             <Animated.View style={{ opacity: animation, transform: [{ translateY: animation.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }}>
-              <Text style={styles.welcomeKicker}>UN NUOVO SPAZIO, LE TUE REGOLE</Text>
-              <Text style={styles.welcomeTitle}>Collega l’AI che preferisci.</Text>
-              <Text style={styles.welcomeDescription}>Usa le tue chiavi API, scegli tra i modelli disponibili nel tuo account e chatta senza inviare credenziali ai server OrionORT.</Text>
+              <Text style={styles.welcomeKicker}>{t("online.welcomeKicker")}</Text>
+              <Text style={styles.welcomeTitle}>{t("online.welcomeTitle")}</Text>
+              <Text style={styles.welcomeDescription}>{t("online.welcomeDesc")}</Text>
             </Animated.View>
             <View style={styles.infoCard}>
               <Ionicons name="lock-closed-outline" size={20} color="#62D9B0" />
-              <Text style={styles.infoCopy}>La chiave resta sul dispositivo: in Android viene salvata nell’archivio sicuro del telefono. Le richieste vanno direttamente al provider scelto.</Text>
+              <Text style={styles.infoCopy}>{t("online.keyOnDevice")}</Text>
             </View>
             <View style={styles.warningCard}>
               <Ionicons name="alert-circle-outline" size={19} color="#F1C978" />
-              <Text style={styles.warningCopy}>Quote, prezzi, limiti di contesto e trattamento dei dati dipendono dal tuo piano e dal provider. La modalità online richiede Internet e può comportare costi API.</Text>
+              <Text style={styles.warningCopy}>{t("online.warningCosts")}</Text>
             </View>
             <Pressable onPress={() => void continueWelcome()} style={styles.primaryButton} accessibilityRole="button">
-              <Text style={styles.primaryButtonText}>Configura le mie API</Text>
+              <Text style={styles.primaryButtonText}>{t("online.configure")}</Text>
               <Ionicons name="arrow-forward" size={17} color="#121522" />
             </Pressable>
           </ScrollView>
@@ -384,20 +384,20 @@ export default function OnlineModeScreen() {
             <View style={styles.introCard}>
               <View style={styles.roundIcon}><Ionicons name="cloud-done-outline" size={20} color="#C6BEFF" /></View>
               <View style={styles.introCopy}>
-                <Text style={styles.sectionTitle}>API collegate</Text>
-                <Text style={styles.bodyText}>Aggiungi una connessione, carica i modelli accessibili al tuo account e scegli quale usare per ogni chat.</Text>
+                <Text style={styles.sectionTitle}>{t("online.connectedApis")}</Text>
+                <Text style={styles.bodyText}>{t("online.connectedDesc")}</Text>
               </View>
             </View>
             <View style={styles.privacyCard}>
               <Ionicons name="shield-checkmark-outline" size={18} color="#69D7B0" />
-              <Text style={styles.privacyText}>{Platform.OS === "web" ? "Nel browser la chiave è salvata solo in questo profilo locale; per maggiore protezione usa l’APK Android." : "Le chiavi API sono salvate nell’archivio sicuro locale del dispositivo e non vengono inviate al backend OrionORT."}</Text>
+              <Text style={styles.privacyText}>{Platform.OS === "web" ? t("online.keyWeb") : t("online.keyAndroid")}</Text>
             </View>
             {connections.length === 0 ? (
               <View style={styles.emptyCard}>
                 <View style={[styles.roundIcon, styles.emptyIcon]}><Ionicons name="link-outline" size={22} color="#BDB8FF" /></View>
-                <Text style={styles.emptyTitle}>Nessuna API collegata</Text>
-                <Text style={styles.emptyText}>Collega un provider con la tua chiave e seleziona un modello del tuo account.</Text>
-                <Pressable onPress={openNewConnection} style={styles.primaryButton} accessibilityRole="button"><Text style={styles.primaryButtonText}>Aggiungi la prima API</Text><Ionicons name="add" size={20} color="#121522" /></Pressable>
+                <Text style={styles.emptyTitle}>{t("online.noApis")}</Text>
+                <Text style={styles.emptyText}>{t("online.noApisDesc")}</Text>
+                <Pressable onPress={openNewConnection} style={styles.primaryButton} accessibilityRole="button"><Text style={styles.primaryButtonText}>{t("online.addFirst")}</Text><Ionicons name="add" size={20} color="#121522" /></Pressable>
               </View>
             ) : connections.map((connection) => {
               const providerLabel = ONLINE_PROVIDERS.find((item) => item.id === connection.provider)?.label ?? connection.provider;
@@ -409,26 +409,26 @@ export default function OnlineModeScreen() {
                       <Text style={styles.connectionTitle}>{connection.label}</Text>
                       <Text style={styles.connectionSub}>{providerLabel} · {connection.modelId}</Text>
                     </View>
-                    <View style={styles.connectedPill}><View style={styles.connectedDot} /><Text style={styles.connectedText}>Locale</Text></View>
+                    <View style={styles.connectedPill}><View style={styles.connectedDot} /><Text style={styles.connectedText}>{t("online.local")}</Text></View>
                   </View>
                   <View style={styles.connectionActions}>
-                    <Pressable onPress={() => openChat(connection)} style={styles.primaryButtonSmall} accessibilityRole="button"><Ionicons name="chatbubble-ellipses-outline" size={15} color="#121522" /><Text style={styles.primaryButtonText}>Chatta</Text></Pressable>
-                    <Pressable onPress={() => void editConnection(connection)} style={styles.roundAction} accessibilityRole="button" accessibilityLabel={`Modifica ${connection.label}`}><Ionicons name="settings-outline" size={17} color="#C8C4FF" /></Pressable>
-                    <Pressable onPress={() => removeConnection(connection)} style={styles.roundAction} accessibilityRole="button" accessibilityLabel={`Rimuovi ${connection.label}`}><Ionicons name="trash-outline" size={17} color="#E9A1A9" /></Pressable>
+                    <Pressable onPress={() => openChat(connection)} style={styles.primaryButtonSmall} accessibilityRole="button"><Ionicons name="chatbubble-ellipses-outline" size={15} color="#121522" /><Text style={styles.primaryButtonText}>{t("online.chat")}</Text></Pressable>
+                    <Pressable onPress={() => void editConnection(connection)} style={styles.roundAction} accessibilityRole="button" accessibilityLabel={t("online.editLabel", { label: connection.label })}><Ionicons name="settings-outline" size={17} color="#C8C4FF" /></Pressable>
+                    <Pressable onPress={() => removeConnection(connection)} style={styles.roundAction} accessibilityRole="button" accessibilityLabel={t("online.removeLabel", { label: connection.label })}><Ionicons name="trash-outline" size={17} color="#E9A1A9" /></Pressable>
                   </View>
                 </View>
               );
             })}
             <View style={styles.providerLimitsCard}>
               <Ionicons name="information-circle-outline" size={18} color="#F1C978" />
-              <Text style={styles.warningCopy}>OrionORT non aumenta né aggira quote, limiti, contesto o tariffe del tuo provider. Controlla il piano API e il costo per token prima di inviare richieste.</Text>
+              <Text style={styles.warningCopy}>{t("online.providerLimits")}</Text>
             </View>
           </ScrollView>
         ) : null}
 
         {stage === "connect" ? (
           <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 28, 32) }]} keyboardShouldPersistTaps="handled">
-            <Text style={styles.formHeading}>Seleziona il provider</Text>
+            <Text style={styles.formHeading}>{t("online.selectProvider")}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.providerList}>
               {ONLINE_PROVIDERS.map((item) => (
                 <Pressable key={item.id} onPress={() => { setProvider(item.id); setBaseUrl(item.defaultBaseUrl ?? ""); setModels([]); setModelId(""); setSelectedModelOutputLimit(null); setScreenError(""); }} style={[styles.providerChip, provider === item.id && styles.providerChipSelected]} accessibilityRole="radio" accessibilityState={{ selected: provider === item.id }}>
@@ -439,24 +439,24 @@ export default function OnlineModeScreen() {
             <View style={styles.formCard}>
               <Text style={styles.sectionTitle}>{providerInfo.label}</Text>
               <Text style={styles.bodyText}>{providerInfo.description}</Text>
-              <Text style={styles.fieldLabel}>Nome della connessione</Text>
-              <TextInput value={label} onChangeText={setLabel} placeholder="Es. Il mio Gemini" placeholderTextColor="#748097" style={styles.field} autoCapitalize="sentences" />
+              <Text style={styles.fieldLabel}>{t("online.connectionName")}</Text>
+              <TextInput value={label} onChangeText={setLabel} placeholder={t("online.connectionNamePh")} placeholderTextColor="#748097" style={styles.field} autoCapitalize="sentences" />
               {provider !== "gemini" && provider !== "anthropic" ? (
                 <>
-                  <Text style={styles.fieldLabel}>URL base HTTPS</Text>
+                  <Text style={styles.fieldLabel}>{t("online.baseUrl")}</Text>
                   <TextInput value={baseUrl} onChangeText={setBaseUrl} placeholder="https://api.example.com/v1" placeholderTextColor="#748097" style={styles.field} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
                 </>
               ) : null}
-              <Text style={styles.fieldLabel}>Chiave API personale</Text>
-              <TextInput value={apiKey} onChangeText={setApiKey} placeholder="Incolla la chiave API" placeholderTextColor="#748097" style={styles.field} autoCapitalize="none" autoCorrect={false} secureTextEntry />
-              <Text style={styles.keyHint}>La chiave viene usata solo per contattare direttamente {providerInfo.label}; non inserirla in chat o in un messaggio.</Text>
+              <Text style={styles.fieldLabel}>{t("online.apiKey")}</Text>
+              <TextInput value={apiKey} onChangeText={setApiKey} placeholder={t("online.apiKeyPh")} placeholderTextColor="#748097" style={styles.field} autoCapitalize="none" autoCorrect={false} secureTextEntry />
+              <Text style={styles.keyHint}>{t("online.keyHint", { provider: providerInfo.label })}</Text>
               <Pressable onPress={() => void loadModels()} disabled={loadingModels || !apiKey.trim()} style={[styles.secondaryButton, (!apiKey.trim() || loadingModels) && styles.disabledButton]} accessibilityRole="button">
                 {loadingModels ? <ActivityIndicator size="small" color="#D6D2FF" /> : <Ionicons name="list-outline" size={17} color="#D6D2FF" />}
-                <Text style={styles.secondaryButtonText}>{loadingModels ? "Caricamento modelli…" : "Carica i modelli disponibili"}</Text>
+                <Text style={styles.secondaryButtonText}>{loadingModels ? t("online.loadingModels") : t("online.loadModels")}</Text>
               </Pressable>
               {models.length > 0 ? (
                 <>
-                  <Text style={styles.fieldLabel}>Modello per la chat</Text>
+                  <Text style={styles.fieldLabel}>{t("online.modelForChat")}</Text>
                   <View style={styles.modelList}>
                     {models.slice(0, 100).map((model) => (
                       <Pressable key={model.id} onPress={() => { setModelId(model.id); setSelectedModelOutputLimit(model.maxOutputTokens ?? null); }} style={[styles.modelChoice, modelId === model.id && styles.modelChoiceSelected]} accessibilityRole="radio" accessibilityState={{ selected: modelId === model.id }}>
@@ -465,18 +465,18 @@ export default function OnlineModeScreen() {
                       </Pressable>
                     ))}
                   </View>
-                  {models.length > 100 ? <Text style={styles.keyHint}>Sono mostrati i primi 100 modelli restituiti dal provider.</Text> : null}
+                  {models.length > 100 ? <Text style={styles.keyHint}>{t("online.first100")}</Text> : null}
                 </>
               ) : null}
               {!!screenError ? <Text style={styles.errorText} accessibilityRole="alert">{screenError}</Text> : null}
               <View style={styles.warningCard}>
                 <Ionicons name="wallet-outline" size={17} color="#F1C978" />
-                <Text style={styles.warningCopy}>Il provider applica i propri limiti, prezzi e policy dati. L’elenco modelli riflette ciò che l’API restituisce, ma non garantisce disponibilità o quota.</Text>
+                <Text style={styles.warningCopy}>{t("online.providerWarning")}</Text>
               </View>
-              {providerInfo.pricingUrl ? <Text style={styles.linkHint}>Tariffe e condizioni: {providerInfo.pricingUrl}</Text> : null}
+              {providerInfo.pricingUrl ? <Text style={styles.linkHint}>{t("online.pricing", { url: providerInfo.pricingUrl })}</Text> : null}
               <Pressable onPress={() => void saveConnection()} disabled={saving || !modelId || !apiKey.trim()} style={[styles.primaryButton, (saving || !modelId || !apiKey.trim()) && styles.disabledButton]} accessibilityRole="button">
                 {saving ? <ActivityIndicator size="small" color="#121522" /> : <Ionicons name="shield-checkmark-outline" size={17} color="#121522" />}
-                <Text style={styles.primaryButtonText}>{saving ? "Salvataggio…" : editingId ? "Aggiorna collegamento" : "Salva API sul dispositivo"}</Text>
+                <Text style={styles.primaryButtonText}>{saving ? t("online.saving") : editingId ? t("online.updateConnection") : t("online.saveApi")}</Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -486,7 +486,7 @@ export default function OnlineModeScreen() {
           <View style={styles.chatScreen}>
             <View style={styles.chatInfo}>
               <Ionicons name="cloud-outline" size={15} color="#C6BEFF" />
-              <Text style={styles.chatInfoText} numberOfLines={1}>{activeConnection.modelId} · richiesta diretta al provider</Text>
+              <Text style={styles.chatInfoText} numberOfLines={1}>{activeConnection.modelId} · {t("online.directRequest")}</Text>
             </View>
             <ScrollView ref={scrollRef} style={styles.chatScroll} contentContainerStyle={chatMessages.length ? styles.chatList : styles.chatEmptyContent} keyboardShouldPersistTaps="handled">
               {chatMessages.length ? chatMessages.map((message, index) => (
@@ -494,21 +494,21 @@ export default function OnlineModeScreen() {
               )) : (
                 <View style={styles.chatEmpty}>
                   <View style={styles.chatHeroIcon}><Ionicons name="sparkles" size={23} color="#DDD9FF" /></View>
-                  <Text style={styles.chatEmptyTitle}>Chat online</Text>
-                  <Text style={styles.chatEmptyText}>Le risposte arrivano dall’API selezionata. Se il modello fornisce Python, il blocco di codice nella risposta include il pulsante Copia codice.</Text>
+                  <Text style={styles.chatEmptyTitle}>{t("online.emptyTitle")}</Text>
+                  <Text style={styles.chatEmptyText}>{t("online.emptyText")}</Text>
                 </View>
               )}
-              {chatBusy ? <View style={styles.thinkingRow}><ActivityIndicator size="small" color="#BDB8FF" /><Text style={styles.thinkingText}>Attendo la risposta del provider…</Text></View> : null}
+              {chatBusy ? <View style={styles.thinkingRow}><ActivityIndicator size="small" color="#BDB8FF" /><Text style={styles.thinkingText}>{t("online.waiting")}</Text></View> : null}
             </ScrollView>
             {screenError ? <Text style={styles.chatError}>{screenError}</Text> : null}
             <View style={[styles.composerArea, { paddingBottom: Math.max(insets.bottom, 10) }]}>
               <View style={styles.composer}>
-                <TextInput value={chatInput} onChangeText={setChatInput} placeholder="Scrivi un messaggio…" placeholderTextColor="#758097" style={styles.chatInput} multiline editable={!chatBusy} onSubmitEditing={() => void sendOnlineMessage()} />
-                <Pressable onPress={() => void sendOnlineMessage()} disabled={chatBusy || !chatInput.trim()} style={[styles.sendButton, (chatBusy || !chatInput.trim()) && styles.disabledSend]} accessibilityRole="button" accessibilityLabel="Invia messaggio all’API">
+                <TextInput value={chatInput} onChangeText={setChatInput} placeholder={t("online.writeMessage")} placeholderTextColor="#758097" style={styles.chatInput} multiline editable={!chatBusy} onSubmitEditing={() => void sendOnlineMessage()} />
+                <Pressable onPress={() => void sendOnlineMessage()} disabled={chatBusy || !chatInput.trim()} style={[styles.sendButton, (chatBusy || !chatInput.trim()) && styles.disabledSend]} accessibilityRole="button" accessibilityLabel={t("online.sendLabel")}>
                   {chatBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="arrow-up" size={20} color="#FFFFFF" />}
                 </Pressable>
               </View>
-              <Text style={styles.chatFooter}>Uso online: possono applicarsi costi e limiti del provider.</Text>
+              <Text style={styles.chatFooter}>{t("online.footer")}</Text>
             </View>
           </View>
         ) : null}

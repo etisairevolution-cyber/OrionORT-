@@ -3,16 +3,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 
-const RELEASE_VERSION = "1.0.9";
+import { useLanguage } from "@/lib/i18n";
+
+const RELEASE_VERSION = "1.0.10";
 const RELEASE_NOTES_KEY = `orionort.release-notes.${RELEASE_VERSION}`;
 
-const RELEASE_NOTES = [
-  "Sicurezza: la sezione Modelli ORIONORT è bloccata in revisione avanzata di sicurezza.",
-  "Codice sempre in blocco copiabile, barra di scrittura rotonda e minimalista, un unico sfondo per tutta l'app.",
-  "Crediti intelligenti (50/giorno, 1500/mese), 25 lingue con prima apertura in inglese e backup via cavo USB-C dal Profilo.",
-];
+const RELEASE_NOTE_KEYS = ["release110.note1", "release110.note2", "release110.note3", "release110.note4"] as const;
 
 export function ReleaseNotesModal() {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -48,13 +47,13 @@ export function ReleaseNotesModal() {
             <Ionicons name="sparkles" size={21} color="#DDD9FF" />
           </View>
           <Text style={styles.eyebrow}>ORIONORT · BUILD {RELEASE_VERSION}</Text>
-          <Text style={styles.title}>Novità di questa versione</Text>
-          <Text style={styles.intro}>Ecco gli aggiornamenti principali disponibili nell’app:</Text>
+          <Text style={styles.title}>{t("release.title")}</Text>
+          <Text style={styles.intro}>{t("release.intro")}</Text>
           <View style={styles.list}>
-            {RELEASE_NOTES.map((note, index) => (
+            {RELEASE_NOTE_KEYS.map((noteKey, index) => (
               <View key={`release-${index}`} style={styles.item}>
                 <View style={styles.bullet}><Ionicons name="checkmark" size={12} color="#8DE3C4" /></View>
-                <Text style={styles.note}>{note}</Text>
+                <Text style={styles.note}>{t(noteKey)}</Text>
               </View>
             ))}
           </View>
@@ -62,9 +61,9 @@ export function ReleaseNotesModal() {
             onPress={dismiss}
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Ho capito, chiudi gli aggiornamenti"
+            accessibilityLabel={t("release.understood")}
           >
-            <Text style={styles.buttonText}>Continua</Text>
+            <Text style={styles.buttonText}>{t("release.continue")}</Text>
             <Ionicons name="arrow-forward" size={16} color="#17172A" />
           </Pressable>
         </View>

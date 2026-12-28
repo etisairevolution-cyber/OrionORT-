@@ -77,7 +77,7 @@ export function serializeBackup(backup: OrionBackup): string {
 export function parseBackup(raw: string): OrionBackup {
   const parsed: unknown = JSON.parse(raw);
   if (!isOrionBackup(parsed)) {
-    throw new Error("File non valido: non è un backup OrionORT.");
+    throw new Error("LOCAL_ERROR:backupInvalid");
   }
   return parsed;
 }
@@ -173,7 +173,7 @@ function backupFileName(date = new Date()): string {
 
 async function writeBackupFile(backup: OrionBackup): Promise<string> {
   const directory = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
-  if (!directory) throw new Error("Archiviazione non disponibile.");
+  if (!directory) throw new Error("LOCAL_ERROR:storageUnavailable");
   const fileUri = `${directory}${backupFileName()}`;
   await FileSystem.writeAsStringAsync(fileUri, serializeBackup(backup));
   return fileUri;

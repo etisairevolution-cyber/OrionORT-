@@ -12,6 +12,8 @@ export interface LocalModelOption {
   id: LocalModelId;
   label: string;
   detail: string;
+  detailKey: string;
+  labelKey?: string;
   filename: string;
   bytes: number;
   downloadUrl: string;
@@ -28,6 +30,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     id: "llama",
     label: "Llama 3.2 1B Instruct",
     detail: "Download separato · disponibile offline dopo l’installazione",
+    detailKey: "modelDetail.llama",
     filename: "llama-3.2-1b-instruct-q4_k_m.gguf",
     bytes: 807690656,
     downloadUrl:
@@ -39,6 +42,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     id: "orionort-lite",
     label: "ORIONORT-lite · 30M",
     detail: "Prototipo sperimentale · download separato · 29,99M parametri",
+    detailKey: "modelDetail.orionort-lite",
     filename: "orionort-lite.gguf",
     bytes: 119993760,
     downloadUrl:
@@ -52,6 +56,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     label: "ORIONORT-lite v2 · 97M",
     detail:
       "GPT-2 · GGUF F16 · 97.737.216 parametri · contesto 512 · download separato",
+    detailKey: "modelDetail.orionort-lite-v2",
     filename: "orionort-lite-v2.gguf",
     bytes: 197063008,
     downloadUrl:
@@ -65,6 +70,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     label: "Qwen3-4B-Instruct-2507 · 4B",
     detail:
       "Q4_K_M · 4.022.468.096 parametri · Apache 2.0 · contesto app 8192 token · download separato",
+    detailKey: "modelDetail.orionort-nova",
     filename: "orionort-nova-4b.gguf",
     bytes: 2497280736,
     downloadUrl:
@@ -78,6 +84,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     label: "Qwen3.5-9B · Q3_K_M",
     detail:
       "GGUF · 4,35 GiB · contesto app 8192 token · solo testo · download separato",
+    detailKey: "modelDetail.qwen35-9b",
     filename: "qwen3.5-9b-q3_k_m.gguf",
     bytes: 4673643744,
     downloadUrl:
@@ -91,6 +98,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     label: "EuroLLM-9B-Instruct · Q3_K_L",
     detail:
       "GGUF · 4,91 GB · Apache 2.0 · contesto nativo/app 4096 token · testo · download separato",
+    detailKey: "modelDetail.eurollm-9b",
     filename: "eurollm-9b-instruct-q3_k_l.gguf",
     bytes: 4913847008,
     downloadUrl:
@@ -104,6 +112,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     label: "ORIONORT-APEX · SFT step 180 · FP16",
     detail:
       "Prototipo sperimentale · 119.566.080 parametri · contesto app 2048 · download separato",
+    detailKey: "modelDetail.orionort-apex",
     filename: "ORIONORT-APEX-step180-FP16.gguf",
     bytes: 239324960,
     downloadUrl:
@@ -117,7 +126,9 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
 const PERSONAL_MODEL_OPTION: LocalModelOption = {
   id: "personal",
   label: "Assistente personale GGUF",
+  labelKey: "modelLabel.personal",
   detail: "File importato dalla memoria privata del dispositivo",
+  detailKey: "modelDetail.personal",
   filename: "personal-assistant.gguf",
   bytes: 0,
   downloadUrl: "",

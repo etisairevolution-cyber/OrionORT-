@@ -81,7 +81,7 @@ export async function transcribeVoicePcm16(
 ): Promise<string> {
   if (audio.byteLength < 3_200) {
     throw new Error(
-      "La registrazione è troppo breve. Tieni premuto per almeno un istante e riprova.",
+      "LOCAL_ERROR:voiceTooShort",
     );
   }
 

@@ -89,9 +89,9 @@ export async function importPersonalAssistant(
   expectedBytes?: number | null,
 ): Promise<PersonalAssistant> {
   if (!PERSONAL_DIRECTORY) {
-    throw new Error("La memoria locale privata non è disponibile su questo dispositivo.");
+    throw new Error("LOCAL_ERROR:privateStorageUnavailable");
   }
-  if (!sourceUri) throw new Error("Il file selezionato non è accessibile.");
+  if (!sourceUri) throw new Error("LOCAL_ERROR:fileInaccessible");
 
   let header: string;
   try {
@@ -101,10 +101,10 @@ export async function importPersonalAssistant(
       length: 4,
     });
   } catch {
-    throw new Error("Non riesco a leggere il file selezionato. Scarica il GGUF sul telefono e riprova.");
+    throw new Error("LOCAL_ERROR:fileUnreadable");
   }
   if (!hasGgufMagic(header)) {
-    throw new Error("Il file selezionato non contiene la firma GGUF. Scegli il file GGUF completo, non un .bin, .pt o archivio.");
+    throw new Error("LOCAL_ERROR:notGguf");
   }
   const storedFileName = normalizeGgufFileName(originalFileName);
 
@@ -163,9 +163,9 @@ export async function importPersonalAssistant(
     await FileSystem.copyAsync({ from: sourceUri, to: uri });
     const info = await FileSystem.getInfoAsync(uri);
     const bytes = getReportedFileSize(info) ?? expectedBytes ?? 0;
-    if (!info.exists || bytes <= 0) throw new Error("Il file GGUF copiato risulta vuoto o non leggibile.");
+    if (!info.exists || bytes <= 0) throw new Error("LOCAL_ERROR:ggufCopyEmpty");
     if (typeof expectedBytes === "number" && expectedBytes > 0 && bytes !== expectedBytes) {
-      throw new Error("La copia del file GGUF non è completa. Controlla lo spazio disponibile e riprova.");
+      throw new Error("LOCAL_ERROR:ggufCopyIncomplete");
     }
 
     const assistant: PersonalAssistant = {
@@ -190,7 +190,7 @@ export async function importPersonalAssistant(
 
 export async function setActivePersonalAssistant(id: string): Promise<void> {
   const assistant = (await readStoredAssistants()).find((item) => item.id === id);
-  if (!assistant) throw new Error("Il modello personale selezionato non è più disponibile.");
+  if (!assistant) throw new Error("LOCAL_ERROR:personalUnavailable");
   await AsyncStorage.setItem(ACTIVE_ASSISTANT_KEY, id);
 }
 

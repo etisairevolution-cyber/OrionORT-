@@ -55,7 +55,7 @@ function removeIfPresent(file: File): void {
 export class LocalModelNotInstalledError extends Error {
   constructor(modelId: LocalModelId) {
     const model = getLocalModelOption(modelId);
-    super(`${model.label} non è installato. Scaricalo dalla sezione Aggiuntive.`);
+    super(`DOWNLOAD_ERROR:notInstalled:${model.label}`);
     this.name = "LocalModelNotInstalledError";
   }
 }
@@ -139,11 +139,11 @@ async function assertEnoughFreeSpace(modelBytes: number, label: string): Promise
     // Margine per il file parziale temporaneo durante la verifica.
     if (free > 0 && free < modelBytes * 1.05) {
       throw new Error(
-        `Spazio insufficiente per ${label}: liberi circa ${Math.round(free / 1_000_000_000)} GB, servono circa ${Math.round(modelBytes / 1_000_000_000)} GB. Libera spazio e riprova.`,
+        `DOWNLOAD_ERROR:notEnoughSpace:${Math.round(free / 1_000_000_000)}:${Math.round(modelBytes / 1_000_000_000)}:${label}`,
       );
     }
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("Spazio insufficiente")) throw error;
+    if (error instanceof Error && error.message.startsWith("DOWNLOAD_ERROR:notEnoughSpace:")) throw error;
     // Se la lettura dello spazio fallisce, si procede comunque.
   }
 }
@@ -166,10 +166,10 @@ export async function downloadLocalModel(
   onProgress?: (progress: ModelDownloadProgress) => void,
 ): Promise<void> {
   if (modelId === "personal") {
-    throw new Error("Importa i GGUF personali dalla sezione Assistenti personali.");
+    throw new Error("DOWNLOAD_ERROR:personalImport");
   }
   if (activeDownloads.has(modelId)) {
-    throw new Error("Il download di questo modello è già in corso.");
+    throw new Error("DOWNLOAD_ERROR:alreadyRunning");
   }
 
   const model = getLocalModelOption(modelId);
@@ -231,19 +231,19 @@ export async function downloadLocalModel(
   try {
     const downloadedFile = await task.downloadAsync();
     if (!downloadedFile) {
-      throw new Error("Il download è stato messo in pausa prima di terminare.");
+      throw new Error("DOWNLOAD_ERROR:paused");
     }
 
     const downloadedSize = downloadedFile.info().size;
     if (downloadedSize !== model.bytes) {
       throw new Error(
-        `Dimensione non valida per ${model.label}: ricevuti ${downloadedSize ?? 0} byte, attesi ${model.bytes}.`,
+        `DOWNLOAD_ERROR:invalidSize:${model.label}:${downloadedSize ?? 0}:${model.bytes}`,
       );
     }
 
     const actualHash = await downloadedFile.digest("SHA-256");
     if (actualHash.toLowerCase() !== model.sha256.toLowerCase()) {
-      throw new Error(`Il controllo SHA-256 di ${model.label} non è riuscito.`);
+      throw new Error(`DOWNLOAD_ERROR:shaFailed:${model.label}`);
     }
 
     await downloadedFile.move(destination, { overwrite: true });
@@ -272,10 +272,10 @@ export function cancelLocalModelDownload(modelId: LocalModelId): void {
 
 export async function removeLocalModel(modelId: LocalModelId): Promise<void> {
   if (modelId === "personal") {
-    throw new Error("Gestisci i GGUF personali dalla sezione Assistenti personali.");
+    throw new Error("DOWNLOAD_ERROR:managePersonal");
   }
   if (activeDownloads.has(modelId) || activeStreamingControllers.has(modelId)) {
-    throw new Error("Annulla prima il download del modello.");
+    throw new Error("DOWNLOAD_ERROR:cancelFirst");
   }
   removeIfPresent(modelFile(modelId));
   removeIfPresent(verificationFile(modelId));

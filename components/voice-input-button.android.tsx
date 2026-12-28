@@ -1,4 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useLanguage } from "@/lib/i18n";
+import { localizeErrorMessage, localizeSentinel } from "@/lib/localized-errors";
 import { requestRecordingPermissionsAsync, useAudioStream } from "expo-audio";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Pressable } from "react-native";
@@ -26,9 +28,21 @@ function formatDuration(durationMs: number): string {
   return `${minutes}:${seconds}`;
 }
 
-function describeError(error: unknown): string {
+function describeError(error: unknown, fallback: string): string {
   if (error instanceof Error) return error.message;
-  return "La trascrizione vocale non è riuscita. Riprova.";
+  return fallback;
+}
+
+function describeLocalizedError(
+  error: unknown,
+  locale: Parameters<typeof localizeSentinel>[1],
+  t: Parameters<typeof localizeSentinel>[2],
+  fallback: string,
+): string {
+  if (error instanceof Error) {
+    return localizeSentinel(error.message, locale, t) ?? error.message;
+  }
+  return fallback;
 }
 
 export function VoiceInputButton({
@@ -37,6 +51,7 @@ export function VoiceInputButton({
   onBusyChange,
   onStatusChange,
 }: VoiceInputButtonProps) {
+  const { t, locale } = useLanguage();
   const chunksRef = useRef<ArrayBuffer[]>([]);
   const sampleRateRef = useRef(WHISPER_SAMPLE_RATE);
   const channelCountRef = useRef(1);
@@ -96,8 +111,8 @@ export function VoiceInputButton({
       onBusyChange(true);
       publishStatus(
         durationLimitReached
-          ? "Durata massima raggiunta · trascrivo offline…"
-          : "Trascrizione offline in corso…",
+          ? t("voice.maxDuration")
+          : t("voice.transcribingShort"),
       );
 
       try {
@@ -116,7 +131,7 @@ export function VoiceInputButton({
       try {
         if (channelCountRef.current !== 1) {
           throw new Error(
-            "Il microfono non ha fornito audio mono compatibile.",
+            t("voice.micError"),
           );
         }
         const pcm16 = concatenatePcm16Chunks(chunksRef.current);
@@ -124,11 +139,11 @@ export function VoiceInputButton({
         transcript = await transcribeVoicePcm16(normalized);
         if (!transcript) {
           throw new Error(
-            "Non ho riconosciuto parole. Avvicinati al microfono e riprova.",
+            t("voice.noWords"),
           );
         }
       } catch (error) {
-        transcriptionError = describeError(error);
+        transcriptionError = describeLocalizedError(error, locale, t, t("voice.failed"));
       } finally {
         chunksRef.current = [];
         recordingRef.current = false;
@@ -140,12 +155,12 @@ export function VoiceInputButton({
             publishStatus(transcriptionError, true);
           } else {
             onTranscript(transcript);
-            publishStatus("Testo inserito · rivedilo e invialo", false, 4_500);
+            publishStatus(t("voice.inserted"), false, 4_500);
           }
         }
       }
     },
-    [clearIntervalTimer, onBusyChange, onTranscript, publishStatus, stream],
+    [clearIntervalTimer, onBusyChange, onTranscript, publishStatus, stream, t],
   );
 
   const discardRecording = useCallback(() => {
@@ -165,7 +180,7 @@ export function VoiceInputButton({
       setPhase("idle");
       onBusyChange(false);
       publishStatus(
-        "Registrazione annullata quando l’app è andata in background.",
+        t("voice.cancelledBg"),
         true,
       );
     }
@@ -189,19 +204,19 @@ export function VoiceInputButton({
     const attemptId = ++startAttemptRef.current;
     onBusyChange(true);
     setPhase("requesting");
-    publishStatus("Richiesta accesso al microfono…");
+    publishStatus(t("voice.requesting"));
 
     try {
       const permission = await requestRecordingPermissionsAsync();
       if (!mountedRef.current || attemptId !== startAttemptRef.current) return;
       if (!permission.granted) {
         throw new Error(
-          "Permesso microfono negato. Abilitalo nelle impostazioni Android per dettare.",
+          t("voice.permissionDenied"),
         );
       }
       if (AppState.currentState !== "active") {
         throw new Error(
-          "Torna nell’app in primo piano per iniziare la registrazione.",
+          t("voice.bringForeground"),
         );
       }
 
@@ -228,7 +243,7 @@ export function VoiceInputButton({
       startPendingRef.current = false;
       if (!stream.sampleRate || !stream.channels) {
         throw new Error(
-          "Il microfono non ha restituito un formato audio valido.",
+          t("voice.audioError"),
         );
       }
 
@@ -236,7 +251,7 @@ export function VoiceInputButton({
       channelCountRef.current = stream.channels;
       startedAtRef.current = Date.now();
       setPhase("recording");
-      publishStatus("Registrazione vocale · 00:00");
+      publishStatus(t("voice.recording", { time: "00:00" }));
       intervalRef.current = setInterval(() => {
         const elapsed = Date.now() - startedAtRef.current;
         if (elapsed >= MAX_RECORDING_MS) {
@@ -244,7 +259,7 @@ export function VoiceInputButton({
           void finishRecording(true);
           return;
         }
-        publishStatus(`Registrazione vocale · ${formatDuration(elapsed)}`);
+        publishStatus(t("voice.recording", { time: formatDuration(elapsed) }));
       }, 500);
     } catch (error) {
       recordingRef.current = false;
@@ -260,7 +275,7 @@ export function VoiceInputButton({
       if (!mountedRef.current || attemptId !== startAttemptRef.current) return;
       setPhase("idle");
       onBusyChange(false);
-      publishStatus(describeError(error), true);
+      publishStatus(describeLocalizedError(error, locale, t, t("voice.failed")), true);
     }
   }, [
     clearIntervalTimer,
@@ -269,6 +284,7 @@ export function VoiceInputButton({
     onBusyChange,
     publishStatus,
     stream,
+    t,
   ]);
 
   useEffect(() => {
@@ -300,12 +316,12 @@ export function VoiceInputButton({
   const isLoading = phase === "requesting" || phase === "transcribing";
   const isRecording = phase === "recording";
   const label = isRecording
-    ? "Ferma la registrazione e trascrivi"
+    ? t("chat.voiceStop")
     : isLoading
       ? phase === "requesting"
-        ? "Richiesta permesso microfono"
-        : "Trascrizione vocale offline in corso"
-      : "Registra un messaggio vocale";
+        ? t("chat.voiceMicPerm")
+         : t("chat.voiceTranscribing")
+      : t("chat.voiceRecord");
 
   return (
     <Pressable
@@ -321,7 +337,7 @@ export function VoiceInputButton({
       ]}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint="Tocca per iniziare, poi tocca di nuovo per trascrivere la voce nella casella di testo."
+      accessibilityHint={t("chat.voiceHint")}
     >
       {isLoading ? (
         <ActivityIndicator size="small" color="#D7D9FF" />

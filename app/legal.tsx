@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useLanguage } from "@/lib/i18n";
 import { useState } from "react";
 import {
   Image,
@@ -70,14 +71,17 @@ const CATALOG = require("../assets/license-catalog.json") as LicenseCatalog;
 
 const SOURCE_LINKS = [
   {
+    labelKey: "legal.euAiAct",
     label: "Regolamento UE sull’intelligenza artificiale · EU AI Act",
     url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
   },
   {
+    labelKey: "legal.gdpr",
     label: "Regolamento generale sulla protezione dei dati · GDPR",
     url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
   },
   {
+    labelKey: "legal.digitalContent",
     label: "Contenuti e servizi digitali · Direttiva UE 2019/770",
     url: "https://eur-lex.europa.eu/eli/dir/2019/770/oj/eng",
   },
@@ -318,7 +322,10 @@ function DocumentSection({
 }
 
 export default function LegalPage() {
-  const [language, setLanguage] = useState<Language>("it");
+  const { t, locale } = useLanguage();
+  const [languageOverride, setLanguageOverride] = useState<Language | null>(null);
+  const language: Language = languageOverride ?? (locale === "it" ? "it" : "en");
+  const setLanguage = (value: Language) => setLanguageOverride(value);
   const [showMetaLicense, setShowMetaLicense] = useState(false);
   const [expandedLicenses, setExpandedLicenses] = useState<string[]>([]);
   const copy = COPY[language];
@@ -343,7 +350,7 @@ export default function LegalPage() {
             onPress={() => router.replace("/")}
             style={styles.backButton}
           >
-            <Text style={styles.backText}>← {copy.back}</Text>
+            <Text style={styles.backText}>← {t("legal.backChat")}</Text>
           </Pressable>
           <View style={styles.languageSwitch} accessibilityRole="tablist">
             {(["it", "en"] as const).map((value) => (
@@ -396,7 +403,7 @@ export default function LegalPage() {
 
         <View style={styles.documentCard}>
           <View style={styles.documentHeader}>
-            <Text style={styles.documentKicker}>01 · ORIONORT</Text>
+            <Text style={styles.documentKicker}>{t("legal.orionKicker")}</Text>
             <Text style={styles.documentTitle}>{copy.aupTitle}</Text>
             <Text style={styles.documentLead}>{copy.aupLead}</Text>
           </View>
@@ -420,7 +427,7 @@ export default function LegalPage() {
 
         <View style={styles.documentCard}>
           <View style={styles.documentHeader}>
-            <Text style={styles.documentKicker}>02 · ORIONORT</Text>
+            <Text style={styles.documentKicker}>{t("legal.licenseKicker")}</Text>
             <Text style={styles.documentTitle}>{copy.licenseTitle}</Text>
             <Text style={styles.documentLead}>{copy.licenseLead}</Text>
           </View>
@@ -436,7 +443,7 @@ export default function LegalPage() {
 
         <View style={styles.documentCard}>
           <View style={styles.documentHeader}>
-            <Text style={styles.documentKicker}>03 · THIRD-PARTY</Text>
+            <Text style={styles.documentKicker}>{t("legal.thirdPartyKicker")}</Text>
             <Text style={styles.documentTitle}>{copy.thirdPartyTitle}</Text>
             <Text style={styles.documentLead}>{copy.thirdPartyLead}</Text>
           </View>
@@ -448,7 +455,7 @@ export default function LegalPage() {
                   {CATALOG.llamaLicense.title}
                 </Text>
                 <Text style={styles.thirdPartyMeta}>
-                  Llama 3.2 · {CATALOG.llamaLicense.releaseDate} · English
+                  Llama 3.2 · {CATALOG.llamaLicense.releaseDate} · {t("legal.englishText")}
                 </Text>
               </View>
               <Pressable
@@ -458,7 +465,7 @@ export default function LegalPage() {
                 accessibilityState={{ expanded: showMetaLicense }}
               >
                 <Text style={styles.smallActionText}>
-                  {showMetaLicense ? copy.close : copy.open}
+                  {showMetaLicense ? t("legal.hideText") : t("legal.openFull")}
                 </Text>
               </Pressable>
             </View>
@@ -475,7 +482,7 @@ export default function LegalPage() {
               accessibilityRole="link"
             >
               <Text style={styles.sourceButtonText}>
-                {copy.source}: {CATALOG.llamaLicense.sourceUrl}
+                {t("legal.source")}: {CATALOG.llamaLicense.sourceUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>
@@ -485,7 +492,7 @@ export default function LegalPage() {
               accessibilityRole="link"
             >
               <Text style={styles.sourceButtonText}>
-                {copy.metaPolicy}: {CATALOG.acceptableUsePolicyUrl}
+                {t("settings.metaAup")}: {CATALOG.acceptableUsePolicyUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>
@@ -498,8 +505,8 @@ export default function LegalPage() {
                   Qwen3-4B-Instruct-2507 · 4B · Apache 2.0
                 </Text>
                 <Text style={styles.thirdPartyMeta}>
-                  {CATALOG.qwen3ModelNotice.parameters.toLocaleString("it-IT")} parametri nel file ·{" "}
-                  {CATALOG.qwen3ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {CATALOG.qwen3ModelNotice.sha256}
+                  {CATALOG.qwen3ModelNotice.parameters.toLocaleString(locale)} {t("legal.parametersInFile")} ·{" "}
+                  {CATALOG.qwen3ModelNotice.bytes.toLocaleString(locale)} {t("settings.bytes")} · SHA-256 {CATALOG.qwen3ModelNotice.sha256}
                 </Text>
               </View>
               <Pressable
@@ -511,9 +518,7 @@ export default function LegalPage() {
                 }}
               >
                 <Text style={styles.smallActionText}>
-                  {expandedLicenses.includes("qwen3-apache")
-                    ? copy.close
-                    : copy.open}
+                  {expandedLicenses.includes("qwen3-apache") ? t("legal.hideText") : t("legal.openFull")}
                 </Text>
               </Pressable>
             </View>
@@ -535,7 +540,7 @@ export default function LegalPage() {
               accessibilityRole="link"
             >
               <Text style={styles.sourceButtonText}>
-                {copy.source}: {CATALOG.qwen3License.sourceUrl}
+                {t("legal.source")}: {CATALOG.qwen3License.sourceUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>
@@ -548,8 +553,8 @@ export default function LegalPage() {
                   Qwen3.5-9B · Q3_K_M · Apache 2.0
                 </Text>
                 <Text style={styles.thirdPartyMeta}>
-                  {CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString("it-IT")} parametri nel GGUF ·{" "}
-                  {CATALOG.qwen35ModelNotice.bytes.toLocaleString("it-IT")} byte · SHA-256 {CATALOG.qwen35ModelNotice.sha256}
+                  {CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString(locale)} {t("legal.parametersInFile")} ·{" "}
+                  {CATALOG.qwen35ModelNotice.bytes.toLocaleString(locale)} {t("settings.bytes")} · SHA-256 {CATALOG.qwen35ModelNotice.sha256}
                 </Text>
               </View>
               <Pressable
@@ -561,9 +566,7 @@ export default function LegalPage() {
                 }}
               >
                 <Text style={styles.smallActionText}>
-                  {expandedLicenses.includes("qwen35-apache")
-                    ? copy.close
-                    : copy.open}
+                  {expandedLicenses.includes("qwen35-apache") ? t("legal.hideText") : t("legal.openFull")}
                 </Text>
               </Pressable>
             </View>
@@ -583,7 +586,7 @@ export default function LegalPage() {
               accessibilityRole="link"
             >
               <Text style={styles.sourceButtonText}>
-                {copy.source}: {CATALOG.qwen35License.sourceUrl}
+                {t("legal.source")}: {CATALOG.qwen35License.sourceUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>
@@ -608,7 +611,7 @@ export default function LegalPage() {
                     accessibilityState={{ expanded }}
                   >
                     <Text style={styles.smallActionText}>
-                      {expanded ? copy.close : copy.open}
+                      {expanded ? t("legal.hideText") : t("legal.openFull")}
                     </Text>
                   </Pressable>
                 </View>
@@ -625,7 +628,7 @@ export default function LegalPage() {
                   accessibilityRole="link"
                 >
                   <Text style={styles.sourceButtonText}>
-                    {copy.source}: {entry.sourceUrl}
+                    {t("legal.source")}: {entry.sourceUrl}
                   </Text>
                   <Text style={styles.linkArrow}>↗</Text>
                 </Pressable>
@@ -637,8 +640,8 @@ export default function LegalPage() {
         <View style={styles.documentCard}>
           <View style={styles.documentHeader}>
             <Text style={styles.documentKicker}>04 · EU</Text>
-            <Text style={styles.documentTitle}>{copy.sourceTitle}</Text>
-            <Text style={styles.documentLead}>{copy.sourceLead}</Text>
+            <Text style={styles.documentTitle}>{t("legal.sourceTitle")}</Text>
+            <Text style={styles.documentLead}>{t("legal.sourceLead")}</Text>
           </View>
           {SOURCE_LINKS.map((source) => (
             <Pressable
@@ -647,14 +650,14 @@ export default function LegalPage() {
               style={styles.linkButton}
               accessibilityRole="link"
             >
-              <Text style={styles.linkButtonText}>{source.label}</Text>
+              <Text style={styles.linkButtonText}>{t(source.labelKey)}</Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>
           ))}
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>{copy.draftFooter}</Text>
+          <Text style={styles.footerText}>{t("legal.draftFooter")}</Text>
           <Text style={styles.footerBrand}>ORIONORT · {copy.draft}</Text>
         </View>
       </View>

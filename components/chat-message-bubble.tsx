@@ -6,6 +6,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { splitThinkingContent } from "@/lib/chat-reasoning";
 import { markdownToPlainText, parseInlineMarkdown, parseMarkdownBlocks } from "@/lib/chat-markdown";
 import type { ChatMessage } from "@/lib/llama-runtime";
+import { useLanguage } from "@/lib/i18n";
 
 interface ChatMessageBubbleProps {
   message: ChatMessage;
@@ -20,6 +21,7 @@ export function ChatMessageBubble({
   canRegenerate = false,
   onRegenerate,
 }: ChatMessageBubbleProps) {
+  const { t } = useLanguage();
   const isUser = message.role === "user";
   const [reasoningExpanded, setReasoningExpanded] = useState(true);
   const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
@@ -58,15 +60,15 @@ export function ChatMessageBubble({
       return (
         <View key={key} style={styles.codeBlock}>
           <View style={styles.codeHeader}>
-            <Text style={styles.codeLanguage}>{block.language || "Codice"}</Text>
+            <Text style={styles.codeLanguage}>{block.language || t("bubble.code")}</Text>
             <Pressable
               onPress={() => void copy(block.text, target)}
               style={styles.codeCopyButton}
               accessibilityRole="button"
-              accessibilityLabel="Copia blocco di codice"
+              accessibilityLabel={t("bubble.copyBlock")}
             >
               <Ionicons name={copiedTarget === target ? "checkmark" : "copy-outline"} size={13} color="#C6C3FF" />
-              <Text style={styles.codeCopyText}>{copiedTarget === target ? "Copiato" : "Copia codice"}</Text>
+              <Text style={styles.codeCopyText}>{copiedTarget === target ? t("bubble.copied") : t("bubble.copyCode")}</Text>
             </Pressable>
           </View>
           <ScrollView
@@ -129,7 +131,7 @@ export function ChatMessageBubble({
               style={styles.reasoningHeader}
             >
               <Ionicons name="bulb-outline" size={15} color="#C6BFFF" />
-              <Text style={styles.reasoningTitle} numberOfLines={1}>Processo di ragionamento</Text>
+              <Text style={styles.reasoningTitle} numberOfLines={1}>{t("bubble.reasoning")}</Text>
               <Ionicons
                 name={reasoningExpanded ? "chevron-up" : "chevron-down"}
                 size={16}
@@ -152,30 +154,30 @@ export function ChatMessageBubble({
             ? <Text style={[styles.message, styles.userMessage]}>{content}</Text>
             : <View style={styles.markdownMessage}>{renderMarkdown()}</View>
         ) : null}
-        {message.failed && <Text style={styles.errorCaption}>Risposta non completata</Text>}
+        {message.failed && <Text style={styles.errorCaption}>{t("bubble.incomplete")}</Text>}
         {showActions && !isUser && content.trim() && !message.failed ? (
           <View style={styles.messageActions}>
             <Pressable
               onPress={() => void copy(markdownToPlainText(content), "answer")}
               style={styles.messageAction}
               accessibilityRole="button"
-              accessibilityLabel="Copia risposta"
+              accessibilityLabel={t("bubble.copyAnswer")}
             >
               <Ionicons name={copiedTarget === "answer" ? "checkmark" : "copy-outline"} size={14} color="#AFAEF2" />
-              <Text style={styles.messageActionText}>{copiedTarget === "answer" ? "Copiato" : "Copia"}</Text>
+              <Text style={styles.messageActionText}>{copiedTarget === "answer" ? t("bubble.copied") : t("bubble.copy")}</Text>
             </Pressable>
             <Pressable
               onPress={onRegenerate}
               disabled={!canRegenerate}
               style={[styles.messageAction, !canRegenerate && styles.actionDisabled]}
               accessibilityRole="button"
-              accessibilityLabel="Rigenera ultima risposta"
+              accessibilityLabel={t("bubble.regenerateLabel")}
               accessibilityState={{ disabled: !canRegenerate }}
             >
               <Ionicons name="refresh-outline" size={15} color={canRegenerate ? "#AFAEF2" : "#596276"} />
-              <Text style={[styles.messageActionText, !canRegenerate && styles.actionTextDisabled]}>Rigenera</Text>
+              <Text style={[styles.messageActionText, !canRegenerate && styles.actionTextDisabled]}>{t("bubble.regenerate")}</Text>
             </Pressable>
-            {copyError ? <Text style={styles.copyError}>Copia non riuscita</Text> : null}
+            {copyError ? <Text style={styles.copyError}>{t("bubble.copyFailed")}</Text> : null}
           </View>
         ) : null}
       </View>

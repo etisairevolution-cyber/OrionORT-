@@ -23,6 +23,8 @@ import {
   type PersonalAssistant,
 } from "@/lib/personal-assistants";
 import { MODEL_SELECTION_STORAGE_KEY } from "@/lib/model-catalog";
+import { useLanguage } from "@/lib/i18n";
+import { localizeErrorMessage } from "@/lib/localized-errors";
 
 function formatSize(bytes: number): string {
   if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
@@ -30,6 +32,7 @@ function formatSize(bytes: number): string {
 }
 
 export default function PersonalAssistantsScreen() {
+  const { t, locale } = useLanguage();
   const insets = useSafeAreaInsets();
   const [assistants, setAssistants] = useState<PersonalAssistant[]>([]);
   const [activeId, setActiveId] = useState("");
@@ -60,7 +63,7 @@ export default function PersonalAssistantsScreen() {
       })
       .catch(() => {
         if (!active) return;
-        setError("Non riesco a leggere i GGUF salvati sul dispositivo.");
+        setError(t("assistants.readError"));
         setLoading(false);
       });
     return () => {
@@ -70,7 +73,7 @@ export default function PersonalAssistantsScreen() {
 
   const pickModel = async () => {
     if (Platform.OS === "web") {
-      setError("L’importazione GGUF è disponibile nell’app Android installata, non nella Preview Web.");
+      setError(t("assistants.webOnly"));
       return;
     }
     setError("");
@@ -86,9 +89,9 @@ export default function PersonalAssistantsScreen() {
       setBusy(true);
       const assistant = await importPersonalAssistant(asset.uri, asset.name, asset.size);
       await refresh();
-      setNotice(`${assistant.name} è stato copiato nello spazio privato dell’app. Il file originale non è stato caricato online.`);
+      setNotice(t("assistants.importedNotice", { name: assistant.name }));
     } catch (importError) {
-      setError(importError instanceof Error ? importError.message : "Non riesco a importare il file GGUF selezionato.");
+      setError(localizeErrorMessage(importError, locale, t, "assistants.importError"));
     } finally {
       setBusy(false);
     }
@@ -103,7 +106,7 @@ export default function PersonalAssistantsScreen() {
       await AsyncStorage.setItem(MODEL_SELECTION_STORAGE_KEY, "personal");
       router.back();
     } catch (selectionError) {
-      setError(selectionError instanceof Error ? selectionError.message : "Non riesco a selezionare questo modello.");
+      setError(localizeErrorMessage(selectionError, locale, t, "assistants.selectError"));
     } finally {
       setBusy(false);
     }
@@ -116,21 +119,21 @@ export default function PersonalAssistantsScreen() {
       try {
         await deletePersonalAssistant(assistant.id);
         await refresh();
-        setNotice(`${assistant.name} è stato eliminato dalla memoria privata dell’app.`);
+        setNotice(t("assistants.deletedNotice", { name: assistant.name }));
       } catch {
-        setError("Non riesco a eliminare il GGUF.");
+        setError(t("assistants.deleteError"));
       } finally {
         setBusy(false);
       }
     };
-    const message = `Eliminare “${assistant.name}” e il relativo file locale? L’operazione non si può annullare.`;
+    const message = t("assistants.deleteConfirm", { name: assistant.name });
     if (Platform.OS === "web") {
       if (window.confirm(message)) void remove();
       return;
     }
-    Alert.alert("Elimina assistente", message, [
-      { text: "Annulla", style: "cancel" },
-      { text: "Elimina", style: "destructive", onPress: () => void remove() },
+    Alert.alert(t("assistants.deleteTitle"), message, [
+      { text: t("chat.cancel"), style: "cancel" },
+      { text: t("chat.delete"), style: "destructive", onPress: () => void remove() },
     ]);
   };
 
@@ -138,12 +141,12 @@ export default function PersonalAssistantsScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Indietro">
+          <Pressable onPress={() => router.back()} style={styles.iconButton} accessibilityRole="button" accessibilityLabel={t("profile.back")}>
             <Ionicons name="arrow-back" size={20} color="#E7EAF4" />
           </Pressable>
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>MODELLI PRIVATI · GGUF</Text>
-            <Text style={styles.title}>Assistenti personali</Text>
+            <Text style={styles.eyebrow}>{t("assistants.eyebrow")}</Text>
+            <Text style={styles.title}>{t("assistants.title")}</Text>
           </View>
           <View style={[styles.iconButton, styles.headerModelIcon]}><Ionicons name="hardware-chip-outline" size={19} color="#D0CBFF" /></View>
         </View>
@@ -151,35 +154,35 @@ export default function PersonalAssistantsScreen() {
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 28, 32) }]}>
           <View style={styles.heroCard}>
             <View style={styles.heroIcon}><Ionicons name="folder-open-outline" size={23} color="#D4CFFF" /></View>
-            <Text style={styles.heroTitle}>Il tuo modello, dal tuo dispositivo.</Text>
-            <Text style={styles.heroText}>Importa i pesi di un modello compatibile direttamente dai file del telefono e scegli quale usare nella chat locale.</Text>
-            <View style={styles.formatPill}><Ionicons name="document-text-outline" size={14} color="#79E0BD" /><Text style={styles.formatText}>Solo GGUF · firma del file verificata</Text></View>
+            <Text style={styles.heroTitle}>{t("assistants.heroTitle")}</Text>
+            <Text style={styles.heroText}>{t("assistants.heroText")}</Text>
+            <View style={styles.formatPill}><Ionicons name="document-text-outline" size={14} color="#79E0BD" /><Text style={styles.formatText}>{t("assistants.formatPill")}</Text></View>
           </View>
 
           <View style={styles.privacyCard}>
             <Ionicons name="lock-closed-outline" size={18} color="#68D8B0" />
-            <Text style={styles.privacyText}>Il file viene copiato nella memoria privata dell’app e resta sul telefono. Non viene inviato a OrionORT, a un backend o a un link pubblico. Spazio richiesto e RAM durante l’inferenza dipendono dalla dimensione del modello.</Text>
+            <Text style={styles.privacyText}>{t("assistants.privacy")}</Text>
           </View>
 
-          {Platform.OS === "web" ? <View style={styles.infoCard}><Ionicons name="phone-portrait-outline" size={17} color="#F2C875" /><Text style={styles.infoText}>Per importare e usare un GGUF apri l’app Android installata; la Preview Web non può eseguire l’inferenza locale.</Text></View> : null}
+          {Platform.OS === "web" ? <View style={styles.infoCard}><Ionicons name="phone-portrait-outline" size={17} color="#F2C875" /><Text style={styles.infoText}>{t("assistants.webInfo")}</Text></View> : null}
           {error ? <Text style={styles.errorText} accessibilityRole="alert">{error}</Text> : null}
           {notice ? <Text style={styles.noticeText} accessibilityRole="status">{notice}</Text> : null}
 
           <Pressable onPress={() => void pickModel()} disabled={busy || Platform.OS === "web"} style={[styles.importButton, (busy || Platform.OS === "web") && styles.disabled]} accessibilityRole="button">
             {busy ? <ActivityIndicator color="#151728" /> : <Ionicons name="add" size={21} color="#151728" />}
-            <Text style={styles.importButtonText}>{busy ? "Importazione…" : "Scegli un file GGUF"}</Text>
+            <Text style={styles.importButtonText}>{busy ? t("assistants.importing") : t("assistants.pickFile")}</Text>
           </Pressable>
 
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Modelli importati</Text>
+            <Text style={styles.sectionTitle}>{t("assistants.imported")}</Text>
             <Text style={styles.count}>{assistants.length}</Text>
           </View>
           {loading ? <ActivityIndicator color="#BDB8FF" style={{ marginVertical: 24 }} /> : null}
           {!loading && assistants.length === 0 ? (
             <View style={styles.emptyCard}>
               <View style={styles.emptyIcon}><Ionicons name="archive-outline" size={20} color="#AFA8FF" /></View>
-              <Text style={styles.emptyTitle}>La libreria è vuota</Text>
-              <Text style={styles.emptyText}>Scegli un GGUF per conservarne una copia privata e usarlo nella chat.</Text>
+              <Text style={styles.emptyTitle}>{t("assistants.emptyTitle")}</Text>
+              <Text style={styles.emptyText}>{t("assistants.emptyText")}</Text>
             </View>
           ) : null}
           {assistants.map((assistant) => {
@@ -192,22 +195,22 @@ export default function PersonalAssistantsScreen() {
                     <Text style={styles.modelTitle} numberOfLines={2}>{assistant.name}</Text>
                     <Text style={styles.fileName} numberOfLines={1}>{assistant.originalFileName}</Text>
                   </View>
-                  {selected ? <View style={styles.activePill}><Ionicons name="checkmark-circle" size={13} color="#73DDB8" /><Text style={styles.activeText}>Attivo</Text></View> : null}
+                  {selected ? <View style={styles.activePill}><Ionicons name="checkmark-circle" size={13} color="#73DDB8" /><Text style={styles.activeText}>{t("assistants.active")}</Text></View> : null}
                 </View>
-                <View style={styles.metadata}><Text style={styles.metadataText}>{formatSize(assistant.bytes)}</Text><Text style={styles.metadataText}>{new Date(assistant.importedAt).toLocaleDateString("it-IT")}</Text></View>
+                <View style={styles.metadata}><Text style={styles.metadataText}>{formatSize(assistant.bytes)}</Text><Text style={styles.metadataText}>{new Date(assistant.importedAt).toLocaleDateString(locale)}</Text></View>
                 <View style={styles.actions}>
                   <Pressable onPress={() => void selectAssistant(assistant)} disabled={busy || selected || Platform.OS === "web"} style={[styles.useButton, (busy || selected || Platform.OS === "web") && styles.disabled]} accessibilityRole="button">
                     <Ionicons name={selected ? "checkmark" : "chatbubble-ellipses-outline"} size={15} color="#151728" />
-                    <Text style={styles.useButtonText}>{selected ? "Selezionato per la chat" : "Usa per la chat"}</Text>
+                    <Text style={styles.useButtonText}>{selected ? t("assistants.selectedForChat") : t("assistants.useForChat")}</Text>
                   </Pressable>
-                  <Pressable onPress={() => confirmRemove(assistant)} disabled={busy} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`Elimina ${assistant.name}`}>
+                  <Pressable onPress={() => confirmRemove(assistant)} disabled={busy} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={t("assistants.deleteLabel", { name: assistant.name })}>
                     <Ionicons name="trash-outline" size={17} color="#F0A6AF" />
                   </Pressable>
                 </View>
               </View>
             );
           })}
-          <Text style={styles.footer}>Un GGUF è un file di pesi, non garantisce che il modello sia adatto alle risorse o al template di chat del telefono. La disponibilità di memoria e la velocità dipendono dal dispositivo.</Text>
+          <Text style={styles.footer}>{t("assistants.footer")}</Text>
         </ScrollView>
       </View>
     </SafeAreaView>

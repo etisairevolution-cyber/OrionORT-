@@ -238,9 +238,9 @@ export async function downloadModelStreaming(
   try {
     response = await fetch(url, { headers, signal: options.signal });
   } catch {
-    if (options.signal?.aborted) throw new Error("Download annullato.");
+    if (options.signal?.aborted) throw new Error("DOWNLOAD_ERROR:cancelled");
     throw new Error(
-      `Connessione non riuscita per ${label}. Controlla Internet e riprova: il download riprenderà dai byte già scaricati.`,
+      `DOWNLOAD_ERROR:connection:${label}`,
     );
   }
 
@@ -256,7 +256,7 @@ export async function downloadModelStreaming(
     }
     if (response.status < 200 || response.status >= 300) {
       throw new Error(
-        `Il server ha rifiutato il download di ${label} (HTTP ${response.status}). Riprova tra poco.`,
+        `DOWNLOAD_ERROR:serverRejected:${label}:${response.status}`,
       );
     }
   }
@@ -268,12 +268,12 @@ export async function downloadModelStreaming(
     if (digest.toLowerCase() !== expectedSha256.toLowerCase()) {
       removeQuietly(partial);
       throw new Error(
-        `Il controllo SHA-256 di ${label} non è riuscito. Scarica di nuovo il modello.`,
+        `DOWNLOAD_ERROR:shaRetry:${label}`,
       );
     }
   } else {
     if (!response.body) {
-      throw new Error(`Risposta vuota dal server per ${label}. Riprova.`);
+      throw new Error(`DOWNLOAD_ERROR:emptyResponse:${label}`);
     }
     if (resumeFrom === 0) removeQuietly(partial);
 
@@ -304,18 +304,18 @@ export async function downloadModelStreaming(
       }
       await flush();
     } catch (error) {
-      if (options.signal?.aborted) throw new Error("Download annullato.");
+      if (options.signal?.aborted) throw new Error("DOWNLOAD_ERROR:cancelled");
       // Il parziale resta su disco: il prossimo avvio riprende da qui.
       throw error instanceof Error
         ? error
         : new Error(
-            `Download di ${label} interrotto. Riprova: riprenderà dai byte già scaricati.`,
+            `DOWNLOAD_ERROR:interrupted:${label}`,
           );
     }
 
     if (written !== expectedBytes) {
       throw new Error(
-        `Dimensione non valida per ${label}: ricevuti ${written} byte, attesi ${expectedBytes}. Il download può essere ripreso.`,
+        `DOWNLOAD_ERROR:invalidSizeResume:${label}:${written}:${expectedBytes}`,
       );
     }
 
@@ -323,7 +323,7 @@ export async function downloadModelStreaming(
     const digest = await sha256OfFileInChunks(partial, expectedBytes);
     if (digest.toLowerCase() !== expectedSha256.toLowerCase()) {
       removeQuietly(partial);
-      throw new Error(`Il controllo SHA-256 di ${label} non è riuscito.`);
+      throw new Error(`DOWNLOAD_ERROR:shaFailed:${label}`);
     }
   }
 

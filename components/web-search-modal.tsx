@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useLanguage } from "@/lib/i18n";
+
 interface WebSearchModalProps {
   visible: boolean;
   busy: boolean;
@@ -27,6 +29,7 @@ export function WebSearchModal({
   onClose,
   onSearch,
 }: WebSearchModalProps) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [question, setQuestion] = useState("");
   const canSearch = !!question.trim() && !busy;
@@ -49,7 +52,7 @@ export function WebSearchModal({
         <Pressable
           style={styles.backdrop}
           onPress={close}
-          accessibilityLabel="Chiudi ricerca web"
+          accessibilityLabel={t("web.close")}
         />
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "padding"}
@@ -60,43 +63,36 @@ export function WebSearchModal({
               <Ionicons name="search" size={19} color="#C5C2FF" />
             </View>
             <View style={styles.headerCopy}>
-              <Text style={styles.eyebrow}>RICERCA ONLINE</Text>
-              <Text style={styles.title}>Cosa vuoi cercare?</Text>
+              <Text style={styles.eyebrow}>{t("web.eyebrow")}</Text>
+              <Text style={styles.title}>{t("web.title")}</Text>
             </View>
             <Pressable
               onPress={close}
               disabled={busy}
               style={styles.closeButton}
               accessibilityRole="button"
-              accessibilityLabel="Chiudi"
+              accessibilityLabel={t("settings.close")}
             >
               <Ionicons name="close" size={20} color="#D6DCEE" />
             </Pressable>
           </View>
 
-          <Text style={styles.helper}>
-            La domanda viene cercata esattamente come la scrivi. OrionORT
-            recupera fino a 5 risultati e poi formula la risposta sul
-            dispositivo.
-          </Text>
+<Text style={styles.helper}>{t("web.helper")}</Text>
           <TextInput
             value={question}
             onChangeText={setQuestion}
-            placeholder="Es. com’è si fa la pasta?"
+            placeholder={t("web.placeholder")}
             placeholderTextColor="#758097"
             style={styles.input}
             multiline
             maxLength={1000}
             editable={!busy}
             autoFocus
-            accessibilityLabel="Domanda da cercare sul web"
+            accessibilityLabel={t("web.questionLabel")}
           />
           <View style={styles.privacyRow}>
             <Ionicons name="cloud-outline" size={14} color="#8B96AA" />
-            <Text style={styles.privacyText}>
-              Per la ricerca serve Internet. La domanda viene cercata sul web
-              senza account; la generazione della risposta resta locale.
-            </Text>
+<Text style={styles.privacyText}>{t("web.privacy")}</Text>
           </View>
           {!!error && (
             <View style={styles.errorBox} accessibilityRole="alert">
@@ -115,7 +111,7 @@ export function WebSearchModal({
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.cancelText}>Annulla</Text>
+              <Text style={styles.cancelText}>{t("web.cancel")}</Text>
             </Pressable>
             <Pressable
               onPress={() => canSearch && onSearch(question)}
@@ -126,7 +122,7 @@ export function WebSearchModal({
                 pressed && canSearch && styles.pressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel="Cerca sul web e chiedi al modello locale"
+              accessibilityLabel={t("web.searchLabel")}
             >
               {busy ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
@@ -134,7 +130,7 @@ export function WebSearchModal({
                 <Ionicons name="search" size={17} color="#FFFFFF" />
               )}
               <Text style={styles.searchText}>
-                {busy ? "Ricerca…" : "Cerca"}
+                {busy ? t("web.searching") : t("web.search")}
               </Text>
             </Pressable>
           </View>

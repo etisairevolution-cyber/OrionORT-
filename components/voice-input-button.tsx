@@ -2,16 +2,18 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable } from "react-native";
 
 import type { VoiceInputButtonProps } from "./voice-input-button.types";
+import { useLanguage } from "@/lib/i18n";
 
 export function VoiceInputButton({
   disabled,
   onStatusChange,
 }: VoiceInputButtonProps) {
+  const { t } = useLanguage();
   return (
     <Pressable
       onPress={() =>
         onStatusChange(
-          "La trascrizione vocale offline è disponibile nell’app Android.",
+          t("chat.voiceWebOnly"),
         )
       }
       disabled={disabled}
@@ -21,8 +23,8 @@ export function VoiceInputButton({
         pressed && styles.pressed,
       ]}
       accessibilityRole="button"
-      accessibilityLabel="Dettatura disponibile nell’app Android"
-      accessibilityHint="La Preview Web non simula la registrazione o la trascrizione locale."
+      accessibilityLabel={t("chat.voiceWebLabel")}
+      accessibilityHint={t("chat.voiceWebHint")}
     >
       <Ionicons name="mic-outline" size={19} color="#727E94" />
     </Pressable>

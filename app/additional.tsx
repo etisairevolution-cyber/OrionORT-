@@ -30,6 +30,7 @@ import {
   removeLocalModel,
 } from "@/lib/model-download";
 import { useLanguage } from "@/lib/i18n";
+import { localizeErrorMessage } from "@/lib/localized-errors";
 
 const initialInstalled: Record<LocalModelId, boolean> = {
   llama: false,
@@ -67,7 +68,7 @@ function formatModelSize(bytes: number): string {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : "Operazione non riuscita. Riprova.";
+  return error instanceof Error ? error.message : "OP_FAILED";
 }
 
 const VERSION_COMPARISON_ROWS = [
@@ -114,6 +115,7 @@ const VERSION_COMPARISON_ROWS = [
 ] as const;
 
 function ApexDevelopmentCard() {
+  const { t } = useLanguage();
   const [opacity] = useState(() => new Animated.Value(0));
   const [visible, setVisible] = useState(false);
 
@@ -146,16 +148,17 @@ function ApexDevelopmentCard() {
       <View style={styles.apexIcon}><Ionicons name="rocket-outline" size={21} color="#E4D8FF" /></View>
       <View style={styles.apexCopy}>
         <View style={styles.apexHeading}>
-          <Text style={styles.apexTitle}>ORIONORT-APEX è disponibile</Text>
+          <Text style={styles.apexTitle}>{t("additional.apexTitle")}</Text>
           <Text style={styles.apexBadge}>119,6M</Text>
         </View>
-        <Text style={styles.apexText}>Il checkpoint SFT step 180 si scarica separatamente qui sotto. È un prototipo locale sperimentale focalizzato su Python: le risposte possono essere errate o incoerenti e vanno verificate.</Text>
+        <Text style={styles.apexText}>{t("additional.apexText")}</Text>
       </View>
     </Animated.View>
   );
 }
 
 function VersionComparisonPanel() {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -170,7 +173,7 @@ function VersionComparisonPanel() {
           <Ionicons name="git-compare-outline" size={18} color="#C3C0FF" />
         </View>
         <Text style={styles.comparisonTitle}>
-          Cosa abbiamo migliorato rispetto alla prima versione?
+          {t("additional.compareTitle")}
         </Text>
         <Ionicons
           name={expanded ? "chevron-up" : "chevron-down"}
@@ -181,12 +184,10 @@ function VersionComparisonPanel() {
       {expanded ? (
         <View style={styles.comparisonBody}>
           <Text style={styles.comparisonIntro}>
-            Confronto delle specifiche documentate di ORIONORT-lite 30M e v2.
-            Le differenze tecniche non dimostrano, da sole, risposte di qualità
-            superiore.
+            {t("additional.compareIntro")}
           </Text>
           <Text style={styles.comparisonHint}>
-            Scorri la tabella orizzontalmente per leggere tutte le colonne.
+            {t("additional.compareHint")}
           </Text>
           <ScrollView
             horizontal
@@ -197,51 +198,45 @@ function VersionComparisonPanel() {
             <View style={styles.comparisonTable}>
               <View style={[styles.comparisonRow, styles.comparisonHeadRow]}>
                 <Text style={[styles.comparisonHeadCell, styles.comparisonTopicCell]}>
-                  ASPETTO
+                  {t("additional.aspect")}
                 </Text>
                 <Text style={styles.comparisonHeadCell}>ORIONORT-lite 30M</Text>
                 <Text style={styles.comparisonHeadCell}>ORIONORT-lite v2</Text>
               </View>
               {VERSION_COMPARISON_ROWS.map((row) => (
-                <View key={row.topic} style={styles.comparisonRow}>
+                <View key={{ "Parametri": t("additional.rowParameters"), "Architettura": t("additional.rowArchitecture"), "Tokenizzazione": t("additional.rowTokenization"), "Dati e training": t("additional.rowData"), "Loss e valutazione": t("additional.rowLoss"), "Contesto": t("additional.rowContext"), "Formato del file": t("additional.rowFormat"), "Uso e limiti": t("additional.rowUsage") }[row.topic] ?? row.topic} style={styles.comparisonRow}>
                   <Text style={[styles.comparisonCell, styles.comparisonTopicCell]}>
-                    {row.topic}
+                    {{ "Parametri": t("additional.rowParameters"), "Architettura": t("additional.rowArchitecture"), "Tokenizzazione": t("additional.rowTokenization"), "Dati e training": t("additional.rowData"), "Loss e valutazione": t("additional.rowLoss"), "Contesto": t("additional.rowContext"), "Formato del file": t("additional.rowFormat"), "Uso e limiti": t("additional.rowUsage") }[row.topic] ?? row.topic}
                   </Text>
-                  <Text style={styles.comparisonCell}>{row.v1}</Text>
-                  <Text style={styles.comparisonCell}>{row.v2}</Text>
+                  <Text style={styles.comparisonCell}>{({ "29.994.281": "29.994.281", "97.737.216 · circa 3,26×": t("additional.cmpParamsV2"), "GPT-2; layer e dimensioni non documentati nella scheda v1": t("additional.cmpArchV1"), "GPT-2 decoder-only · 12 layer · hidden 768 · 12 teste": t("additional.cmpArchV2"), "Dizionario di 65.798 lemmi; tokenizer non specificato": t("additional.cmpTokV1"), "Byte-level BPE · vocabolario 16.000": t("additional.cmpTokV2"), "Esempi di definizione · 3.000 passi di fine-tuning · lr 5e-5 · batch 2": t("additional.cmpDataV1"), "Pesi casuali · 4 testi Gutenberg · 200 passi · blocco 128 · circa 102.400 token · CPU senza GPU": t("additional.cmpDataV2"), "Errore di training in miglioramento; nessuna valutazione indipendente completata": t("additional.cmpLossV1"), "Loss di validazione 9,8285 → 7,5490 nel training v2; non direttamente confrontabile con v1": t("additional.cmpLossV2"), "512 token": "512 token", "512 token · invariato": t("additional.cmpContextV2"), "PyTorch .pt e GGUF FP32 · GGUF app 119.993.760 byte": t("additional.cmpFormatV1"), "GGUF F16 · 197.063.008 byte": t("additional.cmpFormatV2"), "Prototipo sperimentale di definizioni; output da verificare": t("additional.cmpUseV1"), "Esperimento educativo di completamento testuale; non instruction-tuned; output potenzialmente antiquati, incoerenti o ripetitivi": t("additional.cmpUseV2") }[row.v1] ?? row.v1)}</Text>
+                  <Text style={styles.comparisonCell}>{({ "97.737.216 · circa 3,26×": t("additional.cmpParamsV2"), "GPT-2 decoder-only · 12 layer · hidden 768 · 12 teste": t("additional.cmpArchV2"), "Byte-level BPE · vocabolario 16.000": t("additional.cmpTokV2"), "Pesi casuali · 4 testi Gutenberg · 200 passi · blocco 128 · circa 102.400 token · CPU senza GPU": t("additional.cmpDataV2"), "Loss di validazione 9,8285 → 7,5490 nel training v2; non direttamente confrontabile con v1": t("additional.cmpLossV2"), "512 token · invariato": t("additional.cmpContextV2"), "GGUF F16 · 197.063.008 byte": t("additional.cmpFormatV2"), "Esperimento educativo di completamento testuale; non instruction-tuned; output potenzialmente antiquati, incoerenti o ripetitivi": t("additional.cmpUseV2") }[row.v2] ?? row.v2)}</Text>
                 </View>
               ))}
             </View>
           </ScrollView>
-          <Text style={styles.comparisonSummaryTitle}>Migliorie sintetiche</Text>
+          <Text style={styles.comparisonSummaryTitle}>{t("additional.summaryTitle")}</Text>
           <View style={styles.comparisonBullet}>
             <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
             <Text style={styles.comparisonSummaryText}>
-              Circa 3,26 volte i parametri della v1 e una configurazione GPT-2
-              v2 documentata in dettaglio.
+              {t("additional.summary1")}
             </Text>
           </View>
           <View style={styles.comparisonBullet}>
             <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
             <Text style={styles.comparisonSummaryText}>
-              Tokenizer byte-level BPE e addestramento autoregressivo su quattro
-              testi italiani classici: un nuovo esperimento di completamento,
-              non di dialogo.
+              {t("additional.summary2")}
             </Text>
           </View>
           <View style={styles.comparisonBullet}>
             <Ionicons name="checkmark-circle" size={16} color="#55D6AC" />
             <Text style={styles.comparisonSummaryText}>
-              Per la v2 sono riportati i valori della loss di validazione
-              (9,8285 → 7,5490) e il formato GGUF F16.
+              {t("additional.summary3")}
             </Text>
           </View>
           <View style={[styles.infoBanner, styles.comparisonCaution]}>
             <Ionicons name="warning-outline" size={17} color="#F2C875" />
             <Text style={styles.infoText}>
-              Il contesto resta 512 token. La v2 non è instruction-tuned: il
-              miglioramento della loss nella sua prova non è un confronto
-              diretto con la v1 né una garanzia di risposte migliori.
+              {t("additional.compareCaution")}
             </Text>
           </View>
         </View>
@@ -252,7 +247,7 @@ function VersionComparisonPanel() {
 
 export default function AdditionalScreen() {
   const insets = useSafeAreaInsets();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [installed, setInstalled] = useState<Record<LocalModelId, boolean>>(initialInstalled);
   const [selectedModel, setSelectedModel] = useState<LocalModelId>(DEFAULT_LOCAL_MODEL_ID);
   const [download, setDownload] = useState<DownloadState>(null);
@@ -274,7 +269,7 @@ export default function AdditionalScreen() {
       setSelectedModel(restoreLocalModelId(savedModel));
       setError("");
     } catch {
-      setError("Non riesco a verificare i modelli presenti sul dispositivo.");
+      setError(t("additional.verifyError"));
     } finally {
       setChecking(false);
     }
@@ -297,9 +292,9 @@ export default function AdditionalScreen() {
         setDownload({ modelId, progress });
       });
       await refresh();
-      setNotice(`${getLocalModelOption(modelId).label} è pronto e utilizzabile offline.`);
+      setNotice(t("additional.readyOffline", { model: getLocalModelOption(modelId).label }));
     } catch (downloadError) {
-      setError(errorText(downloadError));
+      setError(localizeErrorMessage(downloadError, locale, t));
       await refresh();
     } finally {
       setDownload(null);
@@ -323,22 +318,22 @@ export default function AdditionalScreen() {
           setSelectedModel(replacement.id);
         }
       }
-      setNotice(`${getLocalModelOption(modelId).label} è stato rimosso dal dispositivo.`);
+      setNotice(t("additional.removedNotice", { model: getLocalModelOption(modelId).label }));
     } catch (removeError) {
-      setError(errorText(removeError));
+      setError(localizeErrorMessage(removeError, locale, t));
     }
   };
 
   const requestRemoval = (modelId: LocalModelId) => {
     const modelName = getLocalModelOption(modelId).label;
-    const message = `Rimuovere ${modelName} dalla memoria privata di questo dispositivo? Potrai scaricarlo di nuovo in seguito.`;
+    const message = t("additional.removeConfirm", { name: modelName });
     if (Platform.OS === "web") {
       if (window.confirm(message)) void performRemoval(modelId);
       return;
     }
-    Alert.alert("Rimuovi modello", message, [
-      { text: "Annulla", style: "cancel" },
-      { text: "Rimuovi", style: "destructive", onPress: () => void performRemoval(modelId) },
+    Alert.alert(t("additional.removeModel"), message, [
+      { text: t("chat.cancel"), style: "cancel" },
+      { text: t("chat.delete"), style: "destructive", onPress: () => void performRemoval(modelId) },
     ]);
   };
 
@@ -346,7 +341,7 @@ export default function AdditionalScreen() {
     if (!installed[modelId]) return;
     await AsyncStorage.setItem(MODEL_SELECTION_STORAGE_KEY, modelId);
     setSelectedModel(modelId);
-    setNotice(`${getLocalModelOption(modelId).label} selezionato per la chat.`);
+    setNotice(t("additional.selectedForChat", { model: getLocalModelOption(modelId).label }));
     router.back();
   };
 
@@ -362,12 +357,12 @@ export default function AdditionalScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.screen}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityLabel="Indietro">
+          <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityLabel={t("additional.back")}>
             <Ionicons name="arrow-back" size={20} color="#E7EAF4" />
           </Pressable>
           <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>MODELLI SUL DISPOSITIVO</Text>
-            <Text style={styles.title}>Aggiuntive</Text>
+            <Text style={styles.eyebrow}>{t("additional.eyebrow")}</Text>
+            <Text style={styles.title}>{t("additional.title")}</Text>
           </View>
           <View style={styles.headerIcon}>
             <Ionicons name="download-outline" size={20} color="#C3C0FF" />
@@ -379,16 +374,16 @@ export default function AdditionalScreen() {
             <View style={styles.introIcon}>
               <Ionicons name="phone-portrait-outline" size={20} color="#55D6AC" />
             </View>
-            <Text style={styles.introTitle}>Scarica una volta, usa anche offline.</Text>
+            <Text style={styles.introTitle}>{t("additional.introTitle")}</Text>
             <Text style={styles.introText}>
-              Scegli una categoria per trovare modelli e varianti. I pesi si scaricano separatamente dall’APK, con verifica d’integrità, e restano nella memoria privata del telefono.
+              {t("additional.introText")}
             </Text>
           </View>
 
           {Platform.OS === "web" ? (
             <View style={styles.infoBanner}>
               <Ionicons name="information-circle-outline" size={17} color="#F2C875" />
-              <Text style={styles.infoText}>Download e gestione dei GGUF sono disponibili nell’app Android, non nella Preview Web.</Text>
+              <Text style={styles.infoText}>{t("additional.webOnly")}</Text>
             </View>
           ) : null}
 
@@ -397,7 +392,7 @@ export default function AdditionalScreen() {
           {checking ? (
             <View style={styles.checkingRow}>
               <ActivityIndicator color="#A6A5F4" />
-              <Text style={styles.checkingText}>Verifica dimensioni e integrità…</Text>
+              <Text style={styles.checkingText}>{t("additional.verifying")}</Text>
             </View>
           ) : null}
 
@@ -410,8 +405,8 @@ export default function AdditionalScreen() {
             >
               <View style={[styles.categoryIcon, styles.generatorCategoryIcon]}><Ionicons name="color-palette-outline" size={20} color="#FFD28B" /></View>
               <View style={styles.categoryCopy}>
-                <Text style={styles.categoryTitle}>Generatori AI</Text>
-                <Text style={styles.categoryDetail}>Generatore immagini · Generatore video</Text>
+                <Text style={styles.categoryTitle}>{t("additional.generators")}</Text>
+                <Text style={styles.categoryDetail}>{t("additional.generatorsDetail")}</Text>
               </View>
               <Ionicons name={activeCategory === "generators" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
             </Pressable>
@@ -426,7 +421,7 @@ export default function AdditionalScreen() {
             >
               <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="chatbubbles-outline" size={20} color="#A9E4FF" /></View>
               <View style={styles.categoryCopy}>
-                <Text style={styles.categoryTitle}>Assistenti AI</Text>
+                <Text style={styles.categoryTitle}>{t("additional.aiAssistants")}</Text>
                 <Text style={styles.categoryDetail}>Llama · Qwen · EuroLLM · GGUF personali</Text>
               </View>
               <Ionicons name={activeCategory === "assistants" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
@@ -440,7 +435,7 @@ export default function AdditionalScreen() {
             >
               <View style={[styles.categoryIcon, styles.orionortCategoryIcon]}><Ionicons name="planet-outline" size={20} color="#D0C9FF" /></View>
               <View style={styles.categoryCopy}>
-                <Text style={styles.categoryTitle}>Modelli ORIONORT</Text>
+                <Text style={styles.categoryTitle}>{t("additional.orionortModels")}</Text>
                 <Text style={styles.categoryDetail}>{t("orionort.lockedDetail")}</Text>
               </View>
               <Ionicons name={securityNoticeVisible ? "lock-closed" : "lock-closed-outline"} size={18} color="#F2C875" />
@@ -462,10 +457,10 @@ export default function AdditionalScreen() {
           {activeCategory ? (
             <View style={styles.categoryHeading}>
               <Text style={styles.categoryHeadingTitle}>
-                {activeCategory === "generators" ? "Generatori AI" : activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : activeAssistantFamily === "llama" ? "Llama" : "EuroLLM" : "Assistenti AI" : "Modelli ORIONORT"}
+                {activeCategory === "generators" ? t("additional.generators") : activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : activeAssistantFamily === "llama" ? "Llama" : "EuroLLM" : t("additional.aiAssistants") : t("additional.orionortModels")}
               </Text>
               <Text style={styles.categoryHeadingSubtitle}>
-                {activeCategory === "generators" ? "Strumenti di creazione immagini e video" : activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? "Scegli tra le varianti Qwen disponibili" : activeAssistantFamily === "llama" ? "Modello conversazionale di Meta" : activeAssistantFamily === "eurollm" ? "Modello linguistico europeo" : "Scegli una famiglia di assistenti" : "Modelli sviluppati nel progetto OrionORT"}
+                {activeCategory === "generators" ? t("additional.mediaTools") : activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : activeAssistantFamily === "eurollm" ? t("additional.euroSub") : t("additional.chooseFamily") : t("additional.orionortModels")}
               </Text>
             </View>
           ) : null}
@@ -495,18 +490,18 @@ export default function AdditionalScreen() {
               <View style={styles.generatorNoticeRow}>
                 <View style={styles.generatorNoticeIcon}><Ionicons name="images-outline" size={19} color="#FFD28B" /></View>
                 <View style={styles.categoryCopy}>
-                  <Text style={styles.categoryTitle}>Generatore immagini</Text>
-                  <Text style={styles.categoryDetail}>La pagina, i modelli e il runtime di generazione non sono presenti nel sorgente attualmente collegato.</Text>
+                  <Text style={styles.categoryTitle}>{t("additional.imageGen")}</Text>
+                  <Text style={styles.categoryDetail}>{t("additional.imageGenDetail")}</Text>
                 </View>
               </View>
               <View style={styles.generatorNoticeRow}>
                 <View style={styles.generatorNoticeIcon}><Ionicons name="videocam-outline" size={19} color="#FFD28B" /></View>
                 <View style={styles.categoryCopy}>
-                  <Text style={styles.categoryTitle}>Generatore video</Text>
-                  <Text style={styles.categoryDetail}>Non disponibile in questa versione del codice.</Text>
+                  <Text style={styles.categoryTitle}>{t("additional.videoGen")}</Text>
+                  <Text style={styles.categoryDetail}>{t("additional.videoGenDetail")}</Text>
                 </View>
               </View>
-              <Text style={styles.generatorNoticeText}>Queste schede sono informative: non avviano generazioni né download. Non ho trovato implementazioni recuperabili nelle revisioni Git disponibili.</Text>
+              <Text style={styles.generatorNoticeText}>{t("additional.generatorsNote")}</Text>
             </View>
           ) : null}
 
@@ -515,12 +510,12 @@ export default function AdditionalScreen() {
               onPress={() => router.push("/personal-assistants")}
               style={styles.personalCard}
               accessibilityRole="link"
-              accessibilityLabel="Apri Assistenti personali per importare un GGUF dal telefono"
+              accessibilityLabel={t("additional.personalLabel")}
             >
               <View style={styles.personalIcon}><Ionicons name="folder-open-outline" size={20} color="#D0CBFF" /></View>
               <View style={styles.personalCopy}>
-                <Text style={styles.personalTitle}>Assistenti personali</Text>
-                <Text style={styles.personalText}>Carica dal telefono e usa i tuoi modelli. Sono accettati solo file GGUF.</Text>
+                <Text style={styles.personalTitle}>{t("additional.personalAssistants")}</Text>
+                <Text style={styles.personalText}>{t("additional.personalText")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#A9A2E8" />
             </Pressable>
@@ -541,7 +536,7 @@ export default function AdditionalScreen() {
                   </View>
                   <View style={styles.modelCopy}>
                     <Text style={styles.modelTitle}>{model.label}</Text>
-                    <Text style={styles.modelDetail}>{model.detail}</Text>
+                    <Text style={styles.modelDetail}>{t(model.detailKey)}</Text>
                   </View>
                 </View>
                 <View style={styles.metadataRow}>
@@ -549,10 +544,10 @@ export default function AdditionalScreen() {
                   {isInstalled ? (
                     <View style={styles.installedPill}>
                       <View style={styles.installedDot} />
-                      <Text style={styles.installedText}>Installato · SHA-256 verificato</Text>
+                      <Text style={styles.installedText}>{t("additional.installedVerified")}</Text>
                     </View>
                   ) : (
-                    <Text style={styles.metadataText}>Richiede Internet per il primo download</Text>
+                    <Text style={styles.metadataText}>{t("additional.internetFirst")}</Text>
                   )}
                 </View>
 
@@ -564,8 +559,7 @@ export default function AdditionalScreen() {
                       color="#F2C875"
                     />
                     <Text style={styles.infoText}>
-                      Il file occupa circa {model.id === "eurollm-9b" ? "4,58" : "4,35"} GiB. L’esecuzione può richiedere molta memoria libera e risultare lenta: prestazioni e compatibilità non sono state testate sui telefoni. La chat dell’app è solo testuale.
-                    </Text>
+                      {t("additional.largeWarning", { size: model.id === "eurollm-9b" ? "4,58" : "4,35" })}</Text>
                   </View>
                 ) : null}
 
@@ -573,12 +567,7 @@ export default function AdditionalScreen() {
                   <View style={[styles.infoBanner, styles.largeModelWarning]}>
                     <Ionicons name="warning-outline" size={17} color="#F2C875" />
                     <Text style={styles.infoText}>
-                      Esperimento educativo, non assistente conversazionale
-                      instruction-tuned. Le generazioni possono essere
-                      incoerenti o ripetitive e non sono affidabili per fatti o
-                      decisioni importanti. L’esecuzione richiede memoria oltre
-                      ai 188 MiB del file; prestazioni e compatibilità non sono
-                      state provate su telefono.
+                      {t("additional.liteV2Warning")}
                     </Text>
                   </View>
                 ) : null}
@@ -587,7 +576,7 @@ export default function AdditionalScreen() {
                   <View style={[styles.infoBanner, styles.largeModelWarning]}>
                     <Ionicons name="warning-outline" size={17} color="#F2C875" />
                     <Text style={styles.infoText}>
-                      Prototipo SFT step 180: 3/6 gate interni superati nel runner PyTorch; i test semantici documentati su llama.cpp Q8_0 per identità e correzione del codice non hanno superato i controlli. Non è un agente generale né un interprete Python; non è validato per produzione e non ha accesso autonomo al web o a strumenti esterni. Verifica sempre ogni output, soprattutto il codice. Il GGUF FP16 è di circa 239 MB e richiede memoria aggiuntiva per runtime e contesto; prestazioni e compatibilità sui telefoni non sono state certificate.
+                      {t("additional.apexWarning")}
                     </Text>
                   </View>
                 ) : null}
@@ -600,8 +589,8 @@ export default function AdditionalScreen() {
                     <View style={styles.progressLabels}>
                       <Text style={styles.progressText}>
                         {progress
-                          ? `${formatModelSize(progress.bytesWritten)} di ${formatModelSize(model.bytes)}`
-                          : "Connessione…"}
+                          ? t("additional.ofTotal", { done: formatModelSize(progress.bytesWritten), total: formatModelSize(model.bytes) })
+                          : t("additional.connecting")}
                       </Text>
                       <Text style={styles.progressText}>{Math.round(percent)}%</Text>
                     </View>
@@ -616,7 +605,7 @@ export default function AdditionalScreen() {
                       accessibilityRole="button"
                     >
                       <Ionicons name="close-circle-outline" size={16} color="#FF9AA5" />
-                      <Text style={styles.cancelActionText}>Annulla download</Text>
+                      <Text style={styles.cancelActionText}>{t("additional.cancelDownload")}</Text>
                     </Pressable>
                   ) : isInstalled ? (
                     <>
@@ -627,9 +616,9 @@ export default function AdditionalScreen() {
                         accessibilityRole="button"
                       >
                         <Ionicons name={selectedModel === model.id ? "checkmark-circle" : "chatbubble-ellipses-outline"} size={16} color="#FFFFFF" />
-                        <Text style={styles.primaryActionText}>{selectedModel === model.id ? "In uso per la chat" : "Usa per la chat"}</Text>
+                        <Text style={styles.primaryActionText}>{selectedModel === model.id ? t("additional.inUse") : t("additional.useForChat")}</Text>
                       </Pressable>
-                      <Pressable onPress={() => requestRemoval(model.id)} style={styles.removeAction} accessibilityRole="button" accessibilityLabel={`Rimuovi ${model.label}`}>
+                      <Pressable onPress={() => requestRemoval(model.id)} style={styles.removeAction} accessibilityRole="button" accessibilityLabel={t("additional.removeLabel", { name: model.label })}>
                         <Ionicons name="trash-outline" size={17} color="#A8B1C1" />
                       </Pressable>
                     </>
@@ -641,7 +630,7 @@ export default function AdditionalScreen() {
                       accessibilityRole="button"
                     >
                       {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="download-outline" size={17} color="#FFFFFF" />}
-                      <Text style={styles.primaryActionText}>Scarica modello</Text>
+                      <Text style={styles.primaryActionText}>{t("additional.downloadModel")}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -651,7 +640,7 @@ export default function AdditionalScreen() {
 
           <View style={styles.privacyNote}>
             <Ionicons name="lock-closed-outline" size={14} color="#8D98AD" />
-            <Text style={styles.privacyText}>I modelli scaricati restano nella memoria privata dell’app e non vengono caricati dal telefono.</Text>
+            <Text style={styles.privacyText}>{t("additional.privacyNote")}</Text>
           </View>
         </ScrollView>
       </View>
