@@ -18,6 +18,18 @@ export interface GenerationParameters {
   maxTokens: number;
   temperature: number;
   topP: number;
+  topK?: number;
+  minP?: number;
+  /** Penalita' di ripetizione (llama.cpp: penalty_repeat). */
+  repeatPenalty?: number;
+  /** Quanti token recenti considerare per la penalita' (penalty_last_n). */
+  penaltyLastN?: number;
+  presencePenalty?: number;
+  frequencyPenalty?: number;
+  /** DRY: blocca le ripetizioni di sequenze gia' viste. */
+  dryMultiplier?: number;
+  /** Se true, i modelli con ragionamento NON devono pensare (niente <think>). */
+  disableThinking?: boolean;
 }
 
 export interface LocalModelOutput {

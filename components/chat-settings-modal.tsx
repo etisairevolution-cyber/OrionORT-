@@ -12,6 +12,7 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,6 +35,10 @@ import {
 import { getInstalledLocalModels } from "@/lib/model-download";
 import { useLanguage } from "@/lib/i18n";
 import { localizeErrorMessage } from "@/lib/localized-errors";
+import {
+  getMediaEngineUrl,
+  setMediaEngineUrl,
+} from "@/lib/media-engine";
 
 interface OpenSourceLicense {
   id: string;
@@ -236,6 +241,16 @@ export function ChatSettingsModal({
   const { t, locale } = useLanguage();
   const insets = useSafeAreaInsets();
   const [licenseExpanded, setLicenseExpanded] = useState(false);
+  const [mediaEngineUrl, setMediaEngineUrlState] = useState("");
+  useEffect(() => {
+    let active = true;
+    void getMediaEngineUrl().then((value) => {
+      if (active) setMediaEngineUrlState(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [visible]);
   const [activeDocument, setActiveDocument] = useState<LegalDocument | null>(
     null,
   );
@@ -543,6 +558,22 @@ export function ChatSettingsModal({
               </Pressable>
               {licenseExpanded && (
                 <View style={styles.licenseCard}>
+                  <Text style={styles.licenseTitle}>{t("settings.mediaEngineTitle")}</Text>
+                  <Text style={styles.licenseBody}>{t("settings.mediaEngineBody")}</Text>
+                  <TextInput
+                    value={mediaEngineUrl}
+                    onChangeText={(value) => {
+                      setMediaEngineUrlState(value);
+                      void setMediaEngineUrl(value).catch(() => undefined);
+                    }}
+                    placeholder="http://192.168.1.50:8188"
+                    placeholderTextColor="#6E778C"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
+                    style={styles.mediaEngineInput}
+                    accessibilityLabel={t("settings.mediaEngineTitle")}
+                  />
                   <Text style={styles.licenseBody}>{t("settings.licensesMovedBody")}</Text>
                   <Pressable
                     onPress={() => {
@@ -831,6 +862,7 @@ const styles = {
     borderColor: "#30334F",
     backgroundColor: "#17182B",
   },
+  mediaEngineInput: { backgroundColor: "#0D1524", borderWidth: 1, borderColor: "#2C3547", borderRadius: 12, color: "#E9ECF4", fontSize: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 10 },
   licenseBody: { color: "#ADB4C8", fontSize: 11, lineHeight: 17 },
   licenseBuiltWith: {
     color: "#E8ECF5",

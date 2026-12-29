@@ -9,9 +9,20 @@ export interface AppRelease {
   highlightKeys: readonly string[];
 }
 
-export const APP_VERSION = "1.0.11";
+export const APP_VERSION = "1.0.12";
 
 export const APP_RELEASES: readonly AppRelease[] = [
+  {
+    version: "1.0.12",
+    dateKey: "announce112.date",
+    headlineKey: "announce112.headline",
+    highlightKeys: [
+      "announce112.h1",
+      "announce112.h2",
+      "announce112.h3",
+      "announce112.h4",
+    ],
+  },
   {
     version: "1.0.11",
     dateKey: "announce111.date",

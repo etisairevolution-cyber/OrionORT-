@@ -45,10 +45,16 @@ import {
   MEDIA_PACKAGES,
   VIDEO_FORMATS,
   VIDEO_FORMAT_SIZES,
+  getPackageTotalBytes,
   type MediaFormat,
   type MediaPackageId,
 } from "@/lib/media-packages";
-import { getReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
+import {
+  downloadMediaPackage,
+  isMediaPackageInstalled,
+} from "@/lib/media-download";
+import { generateWithMediaEngine, getMediaEngineUrl } from "@/lib/media-engine";
+import { getUserReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
 import { isNotInstalledError, localizeSentinel } from "@/lib/localized-errors";
 import { deleteChatBackgroundImage } from "@/lib/chat-backgrounds";
 import {
@@ -72,8 +78,11 @@ import {
 import {
   CHAT_RUNTIME_SETTINGS,
   CONTEXT_SAFETY_MARGIN,
+  MAX_REPLY_TOKENS,
   MINIMUM_REPLY_TOKENS,
 } from "@/lib/chat-settings";
+import { truncateRepetitiveLoops } from "@/lib/chat-reasoning";
+import { notifyGenerationFinished } from "@/lib/generation-notifications";
 import {
   DEFAULT_LOCAL_MODEL_ID,
   getLocalModelOption,
@@ -162,6 +171,7 @@ export default function HomeScreen() {
   const changeModelRef = useRef<(modelId: LocalModelId) => void>(() => undefined);
   const reloadModelRef = useRef<() => void>(() => undefined);
   const selectedModelRef = useRef<LocalModelId>(DEFAULT_LOCAL_MODEL_ID);
+  const activePersonalIdRef = useRef<string | null>(null);
   const messagesRef = useRef<ChatMessage[]>([]);
   const conversationsRef = useRef<ChatConversation[]>([]);
   const activeConversationIdRef = useRef("");
@@ -207,6 +217,10 @@ export default function HomeScreen() {
   const [mediaFormat, setMediaFormat] = useState<MediaFormat>("16:9");
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaPackageOpen, setMediaPackageOpen] = useState<MediaPackageId | null>(null);
+  const [mediaDownload, setMediaDownload] = useState<Record<MediaPackageId, { busy: boolean; percent: number | null; installed: boolean; error: string }>>({
+    image: { busy: false, percent: null, installed: false, error: "" },
+    video: { busy: false, percent: null, installed: false, error: "" },
+  });
   const [voiceFeedback, setVoiceFeedback] = useState<{
     message: string;
     error: boolean;
@@ -715,6 +729,21 @@ export default function HomeScreen() {
             changeModelRef.current(savedModel);
             return;
           }
+          if (savedModel === "personal") {
+            const { getActivePersonalAssistant } = await import(
+              "@/lib/personal-assistants"
+            );
+            const activeNow = await getActivePersonalAssistant();
+            if (!active) return;
+            if (
+              activeNow &&
+              activePersonalIdRef.current !== activeNow.id
+            ) {
+              activePersonalIdRef.current = activeNow.id;
+              reloadModelRef.current();
+              return;
+            }
+          }
           const installedUri = await getVerifiedLocalModelUri(savedModel);
           if (!active) return;
           if (!installedUri && modelStatus !== "error") {
@@ -844,7 +873,7 @@ export default function HomeScreen() {
               selectedModelId === "orionort-lite-v2"
             ? ORIONORT_LITE_SYSTEM_PROMPT
             : SYSTEM_PROMPT;
-      const replyLanguageInstruction = getReplyLanguageInstruction(locale);
+      const replyLanguageInstruction = getUserReplyLanguageInstruction(content, locale);
       const systemPromptWithLanguage = `${selectedSystemPromptBase}\n\n${replyLanguageInstruction}`;
       const selectedSystemPrompt = memoryContext
         ? `${systemPromptWithLanguage}\n\n${memoryContext}`
@@ -901,9 +930,19 @@ export default function HomeScreen() {
       const response = await session.complete(
         builtContext.messages,
         {
-          maxTokens: -1,
+          maxTokens: Math.min(
+            MAX_REPLY_TOKENS,
+            Math.max(MINIMUM_REPLY_TOKENS, builtContext.maxOutputTokens),
+          ),
           temperature: CHAT_RUNTIME_SETTINGS.temperature,
           topP: CHAT_RUNTIME_SETTINGS.topP,
+          topK: CHAT_RUNTIME_SETTINGS.topK,
+          minP: CHAT_RUNTIME_SETTINGS.minP,
+          repeatPenalty: CHAT_RUNTIME_SETTINGS.repeatPenalty,
+          penaltyLastN: CHAT_RUNTIME_SETTINGS.penaltyLastN,
+          presencePenalty: CHAT_RUNTIME_SETTINGS.presencePenalty,
+          frequencyPenalty: CHAT_RUNTIME_SETTINGS.frequencyPenalty,
+          dryMultiplier: CHAT_RUNTIME_SETTINGS.dryMultiplier,
         },
         (output) => {
           streamedText = output.content;
@@ -922,9 +961,10 @@ export default function HomeScreen() {
       );
       const reasoningContent =
         response.reasoningContent?.trim() || streamedReasoning.trim();
-      const generatedText =
+      const generatedText = truncateRepetitiveLoops(
         response.content.trim() ||
-        (reasoningContent ? "" : streamedText.trim());
+          (reasoningContent ? "" : streamedText.trim()),
+      );
       const finalText = webResults?.length
         ? appendWebSources(
             generatedText || t("chat.noResponse"),
@@ -941,6 +981,12 @@ export default function HomeScreen() {
           : message,
       );
       replaceMessages(next);
+      if (AppState.currentState !== "active") {
+        void notifyGenerationFinished(
+          t("chat.generationDoneTitle"),
+          t("chat.generationDoneBody"),
+        );
+      }
     } catch (error) {
       const rawErr = errorMessage(error); const message = t("chat.cannotComplete", { error: rawErr === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : rawErr });
       const next = messagesRef.current.map((item) =>
@@ -983,6 +1029,49 @@ export default function HomeScreen() {
     }
   };
 
+  useEffect(() => {
+    if (!plusMenuVisible) return;
+    setMediaDownload((current) => {
+      const next = { ...current };
+      (["image", "video"] as const).forEach((kind) => {
+        if (!next[kind].busy) {
+          next[kind] = {
+            ...next[kind],
+            installed: isMediaPackageInstalled(kind, MEDIA_PACKAGES[kind]),
+          };
+        }
+      });
+      return next;
+    });
+  }, [plusMenuVisible]);
+
+  const startMediaPackageDownload = async (kind: MediaPackageId) => {
+    const state = mediaDownload[kind];
+    if (state.busy || state.installed) return;
+    setMediaDownload((current) => ({
+      ...current,
+      [kind]: { ...current[kind], busy: true, percent: 0, error: "" },
+    }));
+    try {
+      await downloadMediaPackage(kind, MEDIA_PACKAGES[kind], (progress) => {
+        setMediaDownload((current) => ({
+          ...current,
+          [kind]: { ...current[kind], busy: true, percent: progress.percent },
+        }));
+      });
+      setMediaDownload((current) => ({
+        ...current,
+        [kind]: { busy: false, percent: 100, installed: true, error: "" },
+      }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "MEDIA_DOWNLOAD_ERROR";
+      setMediaDownload((current) => ({
+        ...current,
+        [kind]: { busy: false, percent: null, installed: false, error: message },
+      }));
+    }
+  };
+
   const sendMediaPrompt = async () => {
     const content = inputValue.trim();
     if (!content || !mediaMode || mediaBusy || isGenerating || voiceBusy) return;
@@ -1002,9 +1091,39 @@ export default function HomeScreen() {
     const withPending = [...withUser, pendingMessage];
     messagesRef.current = withPending;
     setMessages(withPending);
-    // ComfyUI e' un motore per PC/server: finche' il pacchetto non e'
-    // collegato a un motore esterno, la richiesta resta predisposta e
-    // viene segnalata in chat senza inventare una generazione riuscita.
+    // Generazione vera tramite il motore ComfyUI esterno, se l'utente
+    // ha impostato il suo indirizzo (Impostazioni chat). Senza motore
+    // la richiesta resta predisposta e viene segnalata onestamente:
+    // nessuna generazione inventata.
+    const engineUrl = await getMediaEngineUrl().catch(() => "");
+    if (engineUrl) {
+      try {
+        const fileUrl = await generateWithMediaEngine({
+          kind,
+          prompt: content,
+          format: kind === "video" ? format : undefined,
+        });
+        const doneWithFile = {
+          ...pendingMessage,
+          content: `${kind === "image" ? t("media.imageDone") : t("media.videoDone")}\n${fileUrl}`,
+        };
+        const completedWithFile = withPending.map((m) =>
+          m.id === pendingMessage.id ? doneWithFile : m,
+        );
+        messagesRef.current = completedWithFile;
+        setMessages(completedWithFile);
+        if (AppState.currentState !== "active") {
+          void notifyGenerationFinished(
+            t("chat.generationDoneTitle"),
+            t("chat.generationDoneBody"),
+          );
+        }
+        setMediaBusy(false);
+        return;
+      } catch {
+        // Motore non raggiungibile: si ricade nel messaggio predisposto.
+      }
+    }
     await new Promise((resolve) => setTimeout(resolve, 1200));
     const doneMessage = {
       ...pendingMessage,
@@ -1405,7 +1524,30 @@ export default function HomeScreen() {
                           </Text>
                         </View>
                       ))}
-                      <Text style={styles.plusPackageNote}>{t(pkg.readyNoteKey)}</Text>
+                      <Text style={styles.plusPackageNote}>{t(pkg.readyNoteKey, { size: `${Math.round(getPackageTotalBytes(pkg) / 1_000_000)} MB` })}</Text>
+                      <Pressable
+                        onPress={() => void startMediaPackageDownload(kind)}
+                        disabled={mediaDownload[kind].busy || mediaDownload[kind].installed}
+                        style={styles.plusPackageDownloadButton}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: mediaDownload[kind].busy || mediaDownload[kind].installed }}
+                      >
+                        {mediaDownload[kind].busy ? (
+                          <ActivityIndicator size="small" color="#0B1020" />
+                        ) : (
+                          <Ionicons name={mediaDownload[kind].installed ? "checkmark-circle" : "download-outline"} size={15} color="#0B1020" />
+                        )}
+                        <Text style={styles.plusPackageDownloadText}>
+                          {mediaDownload[kind].installed
+                            ? t("media.packageInstalled")
+                            : mediaDownload[kind].busy
+                              ? t("media.packageDownloading", { percent: mediaDownload[kind].percent !== null ? Math.round(mediaDownload[kind].percent) : 0 })
+                              : t("media.downloadPackage")}
+                        </Text>
+                      </Pressable>
+                      {mediaDownload[kind].error ? (
+                        <Text style={styles.plusPackageNote}>{t("media.packageDownloadError")}</Text>
+                      ) : null}
                       <Text style={styles.plusPackageNote}>{t(pkg.engineNoteKey)}</Text>
                     </View>
                   ) : null}
@@ -1895,6 +2037,8 @@ const styles = {
   plusMenuRowDetail: { color: "#8792A7", fontSize: 10, marginTop: 2, lineHeight: 14 },
   plusPackageBox: { borderRadius: 14, borderWidth: 1, borderColor: "#2C2A4A", backgroundColor: "#100E20", padding: 10, gap: 7 },
   plusPackageToggle: { flexDirection: "row" as const, alignItems: "center" as const, gap: 7, paddingVertical: 3 },
+  plusPackageDownloadButton: { flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "center" as const, gap: 8, backgroundColor: "#C7C0FF", borderRadius: 99, paddingVertical: 10, paddingHorizontal: 12, marginTop: 4 },
+  plusPackageDownloadText: { color: "#151728", fontSize: 12, fontWeight: "800" as const },
   plusPackageToggleText: { flex: 1, color: "#A6A5F4", fontSize: 11, fontWeight: "700" as const },
   plusPackageDetail: { gap: 5, paddingTop: 2 },
   plusPackageTitle: { color: "#E9ECF4", fontSize: 11, fontWeight: "800" as const },

@@ -1,7 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
 
-import { hasGgufMagic, normalizeGgufFileName } from "./gguf-format";
+import {
+  decodeBase64,
+  hasGgufMagicBytes,
+  normalizeGgufFileName,
+} from "./gguf-format";
 
 export interface PersonalAssistant {
   id: string;
@@ -93,17 +97,21 @@ export async function importPersonalAssistant(
   }
   if (!sourceUri) throw new Error("LOCAL_ERROR:fileInaccessible");
 
-  let header: string;
+  // Il controllo magic va fatto sui byte grezzi: leggere un GGUF da
+  // parecchi GB come stringa UTF-8 poteva bloccare/crashare l'app
+  // (bug segnalato: importazione che chiudeva l'app di colpo).
+  let headerBytes: Uint8Array;
   try {
-    header = await FileSystem.readAsStringAsync(sourceUri, {
-      encoding: "utf8",
+    const headerBase64 = await FileSystem.readAsStringAsync(sourceUri, {
+      encoding: FileSystem.EncodingType.Base64,
       position: 0,
       length: 4,
     });
+    headerBytes = decodeBase64(headerBase64);
   } catch {
     throw new Error("LOCAL_ERROR:fileUnreadable");
   }
-  if (!hasGgufMagic(header)) {
+  if (!hasGgufMagicBytes(headerBytes)) {
     throw new Error("LOCAL_ERROR:notGguf");
   }
   const storedFileName = normalizeGgufFileName(originalFileName);

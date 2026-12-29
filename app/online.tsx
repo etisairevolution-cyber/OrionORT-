@@ -32,7 +32,7 @@ import {
   type APIProvider,
   type OnlineChatMessage,
 } from "@/lib/online-api";
-import { getReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
+import { getUserReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
 import {
   AI_MEMORY_STORAGE_KEY,
   CHAT_HISTORY_STORAGE_KEY,
@@ -280,7 +280,7 @@ export default function OnlineModeScreen() {
       // Memoria API (se attiva): identità/personalità/note a ogni messaggio;
       // vecchie chat locali solo su richiamo esplicito dell'utente.
       const memoryContext = buildAIMemoryContext(memoryForRequest, content, localConversations, "", "api");
-      const promptWithLanguage = `${memoryContext}\n\n${getReplyLanguageInstruction(locale)}`;
+      const promptWithLanguage = `${memoryContext}\n\n${getUserReplyLanguageInstruction(content, locale)}`;
       const answer = await generateOnlineReply(activeConnection, history, promptWithLanguage);
       const assistantMessage: ChatMessage = { id: idFor("assistant"), role: "assistant", content: answer };
       const completed = [...nextMessages, assistantMessage];

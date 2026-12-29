@@ -120,14 +120,32 @@ export async function loadLocalModel(
           : {
               messages: messages as Array<{ role: string; content: string }>,
             };
+      const isReasoningModel =
+        modelId === "qwen35-9b" ||
+        modelId === "orionort-nova" ||
+        modelId === "personal";
       const result = await context.completion(
         {
           ...completionInput,
-          n_predict: parameters.maxTokens,
+          // Mai illimitato in chat: un tetto reale ferma i loop infiniti
+          // dei modelli con ragionamento (bug "ciao" che non finisce mai).
+          n_predict:
+            parameters.maxTokens > 0
+              ? parameters.maxTokens
+              : 1024,
           temperature: parameters.temperature,
           top_p: parameters.topP,
-          ...(modelId === "qwen35-9b"
-            ? { enable_thinking: true, reasoning_format: "auto" as const }
+          top_k: parameters.topK ?? 40,
+          min_p: parameters.minP ?? 0.05,
+          penalty_last_n: parameters.penaltyLastN ?? 256,
+          penalty_repeat: parameters.repeatPenalty ?? 1.12,
+          penalty_freq: parameters.frequencyPenalty ?? 0.05,
+          penalty_present: parameters.presencePenalty ?? 0.05,
+          dry_multiplier: parameters.dryMultiplier ?? 0.8,
+          ...(isReasoningModel
+            ? parameters.disableThinking
+              ? { enable_thinking: false, reasoning_format: "none" as const }
+              : { enable_thinking: true, reasoning_format: "auto" as const }
             : {}),
           stop:
             modelId === "orionort-apex"

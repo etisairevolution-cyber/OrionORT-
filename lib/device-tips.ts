@@ -98,3 +98,28 @@ export function evaluateModelCompatibility(
   reasons.push("tips.reasonOk");
   return { level: "ok", heatWarning: false, reasonKeys: reasons };
 }
+
+/**
+ * Stima prudente della RAM totale dal nome/modello del dispositivo,
+ * quando Android non espone il valore (nessun permesso speciale:
+ * expo-constants legge solo informazioni pubbliche del telefono).
+ * Restituisce 0 se il modello non e' riconosciuto: in quel caso la UI
+ * mostra "non rilevata" e il verdetto usa solo spazio e dimensione.
+ */
+export function estimateRamFromDeviceName(deviceName: string | null): number {
+  if (!deviceName) return 0;
+  const name = deviceName.toLowerCase();
+  const GB = 1024 * 1024 * 1024;
+  const table: Array<[string[], number]> = [
+    [["iphone 15 pro max", "iphone 14 pro max", "galaxy s24 ultra", "galaxy s23 ultra", "pixel 8 pro", "pixel 9 pro"], 12 * GB],
+    [["iphone 15 pro", "iphone 14 pro", "galaxy s24", "galaxy s23", "pixel 8", "pixel 9", "oneplus 12"], 8 * GB],
+    [["iphone 13", "iphone 12", "galaxy s22", "galaxy a54", "galaxy a55", "pixel 7", "pixel 6a"], 8 * GB],
+    [["galaxy a34", "galaxy a33", "redmi note 13", "redmi note 12", "poco x6", "moto g84"], 8 * GB],
+    [["galaxy a14", "galaxy a24", "redmi 13", "redmi 12", "poco m6", "moto g14"], 4 * GB],
+    [["galaxy a04", "galaxy a03", "redmi 10a", "moto e13"], 3 * GB],
+  ];
+  for (const [needles, bytes] of table) {
+    if (needles.some((needle) => name.includes(needle))) return bytes;
+  }
+  return 0;
+}

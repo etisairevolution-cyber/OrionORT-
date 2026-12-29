@@ -30,3 +30,48 @@ export function splitThinkingContent(text: string): SplitThinkingContent {
     ...(reasoningContent ? { reasoningContent } : {}),
   };
 }
+
+/**
+ * Taglia i loop di ripetizione: se la stessa frase/paragrafo si ripete
+ * molte volte di seguito (modelli con ragionamento bloccati), tiene solo
+ * le prime occorrenze e tronca il resto. Usato sia in streaming finale
+ * sia come rete di sicurezza sul testo completo.
+ */
+export function truncateRepetitiveLoops(text: string): string {
+  if (!text) return text;
+  const paragraphs = text.split(/\n{2,}/);
+  const seen = new Map<string, number>();
+  const kept: string[] = [];
+  for (const paragraph of paragraphs) {
+    const key = paragraph.trim().toLowerCase().replace(/\s+/g, " ");
+    if (key.length >= 12) {
+      const count = (seen.get(key) ?? 0) + 1;
+      seen.set(key, count);
+      if (count > 2) break;
+    }
+    kept.push(paragraph);
+  }
+  let result = kept.join("\n\n");
+  // Loop di frasi corte sulla stessa riga (es. "ciao ciao ciao ...").
+  const lines = result.split("\n");
+  const lineSeen = new Map<string, number>();
+  const keptLines: string[] = [];
+  for (const line of lines) {
+    const key = line.trim().toLowerCase().replace(/\s+/g, " ");
+    if (key.length >= 8) {
+      const count = (lineSeen.get(key) ?? 0) + 1;
+      lineSeen.set(key, count);
+      if (count > 3) break;
+    }
+    keptLines.push(line);
+  }
+  result = keptLines.join("\n");
+  return result.trim() ? result : text;
+}
+
+/** True se il blocco ragionamento e' rimasto aperto a lungo senza risposta. */
+export function hasUnclosedThinking(text: string): boolean {
+  const open = (text.match(/<think/gi) ?? []).length;
+  const close = (text.match(/<\/think/gi) ?? []).length;
+  return open > close;
+}

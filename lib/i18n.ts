@@ -114,6 +114,58 @@ export function getReplyLanguageInstruction(locale: AppLocaleCode): string {
   return `Reply in ${promptName}, unless the user explicitly asks for another language.`;
 }
 
+const SCRIPT_RANGES: Array<{ code: AppLocaleCode; pattern: RegExp }> = [
+  { code: "zh", pattern: /[\u4e00-\u9fff]/ },
+  { code: "ja", pattern: /[\u3040-\u30ff]/ },
+  { code: "ko", pattern: /[\uac00-\ud7af]/ },
+  { code: "ar", pattern: /[\u0600-\u06ff]/ },
+  { code: "hi", pattern: /[\u0900-\u097f]/ },
+  { code: "bn", pattern: /[\u0980-\u09ff]/ },
+  { code: "ta", pattern: /[\u0b80-\u0bff]/ },
+  { code: "th", pattern: /[\u0e00-\u0e7f]/ },
+  { code: "ru", pattern: /[\u0400-\u04ff]/ },
+];
+
+/**
+ * Lingua in cui il modello deve rispondere: quella dell'ULTIMO messaggio
+ * dell'utente (bug segnalato: utente in italiano con app in inglese
+ * mandava in confusione i modelli con ragionamento). Se il testo e'
+ * troppo corto o ambiguo, si ricade sulla lingua dell'app.
+ */
+export function detectUserLanguageCode(
+  text: string,
+  fallback: AppLocaleCode,
+): AppLocaleCode {
+  const sample = (text ?? "").trim();
+  if (sample.length < 4) return fallback;
+  for (const { code, pattern } of SCRIPT_RANGES) {
+    if (pattern.test(sample)) return code;
+  }
+  const lower = sample.toLowerCase();
+  const wordHits = (words: string[]): number =>
+    words.reduce((total, word) => total + (new RegExp(`\\b${word}\\b`).test(lower) ? 1 : 0), 0);
+  const scores: Array<[AppLocaleCode, number]> = [
+    ["it", wordHits(["il","lo","la","gli","le","di","che","come","cosa","ciao","grazie","perché","sono","ho","sei","una","uno","non","anche","questo","questa"])],
+    ["en", wordHits(["the","is","are","what","how","hello","thanks","please","you","this","that","with","from","have","can"])],
+    ["es", wordHits(["hola","gracias","cómo","que","los","las","una","por","para","esto","está","quiero"])],
+    ["fr", wordHits(["bonjour","merci","comment","les","des","une","pour","avec","vous","est","je"])],
+    ["de", wordHits(["hallo","danke","wie","die","das","und","ich","ist","für","mit","ein","eine"])],
+    ["pt", wordHits(["olá","obrigado","obrigada","como","o","a","os","as","para","com","isso","você"])],
+  ];
+  scores.sort((a, b) => b[1] - a[1]);
+  const [bestCode, bestScore] = scores[0];
+  return bestScore >= 2 ? bestCode : fallback;
+}
+
+export function getUserReplyLanguageInstruction(
+  userText: string,
+  appLocale: AppLocaleCode,
+): string {
+  const code = detectUserLanguageCode(userText, appLocale);
+  const { promptName } = getAppLocale(code);
+  return `IMPORTANT LANGUAGE RULE: Reply ONLY in ${promptName}. The user's latest message is written in ${promptName}; ignore the interface language. Do not mix languages.`;
+}
+
 interface LanguageContextValue {
   locale: AppLocaleCode;
   appLocale: AppLocale;

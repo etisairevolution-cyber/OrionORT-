@@ -13,6 +13,7 @@ import {
   type DeviceInfo,
 } from "@/lib/device-tips";
 import { useLanguage } from "@/lib/i18n";
+import { estimateRamFromDeviceName } from "@/lib/device-tips";
 
 interface PickedModel {
   name: string;
@@ -30,10 +31,13 @@ async function readDeviceInfo(): Promise<DeviceInfo> {
     freeBytes = null;
   }
   const nav = typeof navigator !== "undefined" ? (navigator as { deviceMemory?: number }) : undefined;
-  const totalRamBytes =
+  let totalRamBytes =
     typeof nav?.deviceMemory === "number" && nav.deviceMemory > 0
       ? nav.deviceMemory * 1024 * 1024 * 1024
       : 0;
+  if (!totalRamBytes) {
+    totalRamBytes = estimateRamFromDeviceName(Constants.deviceName ?? Constants.modelName ?? null);
+  }
   const hardwareConcurrency =
     typeof navigator !== "undefined" ? navigator.hardwareConcurrency ?? 0 : 0;
   return {

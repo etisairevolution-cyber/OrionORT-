@@ -81,7 +81,9 @@ export default function PersonalAssistantsScreen() {
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: "*/*",
-        copyToCacheDirectory: true,
+        // false: niente copia in cache (un GGUF da 5 GB non deve
+        // essere duplicato); l'assistente si collega al file originale.
+        copyToCacheDirectory: false,
         multiple: false,
       });
       if (result.canceled || !result.assets?.[0]) return;

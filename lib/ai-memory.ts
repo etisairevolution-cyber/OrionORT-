@@ -333,8 +333,15 @@ export function buildAIMemoryContext(
     );
   }
   if (state.userMemory.length) {
+    // Note compatte: solo le piu' recenti, troncate. La memoria viene
+    // aggiunta a ogni messaggio: deve restare leggera per non confondere
+    // i modelli piccoli/con ragionamento (bug crash + loop).
+    const compactNotes = state.userMemory
+      .slice(-8)
+      .map((item) => item.text.slice(0, 160))
+      .join("; ");
     sections.push(
-      `Note e preferenze dell’utente (scritte da lui, non modificarle): ${state.userMemory.map((item) => item.text).join("; ")}`,
+      `Note e preferenze dell’utente (scritte da lui, non modificarle): ${compactNotes}`,
     );
   }
 

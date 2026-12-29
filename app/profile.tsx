@@ -1,62 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import {
-  APP_RELEASES,
-  APP_VERSION,
-  type AppRelease,
-} from "@/lib/app-releases";
+import { APP_VERSION } from "@/lib/app-releases";
 import { cleanupStaleModelPartials } from "@/lib/model-download";
 import { useLanguage } from "@/lib/i18n";
-
-function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
-  const { t } = useLanguage();
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <View style={styles.announcementCard}>
-      <Pressable
-        onPress={() => setExpanded((value) => !value)}
-        style={styles.announcementHeader}
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        accessibilityLabel={`${t("profile.announceLabel")} ${release.version}: ${expanded ? t("profile.hideDetails") : t("profile.showDetails")}`}
-      >
-        <View style={styles.announcementIcon}>
-          <Ionicons name="megaphone-outline" size={17} color="#C3C0FF" />
-        </View>
-        <View style={styles.announcementCopy}>
-          <Text style={styles.announcementVersion}>
-            {t("profile.versionLabel")} {release.version}
-            {release.version === APP_VERSION ? ` · ${t("profile.current")}` : ""}
-          </Text>
-          <Text style={styles.announcementHeadline} numberOfLines={expanded ? undefined : 2}>
-            {t(release.headlineKey)}
-          </Text>
-        </View>
-        <Ionicons
-          name={expanded ? "chevron-down" : "chevron-forward"}
-          size={18}
-          color="#A6A5F4"
-        />
-      </Pressable>
-      {expanded ? (
-        <View style={styles.announcementBody}>
-          <Text style={styles.announcementDate}>{t(release.dateKey)}</Text>
-          {release.highlightKeys.map((itemKey) => (
-            <View key={itemKey} style={styles.announcementBullet}>
-              <Ionicons name="checkmark-circle" size={15} color="#55D6AC" />
-              <Text style={styles.announcementBulletText}>{t(itemKey)}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
-}
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -96,13 +45,13 @@ export default function ProfileScreen() {
 <Text style={styles.accountFootnote}>{t("profile.accountFootnote")}</Text>
           </View>
 
-          <Text style={styles.sectionLabel}>{t("profile.announcements")}</Text>
-<Text style={styles.announcementsIntro}>{t("profile.announcementsIntro")}</Text>
-          {APP_RELEASES.map((release) => (
-            <ReleaseAnnouncementCard key={release.version} release={release} />
-          ))}
-
           <Text style={styles.sectionLabel}>{t("profile.privacyMemory")}</Text>
+          <Pressable onPress={() => router.push("/announcements")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Ionicons name="megaphone-outline" size={18} color="#C3C0FF" /></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.announcements")}</Text><Text style={styles.linkSubtitle}>{t("announcements.subtitle")}</Text></View>
+            <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+          </Pressable>
+
           <Pressable onPress={() => router.push("/ai-memory")} style={styles.linkCard}>
             <View style={styles.linkIcon}><Ionicons name="bulb-outline" size={18} color="#C3C0FF" /></View>
             <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.aiMemory")}</Text><Text style={styles.linkSubtitle}>{t("profile.aiMemorySub")}</Text></View>
@@ -184,17 +133,6 @@ const styles = {
   signedInText: { color: "#8DE0C2", fontSize: 9, fontWeight: "700" as const },
   accountFootnote: { color: "#9BA6B8", fontSize: 11, lineHeight: 17, marginTop: 13 },
   sectionLabel: { color: "#7F8BA0", fontSize: 9, fontWeight: "700" as const, letterSpacing: 1.4, marginTop: 8 },
-  announcementsIntro: { color: "#8792A7", fontSize: 11, lineHeight: 16, marginTop: -4 },
-  announcementCard: { borderRadius: 16, borderWidth: 1, borderColor: "#393653", backgroundColor: "#17162A", overflow: "hidden" as const },
-  announcementHeader: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10, padding: 13 },
-  announcementIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#292545", alignItems: "center" as const, justifyContent: "center" as const },
-  announcementCopy: { flex: 1 },
-  announcementVersion: { color: "#D6D2FF", fontSize: 10, fontWeight: "800" as const, letterSpacing: 0.6 },
-  announcementHeadline: { color: "#E9ECF4", fontSize: 12, lineHeight: 17, marginTop: 3 },
-  announcementBody: { gap: 8, paddingHorizontal: 13, paddingBottom: 13 },
-  announcementDate: { color: "#8792A7", fontSize: 9, fontWeight: "700" as const, letterSpacing: 0.8 },
-  announcementBullet: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8 },
-  announcementBulletText: { flex: 1, color: "#C1C5D5", fontSize: 11, lineHeight: 16 },
   linkCard: { minHeight: 62, flexDirection: "row" as const, alignItems: "center" as const, gap: 10, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 15, borderWidth: 1, borderColor: "#2C3547", backgroundColor: "#111A29" },
   linkIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#1B2637", alignItems: "center" as const, justifyContent: "center" as const },
   linkCopy: { flex: 1 },
