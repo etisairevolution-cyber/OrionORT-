@@ -41,15 +41,15 @@ import {
   prepareBackgroundCompression,
 } from "@/lib/chat-context";
 import { getChatBottomScrollOffset, isNearChatBottom } from "@/lib/chat-scroll";
+import {
+  MEDIA_PACKAGES,
+  VIDEO_FORMATS,
+  VIDEO_FORMAT_SIZES,
+  type MediaFormat,
+  type MediaPackageId,
+} from "@/lib/media-packages";
 import { getReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
 import { isNotInstalledError, localizeSentinel } from "@/lib/localized-errors";
-import {
-  CREDITS_STORAGE_KEY,
-  estimateCreditCost,
-  restoreCreditUsage,
-  spendCredits,
-  type CreditUsageState,
-} from "@/lib/credits";
 import { deleteChatBackgroundImage } from "@/lib/chat-backgrounds";
 import {
   AI_MEMORY_STORAGE_KEY,
@@ -153,8 +153,6 @@ async function persistChatSnapshot(
 export default function HomeScreen() {
   const refreshAuth = useCallback(async () => undefined, []);
   const { t, locale } = useLanguage();
-  const [creditUsage, setCreditUsage] = useState<CreditUsageState>(() => restoreCreditUsage(null));
-  const creditUsageRef = useRef<CreditUsageState>(creditUsage);
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<FlatList<ChatMessage> | null>(null);
   const autoScrollEnabledRef = useRef(true);
@@ -204,6 +202,11 @@ export default function HomeScreen() {
   const [webSearchVisible, setWebSearchVisible] = useState(false);
   const [webSearchBusy, setWebSearchBusy] = useState(false);
   const [webSearchError, setWebSearchError] = useState("");
+  const [plusMenuVisible, setPlusMenuVisible] = useState(false);
+  const [mediaMode, setMediaMode] = useState<MediaPackageId | null>(null);
+  const [mediaFormat, setMediaFormat] = useState<MediaFormat>("16:9");
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaPackageOpen, setMediaPackageOpen] = useState<MediaPackageId | null>(null);
   const [voiceFeedback, setVoiceFeedback] = useState<{
     message: string;
     error: boolean;
@@ -216,19 +219,15 @@ export default function HomeScreen() {
 
     const boot = async () => {
       try {
-        const [savedChatState, legacyHistory, savedAppearance, savedModelId, savedCredits] =
+        const [savedChatState, legacyHistory, savedAppearance, savedModelId] =
           await Promise.all([
             AsyncStorage.getItem(CHAT_HISTORY_KEY),
             AsyncStorage.getItem(LEGACY_HISTORY_KEY),
             AsyncStorage.getItem(CHAT_APPEARANCE_STORAGE_KEY).catch(() => null),
             AsyncStorage.getItem(MODEL_SELECTION_STORAGE_KEY).catch(() => null),
-            AsyncStorage.getItem(CREDITS_STORAGE_KEY).catch(() => null),
           ]);
         if (cancelled) return;
 
-        const restoredCredits = restoreCreditUsage(savedCredits);
-        creditUsageRef.current = restoredCredits;
-        setCreditUsage(restoredCredits);
 
         const restoredAppearance = restoreChatAppearance(savedAppearance);
         appearanceRef.current = restoredAppearance;
@@ -942,12 +941,6 @@ export default function HomeScreen() {
           : message,
       );
       replaceMessages(next);
-      // Credito intelligente: scala il costo stimato (richiesta + risposta).
-      const creditCost = estimateCreditCost({ userText: content, assistantText: finalText, channel: "local" });
-      const nextCreditUsage = spendCredits(creditUsageRef.current, creditCost);
-      creditUsageRef.current = nextCreditUsage;
-      setCreditUsage(nextCreditUsage);
-      void AsyncStorage.setItem(CREDITS_STORAGE_KEY, JSON.stringify(nextCreditUsage)).catch(() => undefined);
     } catch (error) {
       const rawErr = errorMessage(error); const message = t("chat.cannotComplete", { error: rawErr === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : rawErr });
       const next = messagesRef.current.map((item) =>
@@ -988,6 +981,42 @@ export default function HomeScreen() {
     } finally {
       setWebSearchBusy(false);
     }
+  };
+
+  const sendMediaPrompt = async () => {
+    const content = inputValue.trim();
+    if (!content || !mediaMode || mediaBusy || isGenerating || voiceBusy) return;
+    const kind = mediaMode;
+    const format = mediaFormat;
+    setMediaBusy(true);
+    setPlusMenuVisible(false);
+    setInputValue("");
+    resumeAutoScroll();
+    const userMessage = { id: `media-user-${Date.now()}`, role: "user" as const, content };
+    const pendingMessage = {
+      id: `media-pending-${Date.now()}`,
+      role: "assistant" as const,
+      content: kind === "image" ? t("media.generatingImage") : t("media.generatingVideo"),
+    };
+    const withUser = [...messagesRef.current, userMessage];
+    const withPending = [...withUser, pendingMessage];
+    messagesRef.current = withPending;
+    setMessages(withPending);
+    // ComfyUI e' un motore per PC/server: finche' il pacchetto non e'
+    // collegato a un motore esterno, la richiesta resta predisposta e
+    // viene segnalata in chat senza inventare una generazione riuscita.
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const doneMessage = {
+      ...pendingMessage,
+      content:
+        kind === "image"
+          ? t("media.imagePrepared", { prompt: content })
+          : t("media.videoPrepared", { prompt: content, format, size: `${VIDEO_FORMAT_SIZES[format].width}x${VIDEO_FORMAT_SIZES[format].height}` }),
+    };
+    const completed = withPending.map((m) => (m.id === pendingMessage.id ? doneMessage : m));
+    messagesRef.current = completed;
+    setMessages(completed);
+    setMediaBusy(false);
   };
 
   const stopGeneration = async () => {
@@ -1310,6 +1339,115 @@ export default function HomeScreen() {
           <Text style={styles.memoryStatus}>{t("chat.memoryBg")}</Text>
         )}
 
+        {plusMenuVisible ? (
+          <View style={styles.plusMenuCard}>
+            <Text style={styles.plusMenuTitle}>{t("media.featuresTitle")}</Text>
+            <Pressable
+              onPress={() => {
+                setPlusMenuVisible(false);
+                setMediaMode(null);
+                setWebSearchError("");
+                setWebSearchVisible(true);
+              }}
+              style={styles.plusMenuRow}
+              accessibilityRole="button"
+            >
+              <View style={styles.plusMenuIcon}><Ionicons name="search-outline" size={17} color="#C3C0FF" /></View>
+              <View style={styles.plusMenuCopy}>
+                <Text style={styles.plusMenuRowTitle}>{t("media.webSearch")}</Text>
+                <Text style={styles.plusMenuRowDetail}>{t("media.webSearchDetail")}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color="#7F8BA0" />
+            </Pressable>
+
+            {(["image", "video"] as const).map((kind) => {
+              const pkg = MEDIA_PACKAGES[kind];
+              const isOpen = mediaPackageOpen === kind;
+              return (
+                <View key={kind} style={styles.plusPackageBox}>
+                  <Pressable
+                    onPress={() => {
+                      setMediaMode(kind);
+                      setPlusMenuVisible(false);
+                    }}
+                    style={styles.plusMenuRow}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: mediaMode === kind }}
+                  >
+                    <View style={styles.plusMenuIcon}>
+                      <Ionicons name={kind === "image" ? "image-outline" : "videocam-outline"} size={17} color="#FFD28B" />
+                    </View>
+                    <View style={styles.plusMenuCopy}>
+                      <Text style={styles.plusMenuRowTitle}>{kind === "image" ? t("media.generateImage") : t("media.generateVideo")}</Text>
+                      <Text style={styles.plusMenuRowDetail}>{t(pkg.detailKey)}</Text>
+                    </View>
+                    {mediaMode === kind ? <Ionicons name="checkmark-circle" size={17} color="#55D6AC" /> : null}
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setMediaPackageOpen(isOpen ? null : kind)}
+                    style={styles.plusPackageToggle}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: isOpen }}
+                    accessibilityLabel={t("media.packageToggle")}
+                  >
+                    <Ionicons name="download-outline" size={15} color="#A6A5F4" />
+                    <Text style={styles.plusPackageToggleText}>{t("media.downloadPackage")}</Text>
+                    <Ionicons name={isOpen ? "chevron-up" : "chevron-down"} size={15} color="#A6A5F4" />
+                  </Pressable>
+                  {isOpen ? (
+                    <View style={styles.plusPackageDetail}>
+                      <Text style={styles.plusPackageTitle}>{t(pkg.titleKey)}</Text>
+                      {pkg.engineArgs ? <Text style={styles.plusPackageArgs}>{pkg.engineArgs}</Text> : null}
+                      {pkg.components.map((component) => (
+                        <View key={component.source} style={styles.plusComponentRow}>
+                          <Text style={styles.plusComponentText}>
+                            {t(component.nameKey)} — {t(component.roleKey)} · {component.license}
+                          </Text>
+                        </View>
+                      ))}
+                      <Text style={styles.plusPackageNote}>{t(pkg.readyNoteKey)}</Text>
+                      <Text style={styles.plusPackageNote}>{t(pkg.engineNoteKey)}</Text>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+
+            {mediaMode === "video" ? (
+              <View style={styles.plusFormatBox}>
+                <Text style={styles.plusFormatLabel}>{t("media.chooseFormat")}</Text>
+                <View style={styles.plusFormatRow}>
+                  {VIDEO_FORMATS.map((format) => (
+                    <Pressable
+                      key={format}
+                      onPress={() => setMediaFormat(format)}
+                      style={[styles.plusFormatChip, mediaFormat === format && styles.plusFormatChipActive]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: mediaFormat === format }}
+                    >
+                      <Text style={[styles.plusFormatChipText, mediaFormat === format && styles.plusFormatChipTextActive]}>
+                        {format} · {VIDEO_FORMAT_SIZES[format].width}x{VIDEO_FORMAT_SIZES[format].height}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {mediaMode ? (
+          <View style={styles.mediaModeBar}>
+            <Ionicons name={mediaMode === "image" ? "image-outline" : "videocam-outline"} size={15} color="#FFD28B" />
+            <Text style={styles.mediaModeText}>
+              {mediaMode === "image" ? t("media.modeImage") : t("media.modeVideo", { format: mediaFormat })}
+            </Text>
+            <Pressable onPress={() => setMediaMode(null)} accessibilityRole="button" accessibilityLabel={t("media.exitMode")}>
+              <Ionicons name="close-circle-outline" size={18} color="#A6A5F4" />
+            </Pressable>
+          </View>
+        ) : null}
+
         <View
           style={[
             styles.composerArea,
@@ -1339,31 +1477,19 @@ export default function HomeScreen() {
               }
             />
             <Pressable
-              onPress={() => {
-                setWebSearchError("");
-                setWebSearchVisible(true);
-              }}
-              disabled={
-                isGenerating ||
-                voiceBusy ||
-                modelStatus === "loading" ||
-                modelStatus === "error"
-              }
+              onPress={() => setPlusMenuVisible((value) => !value)}
+              disabled={isGenerating || voiceBusy || mediaBusy}
               style={({ pressed }) => [
                 styles.webSearchButton,
-                (isGenerating ||
-                    voiceBusy ||
-                  modelStatus === "loading" ||
-                  modelStatus === "error") &&
-                  styles.webSearchDisabled,
+                (isGenerating || voiceBusy || mediaBusy) && styles.webSearchDisabled,
                 pressed && styles.pressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={t("chat.webSearch")}
-              accessibilityHint={t("chat.webSearchHint")}
+              accessibilityLabel={t("media.plusLabel")}
+              accessibilityHint={t("media.plusHint")}
+              accessibilityState={{ expanded: plusMenuVisible }}
             >
-              <Ionicons name="search-outline" size={15} color="#C3C0FF" />
-              <Text style={styles.webSearchLabel}>{t("chat.webSearch")}</Text>
+              <Ionicons name={plusMenuVisible ? "close" : "add"} size={19} color="#C3C0FF" />
             </Pressable>
             <TextInput
               value={inputValue}
@@ -1372,25 +1498,29 @@ export default function HomeScreen() {
                 if (voiceFeedback) setVoiceFeedback(null);
               }}
               placeholder={
-                modelStatus === "unsupported"
-                  ? t("chat.writePreview")
-                  : t("chat.writeMessage")
+                mediaMode === "image"
+                  ? t("media.writeImagePrompt")
+                  : mediaMode === "video"
+                    ? t("media.writeVideoPrompt")
+                    : modelStatus === "unsupported"
+                      ? t("chat.writePreview")
+                      : t("chat.writeMessage")
               }
               placeholderTextColor="#758097"
               style={styles.input}
               multiline
-              editable={!isGenerating && !voiceBusy}
+              editable={!isGenerating && !voiceBusy && !mediaBusy}
               returnKeyType="send"
               blurOnSubmit={false}
               autoCorrect
               spellCheck
               textAlignVertical="center"
-              onSubmitEditing={() => void sendMessage()}
+              onSubmitEditing={() => void (mediaMode ? sendMediaPrompt() : sendMessage())}
               accessibilityLabel={t("chat.message")}
             />
             <Pressable
               onPress={() =>
-                isGenerating ? void stopGeneration() : void sendMessage()
+                mediaMode ? void sendMediaPrompt() : isGenerating ? void stopGeneration() : void sendMessage()
               }
               disabled={
                 voiceBusy ||
@@ -1747,6 +1877,52 @@ const styles = {
     marginRight: 5,
   },
   webSearchLabel: { display: "none" as const },
+  plusMenuCard: {
+    marginHorizontal: 14,
+    marginBottom: 8,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#393653",
+    backgroundColor: "#141126",
+    padding: 13,
+    gap: 9,
+  },
+  plusMenuTitle: { color: "#D6D2FF", fontSize: 10, fontWeight: "800" as const, letterSpacing: 1.1 },
+  plusMenuRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10, paddingVertical: 4 },
+  plusMenuIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#211F3A", alignItems: "center" as const, justifyContent: "center" as const },
+  plusMenuCopy: { flex: 1 },
+  plusMenuRowTitle: { color: "#E9ECF4", fontSize: 12, fontWeight: "700" as const },
+  plusMenuRowDetail: { color: "#8792A7", fontSize: 10, marginTop: 2, lineHeight: 14 },
+  plusPackageBox: { borderRadius: 14, borderWidth: 1, borderColor: "#2C2A4A", backgroundColor: "#100E20", padding: 10, gap: 7 },
+  plusPackageToggle: { flexDirection: "row" as const, alignItems: "center" as const, gap: 7, paddingVertical: 3 },
+  plusPackageToggleText: { flex: 1, color: "#A6A5F4", fontSize: 11, fontWeight: "700" as const },
+  plusPackageDetail: { gap: 5, paddingTop: 2 },
+  plusPackageTitle: { color: "#E9ECF4", fontSize: 11, fontWeight: "800" as const },
+  plusPackageArgs: { color: "#8F9AAF", fontSize: 9, lineHeight: 13 },
+  plusComponentRow: { flexDirection: "row" as const, alignItems: "flex-start" as const },
+  plusComponentText: { flex: 1, color: "#C1C5D5", fontSize: 10, lineHeight: 15 },
+  plusPackageNote: { color: "#7F8BA0", fontSize: 9, lineHeight: 13 },
+  plusFormatBox: { gap: 7, paddingTop: 2 },
+  plusFormatLabel: { color: "#8792A7", fontSize: 10, fontWeight: "700" as const },
+  plusFormatRow: { flexDirection: "row" as const, gap: 7, flexWrap: "wrap" as const },
+  plusFormatChip: { borderRadius: 99, borderWidth: 1, borderColor: "#393761", backgroundColor: "#17162A", paddingHorizontal: 11, paddingVertical: 6 },
+  plusFormatChipActive: { backgroundColor: "#2A2452", borderColor: "#6E66C2" },
+  plusFormatChipText: { color: "#9BA6B8", fontSize: 10, fontWeight: "700" as const },
+  plusFormatChipTextActive: { color: "#E9ECF4" },
+  mediaModeBar: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 8,
+    marginHorizontal: 14,
+    marginBottom: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#4A3F6B",
+    backgroundColor: "#1B1633",
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+  },
+  mediaModeText: { flex: 1, color: "#E9ECF4", fontSize: 11, fontWeight: "700" as const },
   webSearchDisabled: { opacity: 0.4 },
   input: {
     flex: 1,

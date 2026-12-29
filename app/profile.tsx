@@ -12,14 +12,6 @@ import {
 } from "@/lib/app-releases";
 import { cleanupStaleModelPartials } from "@/lib/model-download";
 import { useLanguage } from "@/lib/i18n";
-import {
-  CREDITS_STORAGE_KEY,
-  DAILY_CREDIT_LIMIT,
-  MONTHLY_CREDIT_LIMIT,
-  getCreditBalance,
-  restoreCreditUsage,
-  type CreditUsageState,
-} from "@/lib/credits";
 
 function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
   const { t } = useLanguage();
@@ -69,15 +61,6 @@ function ReleaseAnnouncementCard({ release }: { release: AppRelease }) {
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { t, appLocale } = useLanguage();
-  const [creditUsage, setCreditUsage] = useState<CreditUsageState>(() => restoreCreditUsage(null));
-  useEffect(() => {
-    let active = true;
-    void AsyncStorage.getItem(CREDITS_STORAGE_KEY)
-      .then((saved) => { if (active) setCreditUsage(restoreCreditUsage(saved)); })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
-  const balance = getCreditBalance(creditUsage);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
@@ -125,12 +108,14 @@ export default function ProfileScreen() {
             <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.aiMemory")}</Text><Text style={styles.linkSubtitle}>{t("profile.aiMemorySub")}</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
-          <Pressable onPress={() => router.push("/credits")} style={styles.linkCard}>
-            <View style={styles.linkIcon}><Ionicons name="wallet-outline" size={18} color="#F2C875" /></View>
-            <View style={styles.linkCopy}>
-              <Text style={styles.linkTitle}>{t("profile.credits")}</Text>
-              <Text style={styles.linkSubtitle}>{t("profile.creditsSub", { remaining: balance.remainingToday, daily: DAILY_CREDIT_LIMIT, monthly: MONTHLY_CREDIT_LIMIT })}</Text>
-            </View>
+          <Pressable onPress={() => router.push("/tips")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Ionicons name="bulb-outline" size={18} color="#55D6AC" /></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.tips")}</Text><Text style={styles.linkSubtitle}>{t("profile.tipsSub")}</Text></View>
+            <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
+          </Pressable>
+          <Pressable onPress={() => router.push("/licenses")} style={styles.linkCard}>
+            <View style={styles.linkIcon}><Ionicons name="document-text-outline" size={18} color="#C3C0FF" /></View>
+            <View style={styles.linkCopy}><Text style={styles.linkTitle}>{t("profile.licenses")}</Text><Text style={styles.linkSubtitle}>{t("profile.licensesSub")}</Text></View>
             <Ionicons name="chevron-forward" size={17} color="#7F8BA0" />
           </Pressable>
           <Pressable onPress={() => router.push("/language")} style={styles.linkCard}>

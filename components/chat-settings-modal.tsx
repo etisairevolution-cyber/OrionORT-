@@ -543,161 +543,23 @@ export function ChatSettingsModal({
               </Pressable>
               {licenseExpanded && (
                 <View style={styles.licenseCard}>
-                  <Text style={styles.licenseBody}>{t("settings.modelInfoBody")}</Text>
-                  <Text style={styles.licenseBuiltWith}>Built with Llama.</Text>
-                  <Text style={styles.licenseSubheading}>{t("settings.attribution")}</Text>
-                  <Text style={styles.licenseBody}>
-                    Llama 3.2 is licensed under the Llama 3.2 Community License,
-                    Copyright © Meta Platforms, Inc. All Rights Reserved.
-                  </Text>
-                  <Text style={styles.licenseSubheading}>Qwen3-4B-Instruct-2507</Text>
-                  <Text style={styles.licenseBody}>
-                    {LICENSE_CATALOG.qwen3ModelNotice.parameters.toLocaleString("it-IT")} {t("settings.parametersWord")} · {LICENSE_CATALOG.qwen3ModelNotice.bytes.toLocaleString("it-IT")} {t("settings.bytesWord")} · SHA-256 {LICENSE_CATALOG.qwen3ModelNotice.sha256}. {t("settings.provenanceLicense")} {LICENSE_CATALOG.qwen3ModelNotice.upstreamName}. {LICENSE_CATALOG.qwen3ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen3ModelNotice.relationshipNotice} {t("settings.qwen3CopyrightNotice")}
-                  </Text>
+                  <Text style={styles.licenseBody}>{t("settings.licensesMovedBody")}</Text>
                   <Pressable
-                    onPress={openQwen3License}
+                    onPress={() => {
+                      onClose();
+                      router.push("/licenses");
+                    }}
                     style={styles.legalLinkButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("settings.readApacheLabel", { model: "Qwen3-4B-Instruct-2507" })}
+                    accessibilityRole="link"
+                    accessibilityLabel={t("settings.licensesPageLabel")}
                   >
                     <View style={styles.legalLinkCopy}>
-<Text style={styles.legalLinkTitle}>{t("settings.readApache")}</Text>
-                      <Text style={styles.legalLinkUrl}>
-                        {LICENSE_CATALOG.qwen3License.sourceUrl}
-                      </Text>
+                      <Text style={styles.legalLinkTitle}>{t("settings.licensesPage")}</Text>
+                      <Text style={styles.legalLinkUrl}>{t("settings.licensesPageSub")}</Text>
                     </View>
                     <Ionicons name="document-text-outline" size={18} color="#A6A5F4" />
                   </Pressable>
-                  <Text style={styles.licenseSubheading}>Qwen3.5-9B</Text>
-                  <Text style={styles.licenseBody}>
-                    {LICENSE_CATALOG.qwen35ModelNotice.parameters.toLocaleString("it-IT")} {t("settings.upstreamLinguisticParams")}; {t("settings.tensorShapesSum")} {LICENSE_CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString("it-IT")} {t("settings.parametersWord")} · {LICENSE_CATALOG.qwen35ModelNotice.bytes.toLocaleString("it-IT")} {t("settings.bytesWord")} · SHA-256 {LICENSE_CATALOG.qwen35ModelNotice.sha256}. {LICENSE_CATALOG.qwen35ModelNotice.modificationNotice} {LICENSE_CATALOG.qwen35ModelNotice.relationshipNotice} {t("settings.qwen35VisionNotice")}
-                  </Text>
-                  <Pressable
-                    onPress={openQwen35License}
-                    style={styles.legalLinkButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("settings.readApacheLabel", { model: "Qwen3.5-9B" })}
-                  >
-                    <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>
-                        {t("settings.readApache")}
-                      </Text>
-                      <Text style={styles.legalLinkUrl}>
-                        {LICENSE_CATALOG.qwen35License.sourceUrl}
-                      </Text>
-                    </View>
-                    <Ionicons name="document-text-outline" size={18} color="#A6A5F4" />
-                  </Pressable>
-                  <Text style={styles.licenseSubheading}>{t("settings.termsOfUse")}</Text>
                   <Text style={styles.licenseBody}>{t("settings.termsBody")}</Text>
-
-                  <Pressable
-                    onPress={() => {
-                      onClose();
-                      router.push("/references");
-                    }}
-                    style={styles.legalLinkButton}
-                    accessibilityRole="link"
-                    accessibilityLabel={t("settings.referencesLabel")}
-                  >
-                    <View style={styles.legalLinkCopy}>
-<Text style={styles.legalLinkTitle}>{t("settings.references")}</Text>
-<Text style={styles.legalLinkUrl}>{t("settings.referencesSub")}</Text>
-                    </View>
-                    <Ionicons name="arrow-forward" size={17} color="#A6A5F4" />
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => {
-                      onClose();
-                      router.push("/legal");
-                    }}
-                    style={styles.legalLinkButton}
-                    accessibilityRole="link"
-                    accessibilityLabel={t("settings.legalPortalLabel")}
-                  >
-                    <View style={styles.legalLinkCopy}>
-<Text style={styles.legalLinkTitle}>{t("settings.legalPortal")}</Text>
-<Text style={styles.legalLinkUrl}>{t("settings.legalPortalSub")}</Text>
-                    </View>
-                    <Ionicons name="open-outline" size={17} color="#A6A5F4" />
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() =>
-                      openExternalUrl(LICENSE_CATALOG.acceptableUsePolicyUrl)
-                    }
-                    style={styles.legalLinkButton}
-                    accessibilityRole="link"
-                    accessibilityLabel={t("settings.metaAupLabel")}
-                  >
-                    <View style={styles.legalLinkCopy}>
-                      <Text style={styles.legalLinkTitle}>{t("settings.metaAup")}</Text>
-                      <Text style={styles.legalLinkUrl}>
-                        {LICENSE_CATALOG.acceptableUsePolicyUrl}
-                      </Text>
-                    </View>
-                    <Ionicons name="open-outline" size={17} color="#A6A5F4" />
-                  </Pressable>
-
-                  <Pressable
-                    onPress={openLlamaLicense}
-                    style={styles.legalLinkButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("settings.readFullLicenseLabel")}
-                  >
-                    <View style={styles.legalLinkCopy}>
-<Text style={styles.legalLinkTitle}>{t("settings.readFullLicense")}</Text>
-                      <Text style={styles.legalLinkUrl}>
-                        Llama 3.2 Community License · English
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="document-text-outline"
-                      size={18}
-                      color="#A6A5F4"
-                    />
-                  </Pressable>
-
-                  <Text
-                    style={[styles.licenseSubheading, styles.openSourceHeading]}
-                  >
-                    {t("settings.openSource")}
-                  </Text>
-                  <Text style={styles.licenseBody}>{t("settings.openSourceBody")}</Text>
-                  <View style={styles.libraryList}>
-                    {LICENSE_CATALOG.openSource.map((entry) => (
-                      <Pressable
-                        key={entry.id}
-                        onPress={() => openOpenSourceLicense(entry)}
-                        style={styles.libraryRow}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${entry.name}, ${entry.license}. Apri il testo della licenza`}
-                      >
-                        <View style={styles.legalLinkCopy}>
-                          <Text style={styles.legalLinkTitle}>
-                            {entry.name} · {entry.license}
-                          </Text>
-                          <Text style={styles.legalLinkUrl}>{entry.role}</Text>
-                          <Text style={styles.copyrightLine}>
-                            {entry.copyright}
-                          </Text>
-                        </View>
-                        <Ionicons
-                          name="chevron-forward"
-                          size={16}
-                          color="#A6A5F4"
-                        />
-                      </Pressable>
-                    ))}
-                  </View>
-                  <Text style={styles.noticeHint}>{t("settings.noticeHint")}</Text>
-                  <Text
-                    style={[styles.licenseSubheading, styles.openSourceHeading]}
-                  >
-                    {t("settings.orionLite")}
-                  </Text>
-                  <Text style={styles.licenseBody}>{t("settings.orionLiteBody")}</Text>
                 </View>
               )}
             </ScrollView>

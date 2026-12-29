@@ -5,7 +5,6 @@ import * as Sharing from "expo-sharing";
 
 import { AI_MEMORY_STORAGE_KEY, CHAT_HISTORY_STORAGE_KEY } from "./ai-memory";
 import { CHAT_APPEARANCE_STORAGE_KEY } from "./chat-appearance";
-import { CREDITS_STORAGE_KEY } from "./credits";
 import { MODEL_SELECTION_STORAGE_KEY } from "./model-catalog";
 
 /**
@@ -27,7 +26,6 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
   AI_MEMORY_STORAGE_KEY,
   CHAT_APPEARANCE_STORAGE_KEY,
   MODEL_SELECTION_STORAGE_KEY,
-  CREDITS_STORAGE_KEY,
 ];
 
 export interface OrionBackup {

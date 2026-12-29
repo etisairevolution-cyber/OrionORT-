@@ -34,14 +34,6 @@ import {
 } from "@/lib/online-api";
 import { getReplyLanguageInstruction, useLanguage } from "@/lib/i18n";
 import {
-  CREDITS_STORAGE_KEY,
-  estimateCreditCost,
-  getCreditBalance,
-  restoreCreditUsage,
-  spendCredits,
-  type CreditUsageState,
-} from "@/lib/credits";
-import {
   AI_MEMORY_STORAGE_KEY,
   CHAT_HISTORY_STORAGE_KEY,
   addManualMemoryNote,
@@ -71,8 +63,6 @@ function errorText(error: unknown): string {
 export default function OnlineModeScreen() {
   const insets = useSafeAreaInsets();
   const { t, locale } = useLanguage();
-  const [creditUsage, setCreditUsage] = useState<CreditUsageState>(() => restoreCreditUsage(null));
-  const creditUsageRef = useRef<CreditUsageState>(creditUsage);
   const [animation] = useState(() => new Animated.Value(0));
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [stage, setStage] = useState<Stage>("boot");
@@ -102,12 +92,6 @@ export default function OnlineModeScreen() {
 
   useEffect(() => {
     let active = true;
-    void AsyncStorage.getItem(CREDITS_STORAGE_KEY).then((saved) => {
-      if (!active) return;
-      const restored = restoreCreditUsage(saved);
-      creditUsageRef.current = restored;
-      setCreditUsage(restored);
-    }).catch(() => undefined);
     void Promise.all([
       AsyncStorage.getItem(WELCOME_SEEN_KEY),
       getOnlineConnections(),
@@ -296,17 +280,8 @@ export default function OnlineModeScreen() {
       // Memoria API (se attiva): identità/personalità/note a ogni messaggio;
       // vecchie chat locali solo su richiamo esplicito dell'utente.
       const memoryContext = buildAIMemoryContext(memoryForRequest, content, localConversations, "", "api");
-      const balanceNow = getCreditBalance(creditUsageRef.current);
-      if (!balanceNow.canUse) {
-        throw new Error(balanceNow.exhaustedMonth ? t("credits.exhaustedMonth") : t("credits.exhausted"));
-      }
       const promptWithLanguage = `${memoryContext}\n\n${getReplyLanguageInstruction(locale)}`;
       const answer = await generateOnlineReply(activeConnection, history, promptWithLanguage);
-      const creditCost = estimateCreditCost({ userText: content, assistantText: answer, channel: "api" });
-      const nextCreditUsage = spendCredits(creditUsageRef.current, creditCost);
-      creditUsageRef.current = nextCreditUsage;
-      setCreditUsage(nextCreditUsage);
-      void AsyncStorage.setItem(CREDITS_STORAGE_KEY, JSON.stringify(nextCreditUsage)).catch(() => undefined);
       const assistantMessage: ChatMessage = { id: idFor("assistant"), role: "assistant", content: answer };
       const completed = [...nextMessages, assistantMessage];
       setChatMessages(completed);

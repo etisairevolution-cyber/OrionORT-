@@ -48,7 +48,7 @@ type DownloadState = {
   progress: ModelDownloadProgress | null;
 } | null;
 
-type AdditionalCategory = "generators" | "assistants" | "orionort";
+type AdditionalCategory = "assistants" | "orionort";
 type AssistantFamily = "llama" | "qwen" | "eurollm";
 
 const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
@@ -398,19 +398,6 @@ export default function AdditionalScreen() {
 
           <View style={styles.categoryList}>
             <Pressable
-              onPress={() => setActiveCategory((current) => current === "generators" ? null : "generators")}
-              style={[styles.categoryCard, activeCategory === "generators" && styles.categoryCardActive]}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: activeCategory === "generators" }}
-            >
-              <View style={[styles.categoryIcon, styles.generatorCategoryIcon]}><Ionicons name="color-palette-outline" size={20} color="#FFD28B" /></View>
-              <View style={styles.categoryCopy}>
-                <Text style={styles.categoryTitle}>{t("additional.generators")}</Text>
-                <Text style={styles.categoryDetail}>{t("additional.generatorsDetail")}</Text>
-              </View>
-              <Ionicons name={activeCategory === "generators" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
-            </Pressable>
-            <Pressable
               onPress={() => {
                 setActiveCategory((current) => current === "assistants" ? null : "assistants");
                 setActiveAssistantFamily(null);
@@ -447,6 +434,11 @@ export default function AdditionalScreen() {
               <View style={styles.securityNoticeIcon}>
                 <Ionicons name="shield-checkmark-outline" size={22} color="#F2C875" />
               </View>
+              <View style={styles.announce2bBox}>
+                <Text style={styles.announce2bBadge}>{t("additional.announce2bBadge")}</Text>
+                <Text style={styles.announce2bTitle}>{t("additional.announce2bTitle")}</Text>
+                <Text style={styles.announce2bBody}>{t("additional.announce2bBody")}</Text>
+              </View>
               <Text style={styles.securityNoticeBadge}>{t("security.badge").toUpperCase()}</Text>
               <Text style={styles.securityNoticeTitle}>{t("security.title")}</Text>
               <Text style={styles.securityNoticeBody}>{t("security.body")}</Text>
@@ -457,10 +449,10 @@ export default function AdditionalScreen() {
           {activeCategory ? (
             <View style={styles.categoryHeading}>
               <Text style={styles.categoryHeadingTitle}>
-                {activeCategory === "generators" ? t("additional.generators") : activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : activeAssistantFamily === "llama" ? "Llama" : "EuroLLM" : t("additional.aiAssistants") : t("additional.orionortModels")}
+                {activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : activeAssistantFamily === "llama" ? "Llama" : "EuroLLM" : t("additional.aiAssistants") : t("additional.orionortModels")}
               </Text>
               <Text style={styles.categoryHeadingSubtitle}>
-                {activeCategory === "generators" ? t("additional.mediaTools") : activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : activeAssistantFamily === "eurollm" ? t("additional.euroSub") : t("additional.chooseFamily") : t("additional.orionortModels")}
+                {activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : activeAssistantFamily === "eurollm" ? t("additional.euroSub") : t("additional.chooseFamily") : t("additional.orionortModels")}
               </Text>
             </View>
           ) : null}
@@ -482,26 +474,6 @@ export default function AdditionalScreen() {
                 <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>EuroLLM</Text><Text style={styles.categoryDetail}>EuroLLM-9B-Instruct</Text></View>
                 <Ionicons name={activeAssistantFamily === "eurollm" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
               </Pressable>
-            </View>
-          ) : null}
-
-          {activeCategory === "generators" ? (
-            <View style={styles.generatorNoticeCard}>
-              <View style={styles.generatorNoticeRow}>
-                <View style={styles.generatorNoticeIcon}><Ionicons name="images-outline" size={19} color="#FFD28B" /></View>
-                <View style={styles.categoryCopy}>
-                  <Text style={styles.categoryTitle}>{t("additional.imageGen")}</Text>
-                  <Text style={styles.categoryDetail}>{t("additional.imageGenDetail")}</Text>
-                </View>
-              </View>
-              <View style={styles.generatorNoticeRow}>
-                <View style={styles.generatorNoticeIcon}><Ionicons name="videocam-outline" size={19} color="#FFD28B" /></View>
-                <View style={styles.categoryCopy}>
-                  <Text style={styles.categoryTitle}>{t("additional.videoGen")}</Text>
-                  <Text style={styles.categoryDetail}>{t("additional.videoGenDetail")}</Text>
-                </View>
-              </View>
-              <Text style={styles.generatorNoticeText}>{t("additional.generatorsNote")}</Text>
             </View>
           ) : null}
 
@@ -694,6 +666,10 @@ const styles = {
   apexBadge: { color: "#E2C5FF", fontSize: 9, fontWeight: "800" as const, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: "#48335E" },
   apexText: { color: "#C3B4D0", fontSize: 10, lineHeight: 15, marginTop: 6 },
   securityNoticeCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: "#5C4A2A", backgroundColor: "#1D180E", alignItems: "center" as const },
+  announce2bBox: { borderRadius: 14, borderWidth: 1, borderColor: "#393761", backgroundColor: "#17162A", padding: 13, gap: 6, marginBottom: 12 },
+  announce2bBadge: { color: "#FFD28B", fontSize: 9, fontWeight: "800" as const, letterSpacing: 1.2 },
+  announce2bTitle: { color: "#F1F3F8", fontSize: 14, fontWeight: "800" as const, lineHeight: 19 },
+  announce2bBody: { color: "#B9C2D4", fontSize: 11, lineHeight: 16 },
   securityNoticeIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#33270F", alignItems: "center" as const, justifyContent: "center" as const },
   securityNoticeBadge: { color: "#F2C875", fontSize: 9, fontWeight: "800" as const, letterSpacing: 1.2, marginTop: 12, textAlign: "center" as const },
   securityNoticeTitle: { color: "#F1E8D8", fontSize: 16, fontWeight: "700" as const, marginTop: 6, textAlign: "center" as const },

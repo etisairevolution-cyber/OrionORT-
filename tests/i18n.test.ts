@@ -30,7 +30,7 @@ function usedTranslationKeys(): Set<string> {
     "assistants.", "online.", "additional.", "refs.", "legal.",
     "profile.", "announce", "release", "common.", "modelDetail.",
     "modelLabel.", "downloadError.", "localError.", "backup.", "tab.",
-    "language.", "credits.",
+    "language.", "tips.", "licenses.", "media.",
   ];
   const detailKey = /detailKey:\s*["']([\w.-]+)["']/g;
   const labelKey = /labelKey:\s*["']([\w.-]+)["']/g;
