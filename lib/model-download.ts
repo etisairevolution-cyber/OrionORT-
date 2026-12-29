@@ -28,6 +28,7 @@ const activeStreamingControllers = new Map<LocalModelId, AbortController>();
  * ripresa Range e rename atomico (una sola copia su disco).
  */
 const LARGE_MODEL_STREAMING_THRESHOLD = 2 * 1024 * 1024 * 1024;
+const LARGE_MODEL_FREE_SPACE_MARGIN = 512 * 1024 * 1024;
 const verifiedFileSnapshots = new Map<
   string,
   { size: number; modificationTime: number }
@@ -136,10 +137,13 @@ export async function getInstalledLocalModels(): Promise<Record<LocalModelId, bo
 async function assertEnoughFreeSpace(modelBytes: number, label: string): Promise<void> {
   try {
     const free = await getFreeDiskStorageAsync();
-    // Margine per il file parziale temporaneo durante la verifica.
-    if (free > 0 && free < modelBytes * 1.05) {
+    // Il file parziale resta sul disco durante il download e la verifica;
+    // lasciare anche 512 MiB evita che Android termini il processo quando
+    // lo spazio si esaurisce durante l'ultima parte del modello.
+    const required = modelBytes + LARGE_MODEL_FREE_SPACE_MARGIN;
+    if (free > 0 && free < required) {
       throw new Error(
-        `DOWNLOAD_ERROR:notEnoughSpace:${Math.round(free / 1_000_000_000)}:${Math.round(modelBytes / 1_000_000_000)}:${label}`,
+        `DOWNLOAD_ERROR:notEnoughSpace:${Math.round(free / 1_000_000_000)}:${Math.ceil(required / 1_000_000_000)}:${label}`,
       );
     }
   } catch (error) {

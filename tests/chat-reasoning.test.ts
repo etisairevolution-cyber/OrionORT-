@@ -42,7 +42,7 @@ describe("splitThinkingContent", () => {
 });
 
 describe("empty visible answer recovery", () => {
-  it("shows the thinking text instead of an empty answer when only reasoning was produced", () => {
+  it("does not duplicate thinking text as a visible answer", () => {
     const parsed = splitThinkingContent(
       "<think>Devo creare prima la lista degli oggetti per Roblox Studio.</think>",
     );
@@ -53,7 +53,7 @@ describe("empty visible answer recovery", () => {
         "",
         parsed.reasoningContent,
       ),
-    ).toBe("Devo creare prima la lista degli oggetti per Roblox Studio.");
+    ).toBe("");
   });
 
   it("keeps the visible answer when the model answered normally", () => {

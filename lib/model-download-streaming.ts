@@ -39,7 +39,8 @@ export interface StreamingDownloadOptions {
   signal?: AbortSignal;
 }
 
-const FLUSH_BYTES = 4 * 1024 * 1024;
+// Blocchi piccoli per evitare picchi nel bridge JS↔Android e nel buffer nativo.
+const FLUSH_BYTES = 1 * 1024 * 1024;
 
 function removeQuietly(file: File): void {
   try {
@@ -278,31 +279,21 @@ export async function downloadModelStreaming(
     if (resumeFrom === 0) removeQuietly(partial);
 
     const reader = response.body.getReader();
-    let pending = new Uint8Array(0);
-    const flush = async () => {
-      if (pending.length === 0) return;
-      await partial.write(pending, { append: resumeFrom > 0 || written > pending.length });
-      pending = new Uint8Array(0);
-    };
 
     try {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
         if (!value?.length) continue;
-        written += value.length;
-        if (pending.length === 0) {
-          pending = value;
-        } else {
-          const merged = new Uint8Array(pending.length + value.length);
-          merged.set(pending, 0);
-          merged.set(value, pending.length);
-          pending = merged;
+        // Non fondere mai chunk ricevuti dalla rete: alcuni runtime Android
+        // possono consegnarne uno molto grande e causare un picco di RAM.
+        for (let offset = 0; offset < value.length; offset += FLUSH_BYTES) {
+          const chunk = value.subarray(offset, Math.min(offset + FLUSH_BYTES, value.length));
+          await partial.write(chunk, { append: written > 0 });
+          written += chunk.length;
+          reportProgress(options, written);
         }
-        if (pending.length >= FLUSH_BYTES) await flush();
-        reportProgress(options, written);
       }
-      await flush();
     } catch (error) {
       if (options.signal?.aborted) throw new Error("DOWNLOAD_ERROR:cancelled");
       // Il parziale resta su disco: il prossimo avvio riprende da qui.

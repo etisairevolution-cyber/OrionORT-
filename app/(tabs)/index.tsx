@@ -969,7 +969,6 @@ export default function HomeScreen() {
       let finalResponse = response;
       let finalStreamedText = streamedText;
       let finalStreamedReasoning = streamedReasoning;
-      const firstVisible = response.content.trim() || streamedText.trim();
       const firstReasoning =
         response.reasoningContent?.trim() || streamedReasoning.trim();
       if (
@@ -1024,10 +1023,9 @@ export default function HomeScreen() {
         (!finalResponse.content.trim() && !finalStreamedText.trim()
           ? streamedReasoning.trim()
           : "");
-      // Se il modello ha consumato il budget restando solo nel blocco
-      // <think> (prompt lunghi e vincolanti, es. limiti stretti di token),
-      // il suo testo non va buttato via: meglio mostrare quel ragionamento
-      // come risposta che sostituirlo con "Non è stata generata...".
+      // Il ragionamento resta nella scheda dedicata e non viene duplicato
+      // sotto come risposta. Se anche il retry non produce testo visibile,
+      // resta il messaggio noResponse e l'utente può usare Rigenera.
       const generatedText = resolveVisibleGenerationText(
         finalResponse,
         finalStreamedText,

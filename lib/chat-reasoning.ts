@@ -81,25 +81,19 @@ export interface RecoverableGenerationOutput {
   reasoningContent?: string;
 }
 
-/**
- * Risolve il testo finale da mostrare dopo una generazione locale.
- *
- * Se il modello ha prodotto una risposta visibile, quella vince. Se invece
- * ha consumato l'intero budget restando solo nel blocco di ragionamento,
- * il ragionamento diventa la risposta mostrata: e' molto meglio di
- * sostituirlo con "Non e' stata generata una risposta." (bug segnalato
- * con prompt lunghi e vincolanti, anche ripetendo Rigenera).
- */
+/** Risolve esclusivamente il testo visibile, senza duplicare il ragionamento. */
 export function resolveVisibleGenerationText(
   output: RecoverableGenerationOutput,
   streamedContent = "",
   streamedReasoning = "",
 ): string {
   const visible = output.content.trim() || streamedContent.trim();
-  if (visible) return truncateRepetitiveLoops(visible);
-  const reasoning =
-    output.reasoningContent?.trim() || streamedReasoning.trim();
-  return reasoning ? truncateRepetitiveLoops(reasoning) : "";
+  // reasoningContent/streamedReasoning restano solo nella scheda Think.
+  // Non usarli come risposta: causerebbe la duplicazione visibile osservata
+  // sui modelli che producono soltanto "ex" o un pensiero intermedio.
+  void output.reasoningContent;
+  void streamedReasoning;
+  return visible ? truncateRepetitiveLoops(visible) : "";
 }
 
 /** True quando il primo giro ha prodotto solo ragionamento, senza risposta. */

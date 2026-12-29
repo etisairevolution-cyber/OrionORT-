@@ -820,7 +820,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Fixed reasoning models ending with an empty answer: automatic retry without thinking, and the thinking text is shown instead of being thrown away.",
   "release113.note2": "Regenerate works again on messages that previously only showed 'No response was generated.'",
   "release113.note3": "Reply limit stays at 1024 tokens per message, thinking included.",
-  "release113.note4": "Updated Android build: Node 24 and current GitHub Actions, no more Node.js 20 deprecation warnings."
+  "release113.note4": "Updated Android build: Node 24 and current GitHub Actions, no more Node.js 20 deprecation warnings.",
+  "announce114.date": "29 December 2026",
+  "announce114.headline": "Fix: reasoning text is no longer duplicated as the generated answer",
+  "announce114.h1": "The reasoning panel and the visible answer are now kept separate. Text such as 'ex' or an intermediate thought cannot appear twice in the chat.",
+  "announce114.h2": "If the first attempt produces only reasoning, OrionORT still retries without thinking; if that also fails, it shows no invented answer and keeps the retry available.",
+  "announce114.h3": "Reasoning models no longer turn an internal thought into a false final answer.",
+  "announce114.h4": "The 1024-token budget remains shared by reasoning and visible output.",
+  "release114.note1": "Fixed duplicated reasoning: the text in the reasoning panel is no longer repeated as the generated answer.",
+  "release114.note2": "The automatic retry without thinking remains active when the first attempt has no visible answer.",
+  "release114.note3": "No answer is invented when both attempts fail; the message can be generated again.",
+  "release114.note4": "The 1024-token budget is unchanged and includes reasoning."
  },
  "es": {
   "chat.writeMessage": "Escribe un mensaje…",
@@ -1641,7 +1651,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Se corrigió el problema por el que los modelos de razonamiento terminaban con una respuesta vacía: reintento automático sin pensamiento y se muestra el texto de pensamiento en lugar de descartarlo.",
   "release113.note2": "Regenerar vuelve a funcionar en los mensajes que antes solo mostraban «No se generó ninguna respuesta».",
   "release113.note3": "El límite sigue siendo de 1024 tokens por mensaje, incluido el pensamiento.",
-  "release113.note4": "Compilación de Android actualizada: Node 24 y GitHub Actions actuales, sin más advertencias de obsolescencia de Node.js 20."
+  "release113.note4": "Compilación de Android actualizada: Node 24 y GitHub Actions actuales, sin más advertencias de obsolescencia de Node.js 20.",
+  "announce114.date": "29 de diciembre de 2026",
+  "announce114.headline": "Corrección: el texto de razonamiento ya no se duplica como respuesta generada",
+  "announce114.h1": "El panel de razonamiento y la respuesta visible ahora se mantienen separados. El texto, como «ex» o un pensamiento intermedio, no puede aparecer dos veces en el chat.",
+  "announce114.h2": "Si el primer intento solo produce razonamiento, OrionORT vuelve a intentarlo sin pensar; si también falla, no muestra una respuesta inventada y mantiene disponible la opción de volver a intentarlo.",
+  "announce114.h3": "Los modelos de razonamiento ya no convierten un pensamiento interno en una respuesta final falsa.",
+  "announce114.h4": "El presupuesto de 1024 tokens sigue siendo compartido entre el razonamiento y la salida visible.",
+  "release114.note1": "Se corrigió la duplicación del razonamiento: el texto del panel de razonamiento ya no se repite como respuesta generada.",
+  "release114.note2": "El reintento automático sin pensar sigue activo cuando el primer intento no produce una respuesta visible.",
+  "release114.note3": "No se inventa ninguna respuesta si ambos intentos fallan; se puede volver a generar el mensaje.",
+  "release114.note4": "El presupuesto de 1024 tokens no ha cambiado e incluye el razonamiento."
  },
  "zh": {
   "chat.writeMessage": "写消息…",
@@ -2462,7 +2482,17 @@ export const LOCALES_DATA = {
   "release113.note1": "已修复推理模型以空回复结束的问题：自动在不思考的情况下重试，并显示思考文本，而不是将其丢弃。",
   "release113.note2": "对于之前只显示“未生成回复”的消息，现在可以再次重新生成。",
   "release113.note3": "每条消息的回复限制仍为 1024 token，包含思考内容。",
-  "release113.note4": "已更新 Android 构建：使用 Node 24 和最新版 GitHub Actions，不再出现 Node.js 20 弃用警告。"
+  "release113.note4": "已更新 Android 构建：使用 Node 24 和最新版 GitHub Actions，不再出现 Node.js 20 弃用警告。",
+  "announce114.date": "2026年12月29日",
+  "announce114.headline": "修复：推理文本不再重复显示为生成的答案",
+  "announce114.h1": "推理面板和可见答案现在彼此分开。聊天中不会再重复出现“ex”之类的文本或中间思考内容。",
+  "announce114.h2": "如果第一次尝试只生成了推理内容，OrionORT 仍会在不进行思考的情况下重试；如果重试也失败，则不会编造答案，并会保留重试选项。",
+  "announce114.h3": "推理模型不再将内部思考误作最终答案。",
+  "announce114.h4": "1024 个 token 的预算仍由推理内容和可见输出共享。",
+  "release114.note1": "已修复推理内容重复的问题：推理面板中的文本不再重复显示为生成的答案。",
+  "release114.note2": "如果第一次尝试没有可见答案，仍会自动在不进行思考的情况下重试。",
+  "release114.note3": "如果两次尝试都失败，则不会编造答案；可以重新生成消息。",
+  "release114.note4": "1024 个 token 的预算保持不变，且包含推理内容。"
  },
  "fr": {
   "chat.writeMessage": "Écris un message…",
@@ -3283,7 +3313,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Correction des réponses vides des modèles de raisonnement : nouvelle tentative automatique sans réflexion, et le texte de réflexion est affiché au lieu d’être ignoré.",
   "release113.note2": "La régénération fonctionne à nouveau pour les messages qui affichaient auparavant uniquement « Aucune réponse n’a été générée. »",
   "release113.note3": "La limite reste fixée à 1024 tokens par message, réflexion comprise.",
-  "release113.note4": "Compilation Android mise à jour : Node 24 et GitHub Actions à jour, fini les avertissements d’obsolescence concernant Node.js 20."
+  "release113.note4": "Compilation Android mise à jour : Node 24 et GitHub Actions à jour, fini les avertissements d’obsolescence concernant Node.js 20.",
+  "announce114.date": "29 décembre 2026",
+  "announce114.headline": "Correctif : le texte de raisonnement n’est plus dupliqué dans la réponse générée",
+  "announce114.h1": "Le panneau de raisonnement et la réponse visible sont désormais distincts. Le texte, tel que « ex » ou une pensée intermédiaire, ne peut plus apparaître deux fois dans la conversation.",
+  "announce114.h2": "Si la première tentative ne produit que du raisonnement, OrionORT réessaie toujours sans réflexion ; si cela échoue également, aucune réponse inventée n’est affichée et la nouvelle tentative reste disponible.",
+  "announce114.h3": "Les modèles de raisonnement ne transforment plus une pensée interne en fausse réponse finale.",
+  "announce114.h4": "Le budget de 1024 jetons reste partagé entre le raisonnement et la sortie visible.",
+  "release114.note1": "Correction du raisonnement dupliqué : le texte du panneau de raisonnement n’est plus répété dans la réponse générée.",
+  "release114.note2": "La nouvelle tentative automatique sans réflexion reste active lorsque la première tentative ne produit aucune réponse visible.",
+  "release114.note3": "Aucune réponse n’est inventée si les deux tentatives échouent ; le message peut être généré à nouveau.",
+  "release114.note4": "Le budget de 1024 jetons est inchangé et inclut le raisonnement."
  },
  "ar": {
   "chat.writeMessage": "اكتب رسالة…",
@@ -4104,7 +4144,17 @@ export const LOCALES_DATA = {
   "release113.note1": "إصلاح انتهاء نماذج الاستدلال بإجابة فارغة: إعادة المحاولة تلقائيًا من دون التفكير، وعرض نص التفكير بدلًا من التخلص منه.",
   "release113.note2": "أصبحت إعادة الإنشاء تعمل مجددًا للرسائل التي لم تكن تعرض سابقًا سوى «لم يتم إنشاء أي رد.»",
   "release113.note3": "يظل حد الرد 1024 رمزًا لكل رسالة، بما في ذلك التفكير.",
-  "release113.note4": "تم تحديث إنشاء Android: Node 24 وأحدث إجراءات GitHub، ولم تعد تظهر تحذيرات إيقاف Node.js 20."
+  "release113.note4": "تم تحديث إنشاء Android: Node 24 وأحدث إجراءات GitHub، ولم تعد تظهر تحذيرات إيقاف Node.js 20.",
+  "announce114.date": "29 ديسمبر 2026",
+  "announce114.headline": "إصلاح: لم يعد نص الاستدلال يتكرر بوصفه الإجابة المُنشأة",
+  "announce114.h1": "أصبحت لوحة الاستدلال والإجابة الظاهرة منفصلتين الآن. لن يظهر نص مثل «ex» أو فكرة وسيطة مرتين في المحادثة.",
+  "announce114.h2": "إذا لم تُنتج المحاولة الأولى سوى الاستدلال، فسيعيد OrionORT المحاولة من دون تفكير؛ وإذا فشلت المحاولة أيضًا، فلن يعرض إجابة مختلقة وسيُبقي خيار retry متاحًا.",
+  "announce114.h3": "لم تعد نماذج الاستدلال تحوّل فكرة داخلية إلى إجابة نهائية زائفة.",
+  "announce114.h4": "تظل ميزانية الرموز البالغة 1024 مشتركة بين الاستدلال والمخرجات الظاهرة.",
+  "release114.note1": "تم إصلاح تكرار الاستدلال: لم يعد النص الموجود في لوحة الاستدلال يتكرر بوصفه الإجابة المُنشأة.",
+  "release114.note2": "تظل إعادة المحاولة التلقائية من دون تفكير مفعّلة عندما لا تتضمن المحاولة الأولى إجابة ظاهرة.",
+  "release114.note3": "لن تُختلق إجابة عند فشل المحاولتين؛ ويمكن إنشاء الرسالة مرة أخرى.",
+  "release114.note4": "لم تتغير ميزانية الرموز البالغة 1024، وهي تشمل الاستدلال."
  },
  "pt": {
   "chat.writeMessage": "Escreva uma mensagem…",
@@ -4925,7 +4975,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Corrigido o problema de modelos de raciocínio terminarem com uma resposta vazia: nova tentativa automática sem raciocínio, e o texto de raciocínio é exibido em vez de descartado.",
   "release113.note2": "Agora é possível regenerar mensagens que antes exibiam apenas “Nenhuma resposta foi gerada.”",
   "release113.note3": "O limite continua sendo de 1024 tokens por mensagem, incluindo o raciocínio.",
-  "release113.note4": "Compilação do Android atualizada: Node 24 e GitHub Actions atuais, sem mais avisos de descontinuação do Node.js 20."
+  "release113.note4": "Compilação do Android atualizada: Node 24 e GitHub Actions atuais, sem mais avisos de descontinuação do Node.js 20.",
+  "announce114.date": "29 de dezembro de 2026",
+  "announce114.headline": "Correção: o texto de raciocínio não é mais duplicado como resposta gerada",
+  "announce114.h1": "O painel de raciocínio e a resposta visível agora ficam separados. Textos como “ex” ou um pensamento intermediário não podem aparecer duas vezes no chat.",
+  "announce114.h2": "Se a primeira tentativa produzir apenas raciocínio, o OrionORT ainda tentará novamente sem pensar; se isso também falhar, não exibirá uma resposta inventada e manterá a opção de tentar novamente disponível.",
+  "announce114.h3": "Modelos de raciocínio não transformam mais um pensamento interno em uma falsa resposta final.",
+  "announce114.h4": "O limite de 1024 tokens continua compartilhado entre o raciocínio e a resposta visível.",
+  "release114.note1": "Corrigida a duplicação do raciocínio: o texto no painel de raciocínio não é mais repetido como resposta gerada.",
+  "release114.note2": "A nova tentativa automática sem pensar continua ativa quando a primeira tentativa não gera uma resposta visível.",
+  "release114.note3": "Nenhuma resposta é inventada quando as duas tentativas falham; a mensagem pode ser gerada novamente.",
+  "release114.note4": "O limite de 1024 tokens não foi alterado e inclui o raciocínio."
  },
  "ru": {
   "chat.writeMessage": "Напишите сообщение…",
@@ -5746,7 +5806,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Исправлена проблема, из-за которой модели с рассуждениями завершали ответ пустым: теперь запрос автоматически повторяется без размышлений, а текст размышлений показывается, а не отбрасывается.",
   "release113.note2": "Повторная генерация снова работает для сообщений, в которых раньше отображалось только «Ответ не был сгенерирован».",
   "release113.note3": "Лимит ответа по-прежнему составляет 1024 токена на сообщение, включая размышления.",
-  "release113.note4": "Обновлена сборка Android: Node 24 и актуальные GitHub Actions, больше никаких предупреждений об устаревании Node.js 20."
+  "release113.note4": "Обновлена сборка Android: Node 24 и актуальные GitHub Actions, больше никаких предупреждений об устаревании Node.js 20.",
+  "announce114.date": "29 декабря 2026 года",
+  "announce114.headline": "Исправлено: текст рассуждений больше не дублируется в сгенерированном ответе",
+  "announce114.h1": "Панель рассуждений и видимый ответ теперь разделены. Текст вроде «ex» или промежуточная мысль больше не появятся в чате дважды.",
+  "announce114.h2": "Если первая попытка выдаёт только рассуждения, OrionORT повторяет попытку без режима обдумывания; если и это не помогает, он не показывает выдуманный ответ, а возможность повторить попытку остаётся доступной.",
+  "announce114.h3": "Модели рассуждений больше не превращают внутреннюю мысль в ложный окончательный ответ.",
+  "announce114.h4": "Бюджет в 1024 токена по-прежнему общий для рассуждений и видимого ответа.",
+  "release114.note1": "Исправлено дублирование рассуждений: текст из панели рассуждений больше не повторяется в сгенерированном ответе.",
+  "release114.note2": "Автоматический повтор без режима обдумывания по-прежнему выполняется, если после первой попытки нет видимого ответа.",
+  "release114.note3": "Если обе попытки не удались, ответ не выдумывается; сообщение можно сгенерировать заново.",
+  "release114.note4": "Бюджет в 1024 токена не изменился и включает рассуждения."
  },
  "de": {
   "chat.writeMessage": "Schreibe eine Nachricht…",
@@ -6567,7 +6637,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Behoben: Reasoning-Modelle beendeten ihre Antwort mit einer leeren Ausgabe. Automatischer erneuter Versuch ohne Denkprozess; der Denktext wird angezeigt, statt verworfen zu werden.",
   "release113.note2": "„Erneut generieren“ funktioniert wieder bei Nachrichten, bei denen zuvor nur „Es wurde keine Antwort generiert.“ angezeigt wurde.",
   "release113.note3": "Das Antwortlimit bleibt bei 1024 Tokens pro Nachricht, einschließlich Denkprozess.",
-  "release113.note4": "Android-Build aktualisiert: Node 24 und aktuelle GitHub Actions, keine Node.js-20-Veraltungswarnungen mehr."
+  "release113.note4": "Android-Build aktualisiert: Node 24 und aktuelle GitHub Actions, keine Node.js-20-Veraltungswarnungen mehr.",
+  "announce114.date": "29. Dezember 2026",
+  "announce114.headline": "Fehler behoben: Der Reasoning-Text wird nicht mehr als generierte Antwort dupliziert",
+  "announce114.h1": "Das Reasoning-Feld und die sichtbare Antwort bleiben jetzt getrennt. Text wie „ex“ oder ein Zwischengedanke erscheint nicht mehr doppelt im Chat.",
+  "announce114.h2": "Wenn der erste Versuch nur Reasoning liefert, versucht OrionORT es weiterhin ohne Thinking erneut. Schlägt auch das fehl, wird keine Antwort erfunden und der erneute Versuch bleibt verfügbar.",
+  "announce114.h3": "Reasoning-Modelle wandeln interne Gedanken nicht mehr in falsche Antworten um.",
+  "announce114.h4": "Das Token-Budget von 1024 wird weiterhin gemeinsam für Reasoning und sichtbare Ausgabe genutzt.",
+  "release114.note1": "Dupliziertes Reasoning behoben: Der Text im Reasoning-Feld wird nicht mehr als generierte Antwort wiederholt.",
+  "release114.note2": "Der automatische erneute Versuch ohne Thinking bleibt aktiv, wenn der erste Versuch keine sichtbare Antwort liefert.",
+  "release114.note3": "Wenn beide Versuche fehlschlagen, wird keine Antwort erfunden; die Nachricht kann erneut generiert werden.",
+  "release114.note4": "Das Token-Budget von 1024 bleibt unverändert und umfasst Reasoning."
  },
  "hi": {
   "chat.writeMessage": "एक संदेश लिखें…",
@@ -7388,7 +7468,17 @@ export const LOCALES_DATA = {
   "release113.note1": "रीजनिंग मॉडल के खाली जवाब देकर समाप्त होने की समस्या ठीक की गई: सोचने की प्रक्रिया के बिना अपने-आप फिर से कोशिश होती है और सोचने वाला टेक्स्ट हटाने के बजाय दिखाया जाता है।",
   "release113.note2": "जिन संदेशों पर पहले सिर्फ़ 'कोई जवाब जनरेट नहीं किया गया।' दिखता था, उन पर अब फिर से जनरेट करना काम करता है।",
   "release113.note3": "प्रति संदेश जवाब की सीमा 1024 टोकन ही रहती है; इसमें सोचने की प्रक्रिया भी शामिल है।",
-  "release113.note4": "Android बिल्ड अपडेट किया गया: Node 24 और मौजूदा GitHub Actions के साथ अब Node.js 20 के डिप्रिकेशन की चेतावनियाँ नहीं आएँगी।"
+  "release113.note4": "Android बिल्ड अपडेट किया गया: Node 24 और मौजूदा GitHub Actions के साथ अब Node.js 20 के डिप्रिकेशन की चेतावनियाँ नहीं आएँगी।",
+  "announce114.date": "29 दिसंबर 2026",
+  "announce114.headline": "सुधार: रीजनिंग टेक्स्ट अब जनरेट किए गए उत्तर के रूप में दोहराया नहीं जाता",
+  "announce114.h1": "रीजनिंग पैनल और दिखाई देने वाला उत्तर अब अलग-अलग रखे जाते हैं। 'ex' जैसे टेक्स्ट या बीच के विचार चैट में दो बार दिखाई नहीं दे सकते।",
+  "announce114.h2": "अगर पहली कोशिश में केवल रीजनिंग मिलती है, तो OrionORT बिना सोच-विचार के फिर retry करता है; अगर वह भी विफल होता है, तो यह कोई मनगढ़ंत उत्तर नहीं दिखाता और retry का विकल्प उपलब्ध रखता है।",
+  "announce114.h3": "रीजनिंग मॉडल अब किसी आंतरिक विचार को गलत तरीके से अंतिम उत्तर में नहीं बदलते।",
+  "announce114.h4": "1024-टोकन की सीमा रीजनिंग और दिखाई देने वाले आउटपुट के बीच साझा रहती है।",
+  "release114.note1": "दोहराई गई रीजनिंग की समस्या ठीक की गई: रीजनिंग पैनल का टेक्स्ट अब जनरेट किए गए उत्तर के रूप में दोहराया नहीं जाता।",
+  "release114.note2": "पहली कोशिश में दिखाई देने वाला उत्तर न मिलने पर बिना सोच-विचार के स्वचालित retry अब भी सक्रिय रहता है।",
+  "release114.note3": "अगर दोनों कोशिशें विफल होती हैं, तो कोई उत्तर गढ़ा नहीं जाता; संदेश फिर से जनरेट किया जा सकता है।",
+  "release114.note4": "1024-टोकन की सीमा में कोई बदलाव नहीं है और इसमें रीजनिंग शामिल है।"
  },
  "id": {
   "chat.writeMessage": "Tulis pesan…",
@@ -8209,7 +8299,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Memperbaiki model penalaran yang mengakhiri balasan dengan jawaban kosong: percobaan ulang otomatis tanpa pemikiran, dan teks pemikiran ditampilkan alih-alih dibuang.",
   "release113.note2": "Buat ulang berfungsi lagi pada pesan yang sebelumnya hanya menampilkan 'Tidak ada respons yang dihasilkan.'",
   "release113.note3": "Batas balasan tetap 1024 token per pesan, termasuk pemikiran.",
-  "release113.note4": "Build Android diperbarui: Node 24 dan GitHub Actions versi terkini, tanpa lagi peringatan penghentian dukungan Node.js 20."
+  "release113.note4": "Build Android diperbarui: Node 24 dan GitHub Actions versi terkini, tanpa lagi peringatan penghentian dukungan Node.js 20.",
+  "announce114.date": "29 Desember 2026",
+  "announce114.headline": "Perbaikan: teks penalaran tidak lagi diduplikasi sebagai jawaban yang dihasilkan",
+  "announce114.h1": "Panel penalaran dan jawaban yang terlihat kini dipisahkan. Teks seperti 'ex' atau pemikiran perantara tidak akan muncul dua kali di chat.",
+  "announce114.h2": "Jika percobaan pertama hanya menghasilkan penalaran, OrionORT tetap mencoba lagi tanpa berpikir; jika upaya itu juga gagal, OrionORT tidak menampilkan jawaban rekaan dan opsi untuk mencoba lagi tetap tersedia.",
+  "announce114.h3": "Model penalaran tidak lagi mengubah pemikiran internal menjadi jawaban akhir yang keliru.",
+  "announce114.h4": "Batas 1024 token tetap digunakan bersama untuk penalaran dan keluaran yang terlihat.",
+  "release114.note1": "Duplikasi penalaran telah diperbaiki: teks di panel penalaran tidak lagi diulang sebagai jawaban yang dihasilkan.",
+  "release114.note2": "Percobaan ulang otomatis tanpa berpikir tetap aktif saat percobaan pertama tidak menghasilkan jawaban yang terlihat.",
+  "release114.note3": "Tidak ada jawaban yang direka jika kedua percobaan gagal; pesan dapat dibuat ulang.",
+  "release114.note4": "Batas 1024 token tidak berubah dan mencakup penalaran."
  },
  "ja": {
   "chat.writeMessage": "メッセージを入力…",
@@ -9030,7 +9130,17 @@ export const LOCALES_DATA = {
   "release113.note1": "推論モデルの回答が空になる問題を修正しました。思考なしで自動的に再試行し、破棄されていた思考テキストを表示します。",
   "release113.note2": "以前は「応答を生成できませんでした。」とだけ表示されていたメッセージでも、再生成が再び機能します。",
   "release113.note3": "思考を含め、メッセージごとの回答上限は1024トークンのままです。",
-  "release113.note4": "Androidのビルドを更新しました。Node 24と最新のGitHub Actionsにより、Node.js 20の非推奨警告が表示されなくなりました。"
+  "release113.note4": "Androidのビルドを更新しました。Node 24と最新のGitHub Actionsにより、Node.js 20の非推奨警告が表示されなくなりました。",
+  "announce114.date": "2026年12月29日",
+  "announce114.headline": "修正：推論テキストが生成された回答として重複表示されなくなりました",
+  "announce114.h1": "推論パネルと表示される回答が別々に保持されるようになりました。「ex」のようなテキストや途中の思考が、チャットに二重に表示されることはありません。",
+  "announce114.h2": "最初の試行で推論のみが生成された場合、OrionORTは引き続き思考なしで再試行します。それでも失敗した場合、回答を捏造せず、再試行できる状態を保ちます。",
+  "announce114.h3": "推論モデルが内部の思考を誤って最終回答として出力することはなくなりました。",
+  "announce114.h4": "1024トークンの予算は引き続き、推論と表示される出力で共有されます。",
+  "release114.note1": "推論の重複表示を修正しました。推論パネル内のテキストが、生成された回答として繰り返し表示されることはありません。",
+  "release114.note2": "最初の試行で表示される回答が得られなかった場合、思考なしで自動再試行する機能は引き続き有効です。",
+  "release114.note3": "両方の試行に失敗した場合、回答を捏造しません。メッセージは再生成できます。",
+  "release114.note4": "1024トークンの予算に変更はなく、推論もその対象に含まれます。"
  },
  "ko": {
   "chat.writeMessage": "메시지 작성…",
@@ -9851,7 +9961,17 @@ export const LOCALES_DATA = {
   "release113.note1": "추론 모델이 빈 답변으로 끝나던 문제를 수정했습니다. 사고 과정 없이 자동으로 다시 시도하며, 사고 텍스트가 버려지지 않고 표시됩니다.",
   "release113.note2": "이전에 '응답이 생성되지 않았습니다.'만 표시되던 메시지에서도 다시 생성 기능이 정상적으로 작동합니다.",
   "release113.note3": "사고 과정을 포함해 메시지당 답변 제한은 1024 토큰으로 유지됩니다.",
-  "release113.note4": "Android 빌드를 업데이트했습니다. Node 24 및 최신 GitHub Actions를 사용하며, 이제 Node.js 20 지원 중단 경고가 표시되지 않습니다."
+  "release113.note4": "Android 빌드를 업데이트했습니다. Node 24 및 최신 GitHub Actions를 사용하며, 이제 Node.js 20 지원 중단 경고가 표시되지 않습니다.",
+  "announce114.date": "2026년 12월 29일",
+  "announce114.headline": "수정: 추론 텍스트가 생성된 답변에 중복 표시되지 않습니다",
+  "announce114.h1": "이제 추론 패널과 사용자에게 표시되는 답변이 분리됩니다. 'ex'와 같은 텍스트나 중간 생각이 채팅에 두 번 표시되지 않습니다.",
+  "announce114.h2": "첫 번째 시도에서 추론만 생성되면 OrionORT는 생각 없이 다시 시도합니다. 이 시도도 실패하면 답변을 지어내지 않고 재시도할 수 있도록 유지합니다.",
+  "announce114.h3": "이제 추론 모델이 내부 생각을 잘못된 최종 답변으로 표시하지 않습니다.",
+  "announce114.h4": "1024토큰 예산은 추론과 사용자에게 표시되는 출력에 계속 공유됩니다.",
+  "release114.note1": "추론 중복 표시 문제를 수정했습니다. 추론 패널의 텍스트가 생성된 답변에 반복 표시되지 않습니다.",
+  "release114.note2": "첫 번째 시도에서 사용자에게 표시되는 답변이 없을 때 생각 없이 자동으로 재시도하는 기능은 계속 활성화되어 있습니다.",
+  "release114.note3": "두 번의 시도가 모두 실패해도 답변을 지어내지 않습니다. 메시지를 다시 생성할 수 있습니다.",
+  "release114.note4": "1024토큰 예산은 변경되지 않았으며 추론도 포함합니다."
  },
  "sw": {
   "chat.writeMessage": "Andika ujumbe…",
@@ -10672,7 +10792,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Imerekebisha miundo ya kufikiri kuishia na jibu tupu: kujaribu tena kiotomatiki bila kufikiri, na maandishi ya kufikiri kuonyeshwa badala ya kutupiliwa mbali.",
   "release113.note2": "Kuzalisha upya kunafanya kazi tena kwenye ujumbe ambao hapo awali ulionyesha tu 'Hakuna jibu lililotolewa.'",
   "release113.note3": "Kikomo cha majibu kinasalia kuwa tokeni 1024 kwa kila ujumbe, pamoja na kufikiri.",
-  "release113.note4": "Ujenzi wa Android umesasishwa: Node 24 na GitHub Actions za sasa, hakuna tena maonyo ya kuacha kutumia Node.js 20."
+  "release113.note4": "Ujenzi wa Android umesasishwa: Node 24 na GitHub Actions za sasa, hakuna tena maonyo ya kuacha kutumia Node.js 20.",
+  "announce114.date": "29 Desemba 2026",
+  "announce114.headline": "Imerekebishwa: maandishi ya hoja hayaigwi tena kama jibu lililozalishwa",
+  "announce114.h1": "Paneli ya hoja na jibu linaloonekana sasa vimetenganishwa. Maandishi kama 'ex' au wazo la muda hayawezi kuonekana mara mbili kwenye gumzo.",
+  "announce114.h2": "Ikiwa jaribio la kwanza litatoa hoja pekee, OrionORT bado itajaribu tena bila kufikiri; jaribio hilo likishindwa pia, haitaonyesha jibu lililobuniwa na itaacha chaguo la kujaribu tena likiwa linapatikana.",
+  "announce114.h3": "Miundo ya hoja haigeuzi tena wazo la ndani kuwa jibu la mwisho lisilo sahihi.",
+  "announce114.h4": "Kikomo cha tokeni 1024 bado kinashirikiwa kati ya hoja na matokeo yanayoonekana.",
+  "release114.note1": "Imerekebishwa hoja iliyorudiwa: maandishi kwenye paneli ya hoja hayarudiwi tena kama jibu lililozalishwa.",
+  "release114.note2": "Jaribio la kiotomatiki tena bila kufikiri hubaki likiwashwa ikiwa jaribio la kwanza halitoi jibu linaloonekana.",
+  "release114.note3": "Hakuna jibu linalobuniwa ikiwa majaribio yote mawili yatashindwa; ujumbe unaweza kuzalishwa tena.",
+  "release114.note4": "Kikomo cha tokeni 1024 hakijabadilika na kinajumuisha hoja."
  },
  "tr": {
   "chat.writeMessage": "Bir mesaj yaz…",
@@ -11493,7 +11623,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Akıl yürütme modellerinin boş yanıtla sonlanması düzeltildi: düşünme olmadan otomatik yeniden deneme yapılıyor ve düşünme metni atılmak yerine gösteriliyor.",
   "release113.note2": "Daha önce yalnızca 'No response was generated.' gösteren mesajlarda yeniden oluşturma artık çalışıyor.",
   "release113.note3": "Yanıt sınırı, düşünme dâhil, mesaj başına 1024 token olarak kaldı.",
-  "release113.note4": "Android derlemesi güncellendi: Node 24 ve güncel GitHub Actions; artık Node.js 20 kullanımdan kaldırma uyarıları yok."
+  "release113.note4": "Android derlemesi güncellendi: Node 24 ve güncel GitHub Actions; artık Node.js 20 kullanımdan kaldırma uyarıları yok.",
+  "announce114.date": "29 Aralık 2026",
+  "announce114.headline": "Düzeltme: akıl yürütme metni artık oluşturulan yanıt olarak yinelenmiyor",
+  "announce114.h1": "Akıl yürütme paneli ile görünen yanıt artık birbirinden ayrı tutuluyor. “ex” gibi metinler veya ara düşünceler sohbette iki kez görünemez.",
+  "announce114.h2": "İlk denemede yalnızca akıl yürütme üretilirse OrionORT düşünme olmadan yeniden dener; bu da başarısız olursa uydurma bir yanıt göstermez ve yeniden deneme seçeneğini kullanılabilir tutar.",
+  "announce114.h3": "Akıl yürütme modelleri artık dahili bir düşünceyi yanlış bir nihai yanıta dönüştürmüyor.",
+  "announce114.h4": "1024 tokenlık bütçe, akıl yürütme ve görünen çıktı arasında paylaşılmaya devam ediyor.",
+  "release114.note1": "Yinelenen akıl yürütme düzeltildi: akıl yürütme panelindeki metin artık oluşturulan yanıt olarak tekrarlanmıyor.",
+  "release114.note2": "İlk denemede görünür bir yanıt yoksa düşünme olmadan otomatik yeniden deneme devam ediyor.",
+  "release114.note3": "Her iki deneme de başarısız olduğunda yanıt uydurulmuyor; mesaj yeniden oluşturulabiliyor.",
+  "release114.note4": "1024 tokenlık bütçe değişmedi ve akıl yürütmeyi de kapsıyor."
  },
  "vi": {
   "chat.writeMessage": "Viết tin nhắn…",
@@ -12314,7 +12454,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Đã khắc phục lỗi các mô hình suy luận kết thúc bằng câu trả lời trống: tự động thử lại mà không suy nghĩ và hiển thị phần nội dung suy nghĩ thay vì loại bỏ.",
   "release113.note2": "Tính năng Tạo lại hoạt động trở lại với những tin nhắn trước đây chỉ hiển thị “Không có phản hồi nào được tạo.”",
   "release113.note3": "Giới hạn phản hồi vẫn là 1024 token cho mỗi tin nhắn, bao gồm cả phần suy nghĩ.",
-  "release113.note4": "Đã cập nhật quy trình build Android: Node 24 và GitHub Actions hiện hành, không còn cảnh báo ngừng hỗ trợ Node.js 20."
+  "release113.note4": "Đã cập nhật quy trình build Android: Node 24 và GitHub Actions hiện hành, không còn cảnh báo ngừng hỗ trợ Node.js 20.",
+  "announce114.date": "29 tháng 12 năm 2026",
+  "announce114.headline": "Sửa lỗi: văn bản suy luận không còn bị lặp lại thành câu trả lời được tạo",
+  "announce114.h1": "Khung suy luận và câu trả lời hiển thị giờ được giữ tách biệt. Văn bản như “ex” hoặc một ý nghĩ trung gian sẽ không xuất hiện hai lần trong cuộc trò chuyện.",
+  "announce114.h2": "Nếu lần thử đầu tiên chỉ tạo ra phần suy luận, OrionORT vẫn thử lại mà không suy nghĩ; nếu lần đó cũng thất bại, ứng dụng sẽ không đưa ra câu trả lời bịa đặt và vẫn cho phép thử lại.",
+  "announce114.h3": "Các mô hình suy luận không còn biến suy nghĩ nội bộ thành câu trả lời cuối cùng sai lệch.",
+  "announce114.h4": "Giới hạn 1024 token vẫn được dùng chung cho phần suy luận và nội dung hiển thị.",
+  "release114.note1": "Đã sửa lỗi lặp phần suy luận: văn bản trong khung suy luận không còn bị lặp lại thành câu trả lời được tạo.",
+  "release114.note2": "Tính năng tự động thử lại mà không suy nghĩ vẫn hoạt động khi lần thử đầu tiên không có câu trả lời hiển thị.",
+  "release114.note3": "Không tạo câu trả lời khi cả hai lần thử đều thất bại; có thể tạo lại tin nhắn.",
+  "release114.note4": "Giới hạn 1024 token không thay đổi và bao gồm cả phần suy luận."
  },
  "it": {
   "chat.writeMessage": "Scrivi un messaggio…",
@@ -13135,7 +13285,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Corretti i modelli con ragionamento che finivano con risposta vuota: nuovo tentativo automatico senza ragionamento e, se serve, il testo del ragionamento viene mostrato invece di essere buttato via.",
   "release113.note2": "Rigenera torna a funzionare sui messaggi che prima mostravano solo 'Non è stata generata una risposta.'",
   "release113.note3": "Il limite resta 1024 token per messaggio, ragionamento incluso.",
-  "release113.note4": "Build Android aggiornata: Node 24 e GitHub Actions correnti, niente più avvisi di deprecazione Node.js 20."
+  "release113.note4": "Build Android aggiornata: Node 24 e GitHub Actions correnti, niente più avvisi di deprecazione Node.js 20.",
+  "announce114.date": "29 dicembre 2026",
+  "announce114.headline": "Correzione: il testo del ragionamento non viene più duplicato come risposta generata",
+  "announce114.h1": "Il riquadro del ragionamento e la risposta visibile ora restano separati. Testi come “ex” o un pensiero intermedio non possono più apparire due volte nella chat.",
+  "announce114.h2": "Se il primo tentativo produce solo ragionamento, OrionORT riprova comunque senza pensiero; se fallisce anche il retry, non mostra una risposta inventata e lascia disponibile Rigenera.",
+  "announce114.h3": "I modelli con ragionamento non trasformano più un pensiero interno in una falsa risposta finale.",
+  "announce114.h4": "Il budget di 1024 token resta condiviso tra ragionamento e output visibile.",
+  "release114.note1": "Corretto il ragionamento duplicato: il testo nel riquadro non viene più ripetuto come risposta generata.",
+  "release114.note2": "Il retry automatico senza ragionamento resta attivo quando il primo tentativo non produce testo visibile.",
+  "release114.note3": "Se falliscono entrambi i tentativi non viene inventata alcuna risposta; il messaggio può essere rigenerato.",
+  "release114.note4": "Il budget resta 1024 token e include il ragionamento."
  },
  "bn": {
   "chat.writeMessage": "একটি বার্তা লিখুন…",
@@ -13956,7 +14116,17 @@ export const LOCALES_DATA = {
   "release113.note1": "reasoning মডেলের ফাঁকা উত্তর দিয়ে শেষ হওয়ার সমস্যা ঠিক করা হয়েছে: চিন্তা ছাড়া স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হয়, আর চিন্তার লেখাটি বাদ না দিয়ে দেখানো হয়।",
   "release113.note2": "যেসব বার্তায় আগে শুধু ‘কোনো উত্তর তৈরি করা হয়নি।’ দেখাত, সেগুলোতে এখন আবার Regenerate কাজ করে।",
   "release113.note3": "প্রতি বার্তার উত্তরসীমা 1024 টোকেনই থাকছে, চিন্তাসহ।",
-  "release113.note4": "Android বিল্ড আপডেট করা হয়েছে: Node 24 ও বর্তমান GitHub Actions ব্যবহার করা হচ্ছে, Node.js 20 অবচয়-সংক্রান্ত সতর্কতা আর নেই।"
+  "release113.note4": "Android বিল্ড আপডেট করা হয়েছে: Node 24 ও বর্তমান GitHub Actions ব্যবহার করা হচ্ছে, Node.js 20 অবচয়-সংক্রান্ত সতর্কতা আর নেই।",
+  "announce114.date": "২৯ ডিসেম্বর ২০২৬",
+  "announce114.headline": "সংশোধন: যুক্তির লেখা আর তৈরি করা উত্তর হিসেবে পুনরাবৃত্ত হয় না",
+  "announce114.h1": "যুক্তির প্যানেল ও দৃশ্যমান উত্তর এখন আলাদা রাখা হয়। ‘ex’-এর মতো লেখা বা মধ্যবর্তী কোনো চিন্তা চ্যাটে দুবার দেখা যাবে না।",
+  "announce114.h2": "প্রথম প্রচেষ্টায় শুধু যুক্তি তৈরি হলে, OrionORT এখনও চিন্তা ছাড়া আবার চেষ্টা করে; সেটিও ব্যর্থ হলে, কোনো মনগড়া উত্তর দেখায় না এবং আবার চেষ্টা করার সুযোগ রাখে।",
+  "announce114.h3": "যুক্তিভিত্তিক মডেলগুলো এখন আর অভ্যন্তরীণ চিন্তাকে ভুল করে চূড়ান্ত উত্তর হিসেবে দেখায় না।",
+  "announce114.h4": "যুক্তি ও দৃশ্যমান আউটপুটের জন্য 1024 টোকেনের সীমা এখনও যৌথভাবে প্রযোজ্য।",
+  "release114.note1": "পুনরাবৃত্ত যুক্তির সমস্যা ঠিক করা হয়েছে: যুক্তির প্যানেলের লেখা আর তৈরি করা উত্তর হিসেবে পুনরাবৃত্ত হয় না।",
+  "release114.note2": "প্রথম প্রচেষ্টায় দৃশ্যমান উত্তর না থাকলে, চিন্তা ছাড়া স্বয়ংক্রিয়ভাবে আবার চেষ্টা করার ব্যবস্থা সক্রিয় থাকে।",
+  "release114.note3": "দুই প্রচেষ্টাই ব্যর্থ হলে কোনো উত্তর মনগড়া করে তৈরি করা হয় না; বার্তাটি আবার তৈরি করা যাবে।",
+  "release114.note4": "1024 টোকেনের সীমা অপরিবর্তিত রয়েছে এবং এর মধ্যে যুক্তিও অন্তর্ভুক্ত।"
  },
  "ur": {
   "chat.writeMessage": "پیغام لکھیں…",
@@ -14777,7 +14947,17 @@ export const LOCALES_DATA = {
   "release113.note1": "استدلالی ماڈلز کے خالی جواب پر ختم ہونے کا مسئلہ درست کر دیا گیا: سوچے بغیر خودکار طور پر دوبارہ کوشش کی جاتی ہے، اور سوچنے کا متن ضائع کرنے کے بجائے دکھایا جاتا ہے۔",
   "release113.note2": "ان پیغامات پر دوبارہ تخلیق کرنے کا اختیار پھر سے کام کرتا ہے جن پر پہلے صرف 'کوئی جواب تیار نہیں کیا گیا۔' دکھائی دیتا تھا۔",
   "release113.note3": "ہر پیغام کے لیے جواب کی حد 1024 ٹوکنز برقرار ہے، جس میں سوچنے کے ٹوکنز بھی شامل ہیں۔",
-  "release113.note4": "Android کی بلڈ اپ ڈیٹ کر دی گئی ہے: Node 24 اور موجودہ GitHub Actions، اب Node.js 20 کی فرسودگی سے متعلق تنبیہات نہیں آئیں گی۔"
+  "release113.note4": "Android کی بلڈ اپ ڈیٹ کر دی گئی ہے: Node 24 اور موجودہ GitHub Actions، اب Node.js 20 کی فرسودگی سے متعلق تنبیہات نہیں آئیں گی۔",
+  "announce114.date": "29 دسمبر 2026",
+  "announce114.headline": "درستگی: استدلالی متن اب تیار کردہ جواب کے طور پر دوبارہ ظاہر نہیں ہوتا",
+  "announce114.h1": "استدلالی پینل اور نظر آنے والے جواب کو اب الگ رکھا جاتا ہے۔ 'ex' جیسا متن یا کوئی درمیانی خیال چیٹ میں دو بار ظاہر نہیں ہو سکتا۔",
+  "announce114.h2": "اگر پہلی کوشش میں صرف استدلال سامنے آئے، تو OrionORT بغیر سوچے دوبارہ کوشش کرتا ہے؛ اگر یہ کوشش بھی ناکام ہو، تو کوئی من گھڑت جواب نہیں دکھایا جاتا اور retry دستیاب رہتا ہے۔",
+  "announce114.h3": "استدلالی ماڈلز اب کسی اندرونی خیال کو غلطی سے حتمی جواب نہیں بناتے۔",
+  "announce114.h4": "1024 ٹوکن کی حد استدلال اور نظر آنے والے آؤٹ پٹ کے درمیان مشترک رہتی ہے۔",
+  "release114.note1": "دہرائے گئے استدلال کا مسئلہ درست کر دیا گیا ہے: استدلالی پینل کا متن اب تیار کردہ جواب کے طور پر دوبارہ نہیں دکھایا جاتا۔",
+  "release114.note2": "جب پہلی کوشش میں کوئی نظر آنے والا جواب نہ ہو، تو بغیر سوچے خودکار retry جاری رہتا ہے۔",
+  "release114.note3": "اگر دونوں کوششیں ناکام ہوں تو کوئی جواب نہیں گھڑا جاتا؛ پیغام دوبارہ تیار کیا جا سکتا ہے۔",
+  "release114.note4": "1024 ٹوکن کی حد میں کوئی تبدیلی نہیں ہوئی اور اس میں استدلال بھی شامل ہے۔"
  },
  "fa": {
   "chat.writeMessage": "یک پیام بنویسید…",
@@ -15598,7 +15778,17 @@ export const LOCALES_DATA = {
   "release113.note1": "مشکل پایان‌یافتن پاسخ مدل‌های استدلالی با پاسخ خالی برطرف شد: تلاش دوبارهٔ خودکار بدون تفکر انجام می‌شود و متن تفکر به‌جای دور انداخته‌شدن نمایش داده می‌شود.",
   "release113.note2": "تولید دوبارهٔ پاسخ برای پیام‌هایی که قبلاً فقط «پاسخی تولید نشد.» نشان می‌دادند، دوباره کار می‌کند.",
   "release113.note3": "محدودیت پاسخ برای هر پیام همچنان 1024 توکن است و تفکر را هم شامل می‌شود.",
-  "release113.note4": "ساخت Android به‌روزرسانی شد: Node 24 و GitHub Actions به‌روز؛ دیگر هشدارهای منسوخ‌شدن Node.js 20 نمایش داده نمی‌شوند."
+  "release113.note4": "ساخت Android به‌روزرسانی شد: Node 24 و GitHub Actions به‌روز؛ دیگر هشدارهای منسوخ‌شدن Node.js 20 نمایش داده نمی‌شوند.",
+  "announce114.date": "۲۹ دسامبر ۲۰۲۶",
+  "announce114.headline": "رفع شد: متن استدلال دیگر به‌عنوان پاسخ تولیدشده تکرار نمی‌شود",
+  "announce114.h1": "پنل استدلال و پاسخ قابل‌مشاهده اکنون جدا از هم نگه داشته می‌شوند. متنی مانند «ex» یا یک فکر میانی نمی‌تواند دوبار در گفتگو نمایش داده شود.",
+  "announce114.h2": "اگر تلاش اول فقط استدلال تولید کند، OrionORT همچنان بدون thinking دوباره تلاش می‌کند؛ اگر این تلاش هم ناموفق باشد، پاسخی ساختگی نمایش نمی‌دهد و امکان retry را حفظ می‌کند.",
+  "announce114.h3": "مدل‌های استدلالی دیگر یک فکر درونی را به پاسخ نهاییِ نادرست تبدیل نمی‌کنند.",
+  "announce114.h4": "بودجهٔ 1024 توکنی همچنان میان استدلال و خروجی قابل‌مشاهده مشترک است.",
+  "release114.note1": "تکرار استدلال برطرف شد: متن پنل استدلال دیگر به‌عنوان پاسخ تولیدشده تکرار نمی‌شود.",
+  "release114.note2": "اگر تلاش اول پاسخی قابل‌مشاهده نداشته باشد، retry خودکار بدون thinking همچنان فعال است.",
+  "release114.note3": "اگر هر دو تلاش ناموفق باشند، پاسخی ساخته نمی‌شود؛ می‌توان پیام را دوباره تولید کرد.",
+  "release114.note4": "بودجهٔ 1024 توکنی بدون تغییر است و استدلال را نیز دربرمی‌گیرد."
  },
  "tl": {
   "chat.writeMessage": "Magsulat ng mensahe…",
@@ -16419,7 +16609,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Inayos ang mga reasoning model na nagtatapos sa walang-lamang sagot: awtomatikong susubukan muli nang walang thinking, at ipapakita ang text ng thinking sa halip na itapon ito.",
   "release113.note2": "Gumagana na muli ang Regenerate sa mga mensaheng dati ay 'Walang nabuo na tugon.' lang ang ipinapakita.",
   "release113.note3": "Nananatili sa 1024 token bawat mensahe ang limitasyon sa tugon, kasama ang thinking.",
-  "release113.note4": "Na-update ang Android build: Node 24 at mga kasalukuyang GitHub Actions, wala nang babala tungkol sa paghinto ng suporta sa Node.js 20."
+  "release113.note4": "Na-update ang Android build: Node 24 at mga kasalukuyang GitHub Actions, wala nang babala tungkol sa paghinto ng suporta sa Node.js 20.",
+  "announce114.date": "29 Disyembre 2026",
+  "announce114.headline": "Pag-aayos: hindi na nadodoble ang text ng pangangatwiran bilang nabuong sagot",
+  "announce114.h1": "Magkahiwalay na ngayon ang panel ng pangangatwiran at ang nakikitang sagot. Hindi na maaaring lumabas nang dalawang beses sa chat ang text gaya ng 'ex' o isang pansamantalang kaisipan.",
+  "announce114.h2": "Kung pangangatwiran lang ang resulta ng unang pagsubok, susubok pa rin muli ang OrionORT nang walang pag-iisip; kung mabigo rin iyon, hindi ito magpapakita ng inimbentong sagot at mananatiling available ang muling pagsubok.",
+  "announce114.h3": "Hindi na ginagawang maling pinal na sagot ng mga modelong pangangatwiran ang isang panloob na kaisipan.",
+  "announce114.h4": "Nananatiling pinagsasaluhan ng pangangatwiran at nakikitang output ang 1024-token na badyet.",
+  "release114.note1": "Naayos ang pagdodoble ng pangangatwiran: hindi na inuulit bilang nabuong sagot ang text sa panel ng pangangatwiran.",
+  "release114.note2": "Nananatiling aktibo ang awtomatikong muling pagsubok nang walang pag-iisip kapag walang nakikitang sagot sa unang pagsubok.",
+  "release114.note3": "Walang iniimbentong sagot kapag nabigo ang parehong pagsubok; maaaring buuin muli ang mensahe.",
+  "release114.note4": "Hindi nagbago ang 1024-token na badyet at kabilang dito ang pangangatwiran."
  },
  "pl": {
   "chat.writeMessage": "Napisz wiadomość…",
@@ -17240,7 +17440,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Naprawiono sytuacje, w których modele rozumujące kończyły pustą odpowiedzią: automatyczne ponowienie próby bez myślenia, a tekst myślenia jest wyświetlany zamiast odrzucenia.",
   "release113.note2": "Ponowne generowanie znów działa dla wiadomości, które wcześniej wyświetlały tylko komunikat „Nie wygenerowano odpowiedzi”.",
   "release113.note3": "Limit odpowiedzi pozostaje bez zmian i wynosi 1024 tokeny na wiadomość, łącznie z myśleniem.",
-  "release113.note4": "Zaktualizowano kompilację Androida: Node 24 i aktualne GitHub Actions, koniec z ostrzeżeniami o wycofaniu Node.js 20."
+  "release113.note4": "Zaktualizowano kompilację Androida: Node 24 i aktualne GitHub Actions, koniec z ostrzeżeniami o wycofaniu Node.js 20.",
+  "announce114.date": "29 grudnia 2026",
+  "announce114.headline": "Poprawka: tekst rozumowania nie jest już duplikowany jako wygenerowana odpowiedź",
+  "announce114.h1": "Panel rozumowania i widoczna odpowiedź są teraz rozdzielone. Tekst taki jak „ex” lub myśl pośrednia nie pojawi się dwukrotnie na czacie.",
+  "announce114.h2": "Jeśli pierwsza próba zwróci wyłącznie rozumowanie, OrionORT nadal ponawia ją bez myślenia; jeśli to również się nie powiedzie, nie wyświetla zmyślonej odpowiedzi i pozostawia możliwość ponowienia próby.",
+  "announce114.h3": "Modele rozumujące nie zamieniają już wewnętrznej myśli w fałszywą odpowiedź końcową.",
+  "announce114.h4": "Limit 1024 tokenów nadal jest wspólny dla rozumowania i widocznego tekstu.",
+  "release114.note1": "Naprawiono duplikowanie rozumowania: tekst z panelu rozumowania nie jest już powtarzany jako wygenerowana odpowiedź.",
+  "release114.note2": "Automatyczne ponowienie bez myślenia nadal następuje, gdy pierwsza próba nie zwróci widocznej odpowiedzi.",
+  "release114.note3": "Gdy obie próby się nie powiodą, odpowiedź nie jest zmyślana; wiadomość można wygenerować ponownie.",
+  "release114.note4": "Limit 1024 tokenów pozostaje bez zmian i obejmuje rozumowanie."
  },
  "nl": {
   "chat.writeMessage": "Typ een bericht…",
@@ -18061,7 +18271,17 @@ export const LOCALES_DATA = {
   "release113.note1": "Opgelost dat redeneermodellen eindigden met een leeg antwoord: automatische nieuwe poging zonder denken, en de denkttekst wordt getoond in plaats van weggegooid.",
   "release113.note2": "Opnieuw genereren werkt weer bij berichten die eerder alleen 'Er is geen antwoord gegenereerd.' toonden.",
   "release113.note3": "De antwoordlimiet blijft 1024 tokens per bericht, inclusief het denken.",
-  "release113.note4": "Android-build bijgewerkt: Node 24 en actuele GitHub Actions, geen waarschuwingen meer over de uitfasering van Node.js 20."
+  "release113.note4": "Android-build bijgewerkt: Node 24 en actuele GitHub Actions, geen waarschuwingen meer over de uitfasering van Node.js 20.",
+  "announce114.date": "29 december 2026",
+  "announce114.headline": "Opgelost: redeneertekst wordt niet langer dubbel weergegeven als gegenereerd antwoord",
+  "announce114.h1": "Het redeneervenster en het zichtbare antwoord blijven nu gescheiden. Tekst zoals 'ex' of een tussengedachte kan niet twee keer in de chat verschijnen.",
+  "announce114.h2": "Als de eerste poging alleen redeneertekst oplevert, probeert OrionORT het nog steeds opnieuw zonder te denken; als ook dat mislukt, wordt er geen antwoord verzonnen en blijft de optie om het opnieuw te proberen beschikbaar.",
+  "announce114.h3": "Redeneermodellen zetten een interne gedachte niet langer om in een onjuist definitief antwoord.",
+  "announce114.h4": "Het budget van 1024 tokens blijft gedeeld door redeneerproces en zichtbare uitvoer.",
+  "release114.note1": "Dubbele redeneertekst opgelost: de tekst in het redeneervenster wordt niet langer herhaald als gegenereerd antwoord.",
+  "release114.note2": "De automatische nieuwe poging zonder te denken blijft actief wanneer de eerste poging geen zichtbaar antwoord oplevert.",
+  "release114.note3": "Er wordt geen antwoord verzonnen wanneer beide pogingen mislukken; het bericht kan opnieuw worden gegenereerd.",
+  "release114.note4": "Het budget van 1024 tokens is ongewijzigd en omvat de redeneertekst."
  },
  "ta": {
   "chat.writeMessage": "ஒரு செய்தி எழுதுங்கள்…",
@@ -18882,7 +19102,17 @@ export const LOCALES_DATA = {
   "release113.note1": "reasoning மாடல்கள் வெற்று பதிலுடன் முடிவது சரிசெய்யப்பட்டது: thinking இல்லாமல் தானாக மீண்டும் முயற்சிக்கப்படும்; மேலும், thinking உரை நிராகரிக்கப்படுவதற்குப் பதிலாகக் காட்டப்படும்.",
   "release113.note2": "முன்பு 'No response was generated.' என்று மட்டுமே காட்டிய செய்திகளில் Regenerate மீண்டும் செயல்படுகிறது.",
   "release113.note3": "thinking உட்பட, ஒவ்வொரு செய்திக்கும் பதில் வரம்பு 1024 tokens ஆகவே உள்ளது.",
-  "release113.note4": "Android build புதுப்பிக்கப்பட்டது: Node 24 மற்றும் தற்போதைய GitHub Actions; இனி Node.js 20 நீக்கப்படுவதற்கான எச்சரிக்கைகள் இல்லை."
+  "release113.note4": "Android build புதுப்பிக்கப்பட்டது: Node 24 மற்றும் தற்போதைய GitHub Actions; இனி Node.js 20 நீக்கப்படுவதற்கான எச்சரிக்கைகள் இல்லை.",
+  "announce114.date": "29 டிசம்பர் 2026",
+  "announce114.headline": "திருத்தம்: பகுத்தறிவு உரை இனி உருவாக்கப்பட்ட பதிலாக நகலெடுக்கப்படாது",
+  "announce114.h1": "பகுத்தறிவுப் பலகையும் பயனருக்குத் தெரியும் பதிலும் இப்போது தனித்தனியாக வைக்கப்பட்டுள்ளன. 'ex' போன்ற உரையோ இடைநிலைச் சிந்தனையோ அரட்டையில் இருமுறை தோன்றாது.",
+  "announce114.h2": "முதல் முயற்சியில் பகுத்தறிவு மட்டும் கிடைத்தால், OrionORT சிந்தனையின்றி மீண்டும் முயற்சிக்கும்; அதுவும் தோல்வியடைந்தால், புனையப்பட்ட பதிலைக் காட்டாமல் மீண்டும் முயற்சிக்கும் வசதியைத் தொடர்ந்து வழங்கும்.",
+  "announce114.h3": "பகுத்தறிவு மாதிரிகள் இனி உள்சிந்தனையைத் தவறான இறுதிப் பதிலாக மாற்றாது.",
+  "announce114.h4": "1024 டோக்கன் வரம்பு, பகுத்தறிவுக்கும் பயனருக்குத் தெரியும் வெளியீட்டுக்கும் பொதுவானதாகவே இருக்கும்.",
+  "release114.note1": "நகலான பகுத்தறிவு உரை சரிசெய்யப்பட்டது: பகுத்தறிவுப் பலகையில் உள்ள உரை இனி உருவாக்கப்பட்ட பதிலாக மீண்டும் இடம்பெறாது.",
+  "release114.note2": "முதல் முயற்சியில் பயனருக்குத் தெரியும் பதில் இல்லாதபோது, சிந்தனையின்றி தானாக மீண்டும் முயற்சிக்கும் வசதி தொடர்ந்து செயல்படும்.",
+  "release114.note3": "இரு முயற்சிகளும் தோல்வியடைந்தால், எந்தப் பதிலும் புனையப்படாது; செய்தியை மீண்டும் உருவாக்கலாம்.",
+  "release114.note4": "1024 டோக்கன் வரம்பு மாறவில்லை; அதில் பகுத்தறிவும் அடங்கும்."
  },
  "th": {
   "chat.writeMessage": "เขียนข้อความ…",
@@ -19703,7 +19933,17 @@ export const LOCALES_DATA = {
   "release113.note1": "แก้ไขปัญหาโมเดลให้เหตุผลจบด้วยคำตอบว่างเปล่า: ลองใหม่โดยอัตโนมัติโดยไม่ใช้การคิด และแสดงข้อความการคิดแทนที่จะทิ้งไป",
   "release113.note2": "ฟังก์ชันสร้างใหม่กลับมาใช้งานได้กับข้อความที่ก่อนหน้านี้แสดงเพียง 'ไม่มีการสร้างคำตอบ'",
   "release113.note3": "ขีดจำกัดคำตอบยังคงอยู่ที่ 1024 โทเค็นต่อข้อความ โดยนับรวมการคิดด้วย",
-  "release113.note4": "อัปเดตบิลด์ Android: ใช้ Node 24 และ GitHub Actions เวอร์ชันปัจจุบัน ไม่มีคำเตือนเลิกใช้ Node.js 20 อีกต่อไป"
+  "release113.note4": "อัปเดตบิลด์ Android: ใช้ Node 24 และ GitHub Actions เวอร์ชันปัจจุบัน ไม่มีคำเตือนเลิกใช้ Node.js 20 อีกต่อไป",
+  "announce114.date": "29 ธันวาคม 2026",
+  "announce114.headline": "แก้ไข: ข้อความการให้เหตุผลจะไม่ซ้ำกับคำตอบที่สร้างขึ้นอีกต่อไป",
+  "announce114.h1": "แผงการให้เหตุผลและคำตอบที่แสดงจะแยกจากกันแล้ว ข้อความอย่าง 'ex' หรือความคิดระหว่างทางจะไม่ปรากฏซ้ำในแชต",
+  "announce114.h2": "หากการลองครั้งแรกแสดงเฉพาะการให้เหตุผล OrionORT จะลองอีกครั้งโดยไม่คิด หากยังไม่สำเร็จ ระบบจะไม่แสดงคำตอบที่แต่งขึ้นเอง และยังสามารถลองใหม่ได้",
+  "announce114.h3": "โมเดลการให้เหตุผลจะไม่เปลี่ยนความคิดภายในให้กลายเป็นคำตอบสุดท้ายที่ไม่ถูกต้องอีกต่อไป",
+  "announce114.h4": "งบโทเค็น 1024 ยังคงใช้ร่วมกันระหว่างการให้เหตุผลและผลลัพธ์ที่แสดง",
+  "release114.note1": "แก้ไขข้อความการให้เหตุผลซ้ำ: ข้อความในแผงการให้เหตุผลจะไม่แสดงซ้ำเป็นคำตอบที่สร้างขึ้นอีกต่อไป",
+  "release114.note2": "การลองใหม่โดยไม่คิดโดยอัตโนมัติยังคงทำงานเมื่อการลองครั้งแรกไม่มีคำตอบที่แสดง",
+  "release114.note3": "ระบบจะไม่แต่งคำตอบขึ้นเองเมื่อการลองทั้งสองครั้งล้มเหลว โดยสามารถสร้างข้อความใหม่ได้",
+  "release114.note4": "งบโทเค็น 1024 ไม่เปลี่ยนแปลง และรวมการให้เหตุผลด้วย"
  },
  "pcm": {
   "chat.writeMessage": "Write message…",
@@ -20524,6 +20764,16 @@ export const LOCALES_DATA = {
   "release113.note1": "We don fix reasoning models wey dey end with empty answer: automatic retry without thinking, and the thinking text go show instead of dem throwing am away.",
   "release113.note2": "Regenerate don dey work again for messages wey before only show 'No response was generated.'",
   "release113.note3": "Reply limit still na 1024 tokens per message, thinking join inside.",
-  "release113.note4": "Android build don update: Node 24 and current GitHub Actions, no more Node.js 20 deprecation warnings."
+  "release113.note4": "Android build don update: Node 24 and current GitHub Actions, no more Node.js 20 deprecation warnings.",
+  "announce114.date": "29 December 2026",
+  "announce114.headline": "Fix: text wey dey explain reasoning no go duplicate as di answer wey generate again",
+  "announce114.h1": "Di reasoning panel and di answer wey everybody fit see don dey separate now. Text like 'ex' or one thought wey happen halfway no go show two times for di chat.",
+  "announce114.h2": "If di first try only produce reasoning, OrionORT go still try again without thinking; if dat one no work too, e no go show any answer wey e make up, and e go keep di retry option available.",
+  "announce114.h3": "Reasoning models no go turn internal thought into fake final answer again.",
+  "announce114.h4": "Di 1024-token budget still dey shared between reasoning and di answer wey everybody fit see.",
+  "release114.note1": "We fix di duplicated reasoning: text for di reasoning panel no go repeat as di answer wey generate again.",
+  "release114.note2": "Di automatic retry without thinking still dey work if di first try no get answer wey everybody fit see.",
+  "release114.note3": "E no go make up any answer if both tries fail; you fit generate di message again.",
+  "release114.note4": "Di 1024-token budget no change, and e include reasoning."
  }
 };

@@ -66,3 +66,11 @@
 - i18n: +10 chiavi announce113.*/release113.* x 25 lingue = 819 chiavi/lingua (tradotte con gpt-6-luna dal catalogo live, schema JSON stretto).
 - Versione 1.0.13 (versionCode 13), workflow v1.0.13, APP_VERSION, popup release113.
 - Verifiche: pnpm test 123 passed/1 skipped; tsc exit 0; expo config version 1.0.13; lint 0 errors (26 warnings preesistenti); git diff --check ok.
+
+## Update 2026-12-29 22:12 UTC+1 - bugfix 1.0.14: reasoning e download GGUF oltre 4 GiB
+- `resolveVisibleGenerationText()` restituisce esclusivamente `content`/`streamedContent`; `reasoningContent` non viene più usato come risposta e quindi non può duplicarsi sotto il riquadro di ragionamento.
+- Se il modello produce solo reasoning, resta il retry automatico con `disableThinking: true`; se anche il retry fallisce, l'app mostra `chat.noResponse` senza inventare contenuto.
+- Il downloader GGUF grande scrive il file parziale in blocchi fissi da 1 MiB, senza concatenare chunk in memoria, mantenendo ripresa `Range` e promozione atomica.
+- Il controllo spazio richiede il peso del modello più 512 MiB di margine: lo spazio insufficiente diventa un errore localizzato e controllato invece di un possibile crash Android.
+- Versione 1.0.14 (versionCode 14), workflow Node 24/action v5, `APP_VERSION` e popup release114; modelli OrionORT ancora bloccati al download.
+- Verifiche: pnpm test 123 passed/1 skipped; `npx tsc --noEmit` exit 0; Expo config 1.0.14; lint 0 errors (25 warning non bloccanti); `git diff --check` OK.
