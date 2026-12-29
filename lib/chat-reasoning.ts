@@ -75,3 +75,42 @@ export function hasUnclosedThinking(text: string): boolean {
   const close = (text.match(/<\/think/gi) ?? []).length;
   return open > close;
 }
+
+export interface RecoverableGenerationOutput {
+  content: string;
+  reasoningContent?: string;
+}
+
+/**
+ * Risolve il testo finale da mostrare dopo una generazione locale.
+ *
+ * Se il modello ha prodotto una risposta visibile, quella vince. Se invece
+ * ha consumato l'intero budget restando solo nel blocco di ragionamento,
+ * il ragionamento diventa la risposta mostrata: e' molto meglio di
+ * sostituirlo con "Non e' stata generata una risposta." (bug segnalato
+ * con prompt lunghi e vincolanti, anche ripetendo Rigenera).
+ */
+export function resolveVisibleGenerationText(
+  output: RecoverableGenerationOutput,
+  streamedContent = "",
+  streamedReasoning = "",
+): string {
+  const visible = output.content.trim() || streamedContent.trim();
+  if (visible) return truncateRepetitiveLoops(visible);
+  const reasoning =
+    output.reasoningContent?.trim() || streamedReasoning.trim();
+  return reasoning ? truncateRepetitiveLoops(reasoning) : "";
+}
+
+/** True quando il primo giro ha prodotto solo ragionamento, senza risposta. */
+export function needsThinkingDisabledRetry(
+  output: RecoverableGenerationOutput,
+  streamedContent = "",
+  streamedReasoning = "",
+): boolean {
+  const visible = output.content.trim() || streamedContent.trim();
+  if (visible) return false;
+  const reasoning =
+    output.reasoningContent?.trim() || streamedReasoning.trim();
+  return reasoning.length > 0;
+}

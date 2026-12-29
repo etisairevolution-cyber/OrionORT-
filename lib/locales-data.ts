@@ -810,7 +810,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Reasoning models fixed: no more infinite loops or stuck thinking blocks; replies follow the language of your message.",
   "release112.note2": "Personal assistants fixed: switching GGUF now changes the model in chat, and importing a GGUF no longer crashes the app.",
   "release112.note3": "Media packages are really downloadable now (MIT/Apache 2.0, verified) and generate through your ComfyUI engine; Licenses page updated.",
-  "release112.note4": "Dedicated Announcements page, notification when a generation finishes, and an updated Android build."
+  "release112.note4": "Dedicated Announcements page, notification when a generation finishes, and an updated Android build.",
+  "announce113.date": "29 December 2026",
+  "announce113.headline": "Fix: reasoning models no longer end with an empty answer on long prompts",
+  "announce113.h1": "Fixed empty replies from reasoning models: if a model uses its whole token budget inside the thinking block, OrionORT now retries automatically without thinking and, as a last resort, shows that thinking text instead of 'No response was generated.'",
+  "announce113.h2": "Regenerate now works again on those messages, so a long, detailed prompt is no longer lost after the first attempt.",
+  "announce113.h3": "The 1024-token reply limit is unchanged: thinking and visible answer still share the same budget.",
+  "announce113.h4": "Android build actions updated (Node 24, setup-java v5, upload-artifact v7): no more obsolete Node.js 20 warnings.",
+  "release113.note1": "Fixed reasoning models ending with an empty answer: automatic retry without thinking, and the thinking text is shown instead of being thrown away.",
+  "release113.note2": "Regenerate works again on messages that previously only showed 'No response was generated.'",
+  "release113.note3": "Reply limit stays at 1024 tokens per message, thinking included.",
+  "release113.note4": "Updated Android build: Node 24 and current GitHub Actions, no more Node.js 20 deprecation warnings."
  },
  "es": {
   "chat.writeMessage": "Escribe un mensaje…",
@@ -1621,7 +1631,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Modelos de razonamiento corregidos: ya no hay bucles infinitos ni bloques de pensamiento atascados; las respuestas siguen el idioma de tu mensaje.",
   "release112.note2": "Asistentes personales corregidos: al cambiar el GGUF, ahora cambia el modelo del chat, e importar un GGUF ya no provoca cierres de la app.",
   "release112.note3": "Ahora los paquetes multimedia se pueden descargar de verdad (MIT/Apache 2.0, verificados) y permiten generar contenido a través de tu motor ComfyUI; página Licencias actualizada.",
-  "release112.note4": "Página exclusiva de Anuncios, notificación cuando termina una generación y versión de Android actualizada."
+  "release112.note4": "Página exclusiva de Anuncios, notificación cuando termina una generación y versión de Android actualizada.",
+  "announce113.date": "29 de diciembre de 2026",
+  "announce113.headline": "Corrección: los modelos de razonamiento ya no terminan con una respuesta vacía ante prompts largos",
+  "announce113.h1": "Se corrigieron las respuestas vacías de los modelos de razonamiento: si un modelo agota todo su presupuesto de tokens en el bloque de pensamiento, OrionORT ahora vuelve a intentarlo automáticamente sin pensamiento y, como último recurso, muestra ese texto de pensamiento en lugar de «No se generó ninguna respuesta».",
+  "announce113.h2": "Regenerar vuelve a funcionar con esos mensajes, así que un prompt largo y detallado ya no se pierde tras el primer intento.",
+  "announce113.h3": "El límite de respuesta de 1024 tokens no cambia: el pensamiento y la respuesta visible siguen compartiendo el mismo presupuesto.",
+  "announce113.h4": "Acciones de compilación de Android actualizadas (Node 24, setup-java v5, upload-artifact v7): ya no aparecen advertencias obsoletas de Node.js 20.",
+  "release113.note1": "Se corrigió el problema por el que los modelos de razonamiento terminaban con una respuesta vacía: reintento automático sin pensamiento y se muestra el texto de pensamiento en lugar de descartarlo.",
+  "release113.note2": "Regenerar vuelve a funcionar en los mensajes que antes solo mostraban «No se generó ninguna respuesta».",
+  "release113.note3": "El límite sigue siendo de 1024 tokens por mensaje, incluido el pensamiento.",
+  "release113.note4": "Compilación de Android actualizada: Node 24 y GitHub Actions actuales, sin más advertencias de obsolescencia de Node.js 20."
  },
  "zh": {
   "chat.writeMessage": "写消息…",
@@ -2432,7 +2452,17 @@ export const LOCALES_DATA = {
   "release112.note1": "推理模型问题已修复：不再无限循环或卡在思考内容中；回复会跟随你消息的语言。",
   "release112.note2": "个人助手问题已修复：切换 GGUF 现在会更换聊天中的模型，导入 GGUF 也不再导致应用崩溃。",
   "release112.note3": "现在可以实际下载媒体包（已验证的 MIT/Apache 2.0 组件），并通过你的 ComfyUI 引擎生成内容；许可证页面已更新。",
-  "release112.note4": "新增专属公告页面、生成完成通知，并更新了 Android 构建版本。"
+  "release112.note4": "新增专属公告页面、生成完成通知，并更新了 Android 构建版本。",
+  "announce113.date": "2026年12月29日",
+  "announce113.headline": "修复：推理模型在长提示词后不再以空回复结束",
+  "announce113.h1": "已修复推理模型返回空回复的问题：如果模型在思考区块中用完了全部 token 预算，OrionORT 现在会自动在不思考的情况下重试；作为最后的处理方式，会显示思考文本，而不是“未生成回复”。",
+  "announce113.h2": "这些消息现在可以再次重新生成，因此长篇详细的提示词不会在首次尝试后丢失。",
+  "announce113.h3": "1024 token 的回复限制保持不变：思考和可见回复仍共用同一预算。",
+  "announce113.h4": "已更新 Android 构建操作（Node 24、setup-java v5、upload-artifact v7）：不再出现过时的 Node.js 20 警告。",
+  "release113.note1": "已修复推理模型以空回复结束的问题：自动在不思考的情况下重试，并显示思考文本，而不是将其丢弃。",
+  "release113.note2": "对于之前只显示“未生成回复”的消息，现在可以再次重新生成。",
+  "release113.note3": "每条消息的回复限制仍为 1024 token，包含思考内容。",
+  "release113.note4": "已更新 Android 构建：使用 Node 24 和最新版 GitHub Actions，不再出现 Node.js 20 弃用警告。"
  },
  "fr": {
   "chat.writeMessage": "Écris un message…",
@@ -3243,7 +3273,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Modèles de raisonnement corrigés : fini les boucles infinies et les blocs de réflexion bloqués ; les réponses suivent la langue de votre message.",
   "release112.note2": "Assistants personnels corrigés : changer de GGUF change désormais le modèle dans le chat, et l’importation d’un GGUF ne fait plus planter l’application.",
   "release112.note3": "Les packs multimédias sont désormais réellement téléchargeables (licences MIT/Apache 2.0, composants vérifiés) et permettent de générer du contenu via votre moteur ComfyUI ; page Licences mise à jour.",
-  "release112.note4": "Page Annonces dédiée, notification à la fin d’une génération et version Android mise à jour."
+  "release112.note4": "Page Annonces dédiée, notification à la fin d’une génération et version Android mise à jour.",
+  "announce113.date": "29 décembre 2026",
+  "announce113.headline": "Correction : les modèles de raisonnement ne terminent plus par une réponse vide pour les longs prompts",
+  "announce113.h1": "Les réponses vides des modèles de raisonnement sont corrigées : si un modèle utilise tout son budget de tokens dans le bloc de réflexion, OrionORT réessaie désormais automatiquement sans réflexion et, en dernier recours, affiche ce texte de réflexion au lieu de « Aucune réponse n’a été générée. »",
+  "announce113.h2": "La régénération fonctionne à nouveau pour ces messages : un prompt long et détaillé n’est donc plus perdu après la première tentative.",
+  "announce113.h3": "La limite de réponse de 1024 tokens reste inchangée : la réflexion et la réponse visible partagent toujours le même budget.",
+  "announce113.h4": "Actions de compilation Android mises à jour (Node 24, setup-java v5, upload-artifact v7) : fini les avertissements liés à Node.js 20, désormais obsolète.",
+  "release113.note1": "Correction des réponses vides des modèles de raisonnement : nouvelle tentative automatique sans réflexion, et le texte de réflexion est affiché au lieu d’être ignoré.",
+  "release113.note2": "La régénération fonctionne à nouveau pour les messages qui affichaient auparavant uniquement « Aucune réponse n’a été générée. »",
+  "release113.note3": "La limite reste fixée à 1024 tokens par message, réflexion comprise.",
+  "release113.note4": "Compilation Android mise à jour : Node 24 et GitHub Actions à jour, fini les avertissements d’obsolescence concernant Node.js 20."
  },
  "ar": {
   "chat.writeMessage": "اكتب رسالة…",
@@ -4054,7 +4094,17 @@ export const LOCALES_DATA = {
   "release112.note1": "أصلحنا نماذج الاستدلال: لا مزيد من الحلقات اللانهائية أو كتل التفكير العالقة؛ فالردود تتبع لغة رسالتك.",
   "release112.note2": "أصلحنا المساعدين الشخصيين: يؤدي التبديل بين ملفات GGUF الآن إلى تغيير النموذج في المحادثة، ولم يعد استيراد GGUF يتسبب في تعطل التطبيق.",
   "release112.note3": "أصبح تنزيل حزم الوسائط متاحًا فعليًا (بترخيص MIT/Apache 2.0 وموثقة)، ويمكنها التوليد عبر محرك ComfyUI لديك؛ كما تم تحديث صفحة التراخيص.",
-  "release112.note4": "صفحة مخصصة للإعلانات، وإشعار عند اكتمال التوليد، وبناء Android محدّث."
+  "release112.note4": "صفحة مخصصة للإعلانات، وإشعار عند اكتمال التوليد، وبناء Android محدّث.",
+  "announce113.date": "29 ديسمبر 2026",
+  "announce113.headline": "إصلاح: لم تعد نماذج الاستدلال تنتهي بإجابة فارغة عند استخدام المطالبات الطويلة",
+  "announce113.h1": "إصلاح الردود الفارغة من نماذج الاستدلال: إذا استنفد النموذج كامل ميزانية الرموز داخل كتلة التفكير، يعيد OrionORT المحاولة تلقائيًا من دون التفكير، وكحل أخير يعرض نص التفكير بدلًا من «لم يتم إنشاء أي رد.»",
+  "announce113.h2": "أصبحت إعادة الإنشاء تعمل مجددًا لهذه الرسائل، لذا لن تضيع المطالبة الطويلة والمفصلة بعد المحاولة الأولى.",
+  "announce113.h3": "لم يتغير حد الرد البالغ 1024 رمزًا: لا يزال التفكير والإجابة الظاهرة يتشاركان الميزانية نفسها.",
+  "announce113.h4": "تم تحديث إجراءات إنشاء Android (Node 24، setup-java v5، upload-artifact v7): لم تعد تظهر تحذيرات Node.js 20 القديمة.",
+  "release113.note1": "إصلاح انتهاء نماذج الاستدلال بإجابة فارغة: إعادة المحاولة تلقائيًا من دون التفكير، وعرض نص التفكير بدلًا من التخلص منه.",
+  "release113.note2": "أصبحت إعادة الإنشاء تعمل مجددًا للرسائل التي لم تكن تعرض سابقًا سوى «لم يتم إنشاء أي رد.»",
+  "release113.note3": "يظل حد الرد 1024 رمزًا لكل رسالة، بما في ذلك التفكير.",
+  "release113.note4": "تم تحديث إنشاء Android: Node 24 وأحدث إجراءات GitHub، ولم تعد تظهر تحذيرات إيقاف Node.js 20."
  },
  "pt": {
   "chat.writeMessage": "Escreva uma mensagem…",
@@ -4865,7 +4915,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Modelos de raciocínio corrigidos: sem ciclos infinitos nem blocos de pensamento bloqueados; as respostas seguem o idioma da sua mensagem.",
   "release112.note2": "Assistentes pessoais corrigidos: mudar o GGUF agora altera o modelo no chat, e importar um GGUF já não causa falhas na aplicação.",
   "release112.note3": "Agora é mesmo possível descarregar pacotes de multimédia (MIT/Apache 2.0, verificados) e gerar conteúdo através do seu motor ComfyUI; página Licenças atualizada.",
-  "release112.note4": "Página dedicada de Anúncios, notificações quando uma geração termina e compilação Android atualizada."
+  "release112.note4": "Página dedicada de Anúncios, notificações quando uma geração termina e compilação Android atualizada.",
+  "announce113.date": "29 de dezembro de 2026",
+  "announce113.headline": "Correção: modelos de raciocínio não terminam mais com uma resposta vazia em prompts longos",
+  "announce113.h1": "Corrigidas as respostas vazias dos modelos de raciocínio: se um modelo usar todo o limite de tokens no bloco de raciocínio, o OrionORT tentará novamente automaticamente sem raciocínio e, como último recurso, exibirá esse texto de raciocínio em vez de “Nenhuma resposta foi gerada.”",
+  "announce113.h2": "Agora é possível regenerar essas mensagens novamente, então um prompt longo e detalhado não se perde mais após a primeira tentativa.",
+  "announce113.h3": "O limite de resposta de 1024 tokens não mudou: o raciocínio e a resposta visível continuam compartilhando o mesmo limite.",
+  "announce113.h4": "Ações de compilação do Android atualizadas (Node 24, setup-java v5, upload-artifact v7): sem mais avisos sobre o Node.js 20 obsoleto.",
+  "release113.note1": "Corrigido o problema de modelos de raciocínio terminarem com uma resposta vazia: nova tentativa automática sem raciocínio, e o texto de raciocínio é exibido em vez de descartado.",
+  "release113.note2": "Agora é possível regenerar mensagens que antes exibiam apenas “Nenhuma resposta foi gerada.”",
+  "release113.note3": "O limite continua sendo de 1024 tokens por mensagem, incluindo o raciocínio.",
+  "release113.note4": "Compilação do Android atualizada: Node 24 e GitHub Actions atuais, sem mais avisos de descontinuação do Node.js 20."
  },
  "ru": {
   "chat.writeMessage": "Напишите сообщение…",
@@ -5676,7 +5736,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Исправлена работа моделей с рассуждениями: больше никаких бесконечных циклов и зависших блоков размышлений; ответы теперь соответствуют языку вашего сообщения.",
   "release112.note2": "Исправлена работа персональных ассистентов: при переключении GGUF меняется модель в чате, а импорт GGUF больше не приводит к сбою приложения.",
   "release112.note3": "Теперь медиапакеты действительно можно скачивать (проверены, лицензии MIT/Apache 2.0) и использовать для генерации через движок ComfyUI; страница «Лицензии» обновлена.",
-  "release112.note4": "Добавлена отдельная страница «Объявления», уведомление о завершении генерации и обновлённая сборка для Android."
+  "release112.note4": "Добавлена отдельная страница «Объявления», уведомление о завершении генерации и обновлённая сборка для Android.",
+  "announce113.date": "29 декабря 2026 г.",
+  "announce113.headline": "Исправлено: модели с рассуждениями больше не завершают длинные запросы пустым ответом",
+  "announce113.h1": "Исправлены пустые ответы моделей с рассуждениями: если модель расходует весь лимит токенов в блоке размышлений, OrionORT теперь автоматически повторяет запрос без размышлений и, в крайнем случае, показывает текст размышлений вместо «Ответ не был сгенерирован».",
+  "announce113.h2": "Повторная генерация снова работает для таких сообщений, поэтому длинный подробный запрос не теряется после первой попытки.",
+  "announce113.h3": "Лимит ответа в 1024 токена не изменился: на размышления и видимый ответ по-прежнему выделяется общий лимит.",
+  "announce113.h4": "Обновлены действия сборки Android (Node 24, setup-java v5, upload-artifact v7): больше никаких устаревших предупреждений о Node.js 20.",
+  "release113.note1": "Исправлена проблема, из-за которой модели с рассуждениями завершали ответ пустым: теперь запрос автоматически повторяется без размышлений, а текст размышлений показывается, а не отбрасывается.",
+  "release113.note2": "Повторная генерация снова работает для сообщений, в которых раньше отображалось только «Ответ не был сгенерирован».",
+  "release113.note3": "Лимит ответа по-прежнему составляет 1024 токена на сообщение, включая размышления.",
+  "release113.note4": "Обновлена сборка Android: Node 24 и актуальные GitHub Actions, больше никаких предупреждений об устаревании Node.js 20."
  },
  "de": {
   "chat.writeMessage": "Schreibe eine Nachricht…",
@@ -6487,7 +6557,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Reasoning-Modelle repariert: keine Endlosschleifen oder festhängenden Denkblöcke mehr; Antworten richten sich nach der Sprache deiner Nachricht.",
   "release112.note2": "Persönliche Assistenten repariert: Beim Wechsel des GGUF ändert sich jetzt das Modell im Chat, und beim Import eines GGUF stürzt die App nicht mehr ab.",
   "release112.note3": "Medienpakete sind jetzt tatsächlich herunterladbar (MIT/Apache 2.0, geprüft) und werden über deine ComfyUI-Engine generiert; die Seite „Lizenzen“ wurde aktualisiert.",
-  "release112.note4": "Eigene Ankündigungsseite, Benachrichtigung nach Abschluss einer Generierung und ein aktualisierter Android-Build."
+  "release112.note4": "Eigene Ankündigungsseite, Benachrichtigung nach Abschluss einer Generierung und ein aktualisierter Android-Build.",
+  "announce113.date": "29. Dezember 2026",
+  "announce113.headline": "Fehlerbehebung: Reasoning-Modelle beenden lange Prompts nicht mehr mit einer leeren Antwort",
+  "announce113.h1": "Leere Antworten von Reasoning-Modellen behoben: Wenn ein Modell sein gesamtes Token-Budget im Denkblock aufbraucht, versucht OrionORT es jetzt automatisch erneut, ohne zu denken, und zeigt als letzten Ausweg den Denktext anstelle von „Es wurde keine Antwort generiert.“ an.",
+  "announce113.h2": "„Erneut generieren“ funktioniert bei diesen Nachrichten wieder. Ein langer, detaillierter Prompt geht nach dem ersten Versuch also nicht mehr verloren.",
+  "announce113.h3": "Das Antwortlimit von 1024 Tokens bleibt unverändert: Denkprozess und sichtbare Antwort teilen sich weiterhin dasselbe Budget.",
+  "announce113.h4": "Android-Build-Actions aktualisiert (Node 24, setup-java v5, upload-artifact v7): keine veralteten Node.js-20-Warnungen mehr.",
+  "release113.note1": "Behoben: Reasoning-Modelle beendeten ihre Antwort mit einer leeren Ausgabe. Automatischer erneuter Versuch ohne Denkprozess; der Denktext wird angezeigt, statt verworfen zu werden.",
+  "release113.note2": "„Erneut generieren“ funktioniert wieder bei Nachrichten, bei denen zuvor nur „Es wurde keine Antwort generiert.“ angezeigt wurde.",
+  "release113.note3": "Das Antwortlimit bleibt bei 1024 Tokens pro Nachricht, einschließlich Denkprozess.",
+  "release113.note4": "Android-Build aktualisiert: Node 24 und aktuelle GitHub Actions, keine Node.js-20-Veraltungswarnungen mehr."
  },
  "hi": {
   "chat.writeMessage": "एक संदेश लिखें…",
@@ -7298,7 +7378,17 @@ export const LOCALES_DATA = {
   "release112.note1": "रीजनिंग मॉडल ठीक किए गए: अब अनंत लूप या सोचने वाले ब्लॉक में अटकने की समस्या नहीं; जवाब आपके संदेश की भाषा में मिलेंगे।",
   "release112.note2": "व्यक्तिगत असिस्टेंट ठीक किए गए: GGUF बदलने पर अब चैट में मॉडल भी बदलता है और GGUF इंपोर्ट करने पर ऐप क्रैश नहीं होता।",
   "release112.note3": "मीडिया पैकेज अब सचमुच डाउनलोड किए जा सकते हैं (MIT/Apache 2.0, सत्यापित) और आपके ComfyUI इंजन से जनरेट कर सकते हैं; लाइसेंस पेज अपडेट किया गया है।",
-  "release112.note4": "घोषणाओं के लिए अलग पेज, जनरेशन पूरी होने पर सूचना और अपडेट किया गया Android बिल्ड।"
+  "release112.note4": "घोषणाओं के लिए अलग पेज, जनरेशन पूरी होने पर सूचना और अपडेट किया गया Android बिल्ड।",
+  "announce113.date": "29 दिसंबर 2026",
+  "announce113.headline": "सुधार: लंबे प्रॉम्प्ट पर रीजनिंग मॉडल अब खाली जवाब देकर समाप्त नहीं होंगे",
+  "announce113.h1": "रीजनिंग मॉडल के खाली जवाबों को ठीक किया गया: अगर कोई मॉडल सोचने वाले ब्लॉक में अपने पूरे टोकन बजट का उपयोग कर लेता है, तो OrionORT अब सोचने की प्रक्रिया के बिना अपने-आप फिर से कोशिश करता है और, आखिरी उपाय के तौर पर, 'कोई जवाब जनरेट नहीं किया गया।' दिखाने के बजाय सोचने वाला टेक्स्ट दिखाता है।",
+  "announce113.h2": "अब उन संदेशों पर फिर से जनरेट करना काम करता है, इसलिए पहली कोशिश के बाद लंबा और विस्तृत प्रॉम्प्ट खोता नहीं है।",
+  "announce113.h3": "1024-टोकन की जवाब सीमा में कोई बदलाव नहीं है: सोचने की प्रक्रिया और दिखाई देने वाला जवाब अब भी उसी बजट में शामिल हैं।",
+  "announce113.h4": "Android बिल्ड ऐक्शन अपडेट किए गए (Node 24, setup-java v5, upload-artifact v7): अब Node.js 20 की पुरानी चेतावनियाँ नहीं आएँगी।",
+  "release113.note1": "रीजनिंग मॉडल के खाली जवाब देकर समाप्त होने की समस्या ठीक की गई: सोचने की प्रक्रिया के बिना अपने-आप फिर से कोशिश होती है और सोचने वाला टेक्स्ट हटाने के बजाय दिखाया जाता है।",
+  "release113.note2": "जिन संदेशों पर पहले सिर्फ़ 'कोई जवाब जनरेट नहीं किया गया।' दिखता था, उन पर अब फिर से जनरेट करना काम करता है।",
+  "release113.note3": "प्रति संदेश जवाब की सीमा 1024 टोकन ही रहती है; इसमें सोचने की प्रक्रिया भी शामिल है।",
+  "release113.note4": "Android बिल्ड अपडेट किया गया: Node 24 और मौजूदा GitHub Actions के साथ अब Node.js 20 के डिप्रिकेशन की चेतावनियाँ नहीं आएँगी।"
  },
  "id": {
   "chat.writeMessage": "Tulis pesan…",
@@ -8109,7 +8199,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Model penalaran telah diperbaiki: tidak ada lagi lingkaran tanpa akhir atau blok berpikir yang macet; balasan mengikuti bahasa pesan Anda.",
   "release112.note2": "Asisten pribadi telah diperbaiki: mengganti GGUF kini mengganti model di chat, dan mengimpor GGUF tidak lagi menyebabkan aplikasi berhenti.",
   "release112.note3": "Paket media kini benar-benar dapat diunduh (MIT/Apache 2.0, terverifikasi) dan dapat dibuat melalui mesin ComfyUI Anda; halaman Lisensi telah diperbarui.",
-  "release112.note4": "Halaman Pengumuman khusus, notifikasi saat proses pembuatan selesai, dan build Android yang diperbarui."
+  "release112.note4": "Halaman Pengumuman khusus, notifikasi saat proses pembuatan selesai, dan build Android yang diperbarui.",
+  "announce113.date": "29 Desember 2026",
+  "announce113.headline": "Perbaikan: model penalaran tidak lagi mengakhiri prompt panjang dengan jawaban kosong",
+  "announce113.h1": "Balasan kosong dari model penalaran telah diperbaiki: jika model menggunakan seluruh anggaran tokennya dalam blok pemikiran, OrionORT kini akan mencoba lagi secara otomatis tanpa pemikiran dan, sebagai upaya terakhir, menampilkan teks pemikiran tersebut alih-alih 'Tidak ada respons yang dihasilkan.'",
+  "announce113.h2": "Buat ulang kini berfungsi lagi untuk pesan-pesan tersebut, sehingga prompt panjang dan terperinci tidak lagi hilang setelah percobaan pertama.",
+  "announce113.h3": "Batas balasan 1024 token tidak berubah: pemikiran dan jawaban yang terlihat tetap menggunakan anggaran yang sama.",
+  "announce113.h4": "Action build Android diperbarui (Node 24, setup-java v5, upload-artifact v7): tidak ada lagi peringatan Node.js 20 yang usang.",
+  "release113.note1": "Memperbaiki model penalaran yang mengakhiri balasan dengan jawaban kosong: percobaan ulang otomatis tanpa pemikiran, dan teks pemikiran ditampilkan alih-alih dibuang.",
+  "release113.note2": "Buat ulang berfungsi lagi pada pesan yang sebelumnya hanya menampilkan 'Tidak ada respons yang dihasilkan.'",
+  "release113.note3": "Batas balasan tetap 1024 token per pesan, termasuk pemikiran.",
+  "release113.note4": "Build Android diperbarui: Node 24 dan GitHub Actions versi terkini, tanpa lagi peringatan penghentian dukungan Node.js 20."
  },
  "ja": {
   "chat.writeMessage": "メッセージを入力…",
@@ -8920,7 +9020,17 @@ export const LOCALES_DATA = {
   "release112.note1": "推論モデルの問題を修正しました。無限ループや思考ブロックで止まることがなくなり、返信はメッセージの言語に合わせられます。",
   "release112.note2": "パーソナルアシスタントの問題を修正しました。GGUFを切り替えるとチャットのモデルも切り替わり、GGUFのインポート時にアプリがクラッシュしなくなりました。",
   "release112.note3": "メディアパッケージを実際にダウンロードできるようになりました（MIT/Apache 2.0準拠、検証済み）。ComfyUIエンジンで生成できます。「ライセンス」ページも更新しました。",
-  "release112.note4": "専用のお知らせページ、生成完了時の通知、更新されたAndroidビルドを追加しました。"
+  "release112.note4": "専用のお知らせページ、生成完了時の通知、更新されたAndroidビルドを追加しました。",
+  "announce113.date": "2026年12月29日",
+  "announce113.headline": "修正：長いプロンプトで推論モデルの回答が空になる問題を解消",
+  "announce113.h1": "推論モデルの回答が空になる問題を修正しました。モデルが思考ブロック内でトークン予算を使い切った場合、OrionORTは思考なしで自動的に再試行し、最終手段として「応答を生成できませんでした。」の代わりに思考テキストを表示します。",
+  "announce113.h2": "これらのメッセージでも再生成が再び機能するため、長く詳細なプロンプトが初回の試行後に失われることはありません。",
+  "announce113.h3": "1024トークンの回答上限に変更はありません。思考と表示される回答で、引き続き同じ予算を共有します。",
+  "announce113.h4": "Androidのビルドアクションを更新しました（Node 24、setup-java v5、upload-artifact v7）。古いNode.js 20に関する警告は表示されなくなりました。",
+  "release113.note1": "推論モデルの回答が空になる問題を修正しました。思考なしで自動的に再試行し、破棄されていた思考テキストを表示します。",
+  "release113.note2": "以前は「応答を生成できませんでした。」とだけ表示されていたメッセージでも、再生成が再び機能します。",
+  "release113.note3": "思考を含め、メッセージごとの回答上限は1024トークンのままです。",
+  "release113.note4": "Androidのビルドを更新しました。Node 24と最新のGitHub Actionsにより、Node.js 20の非推奨警告が表示されなくなりました。"
  },
  "ko": {
   "chat.writeMessage": "메시지 작성…",
@@ -9731,7 +9841,17 @@ export const LOCALES_DATA = {
   "release112.note1": "추론 모델 문제를 해결했습니다. 무한 반복이나 생각 블록이 멈추는 문제가 사라졌으며, 답변은 메시지의 언어를 따릅니다.",
   "release112.note2": "개인 어시스턴트 문제를 해결했습니다. GGUF를 전환하면 채팅 모델도 변경되며, GGUF를 가져와도 앱이 충돌하지 않습니다.",
   "release112.note3": "이제 미디어 패키지를 실제로 다운로드할 수 있습니다(MIT/Apache 2.0, 검증 완료). ComfyUI 엔진을 통해 생성할 수 있으며, 라이선스 페이지도 업데이트했습니다.",
-  "release112.note4": "전용 공지사항 페이지, 생성 완료 알림, 업데이트된 Android 빌드를 추가했습니다."
+  "release112.note4": "전용 공지사항 페이지, 생성 완료 알림, 업데이트된 Android 빌드를 추가했습니다.",
+  "announce113.date": "2026년 12월 29일",
+  "announce113.headline": "수정: 긴 프롬프트에서 추론 모델이 빈 답변으로 끝나는 문제",
+  "announce113.h1": "추론 모델이 빈 답변을 반환하던 문제를 수정했습니다. 모델이 사고 블록에서 토큰 예산을 모두 사용하면 OrionORT가 이제 사고 과정 없이 자동으로 다시 시도하며, 최후의 수단으로 '응답이 생성되지 않았습니다.' 대신 해당 사고 텍스트를 표시합니다.",
+  "announce113.h2": "이제 해당 메시지에서 다시 생성 기능이 정상적으로 작동하므로, 길고 자세한 프롬프트가 첫 시도 후 사라지지 않습니다.",
+  "announce113.h3": "1024 토큰 답변 제한은 변경되지 않았습니다. 사고 과정과 표시되는 답변은 여전히 같은 예산을 공유합니다.",
+  "announce113.h4": "Android 빌드 작업을 업데이트했습니다(Node 24, setup-java v5, upload-artifact v7). 이제 오래된 Node.js 20 경고가 표시되지 않습니다.",
+  "release113.note1": "추론 모델이 빈 답변으로 끝나던 문제를 수정했습니다. 사고 과정 없이 자동으로 다시 시도하며, 사고 텍스트가 버려지지 않고 표시됩니다.",
+  "release113.note2": "이전에 '응답이 생성되지 않았습니다.'만 표시되던 메시지에서도 다시 생성 기능이 정상적으로 작동합니다.",
+  "release113.note3": "사고 과정을 포함해 메시지당 답변 제한은 1024 토큰으로 유지됩니다.",
+  "release113.note4": "Android 빌드를 업데이트했습니다. Node 24 및 최신 GitHub Actions를 사용하며, 이제 Node.js 20 지원 중단 경고가 표시되지 않습니다."
  },
  "sw": {
   "chat.writeMessage": "Andika ujumbe…",
@@ -10542,7 +10662,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Modeli za kufikiri zimerekebishwa: hakuna tena mizunguko isiyoisha au vizuizi vya kufikiri vinavyokwama; majibu hufuata lugha ya ujumbe wako.",
   "release112.note2": "Wasaidizi binafsi wamerekebishwa: kubadilisha GGUF sasa hubadilisha modeli kwenye gumzo, na kuingiza GGUF hakusababishi tena programu kuacha kufanya kazi.",
   "release112.note3": "Sasa vifurushi vya midia vinaweza kupakuliwa kweli (MIT/Apache 2.0, vimethibitishwa) na kuzalisha kupitia injini yako ya ComfyUI; ukurasa wa Leseni umesasishwa.",
-  "release112.note4": "Ukurasa maalum wa Matangazo, arifa uzalishaji unapokamilika, na build ya Android iliyosasishwa."
+  "release112.note4": "Ukurasa maalum wa Matangazo, arifa uzalishaji unapokamilika, na build ya Android iliyosasishwa.",
+  "announce113.date": "29 Desemba 2026",
+  "announce113.headline": "Marekebisho: miundo ya kufikiri haimalizi tena kwa jibu tupu kwenye vidokezo virefu",
+  "announce113.h1": "Tumesahihisha majibu tupu kutoka kwa miundo ya kufikiri: ikiwa modeli itatumia bajeti yake yote ya tokeni ndani ya sehemu ya kufikiri, OrionORT sasa hujaribu tena kiotomatiki bila kufikiri na, kama suluhisho la mwisho, huonyesha maandishi hayo ya kufikiri badala ya 'Hakuna jibu lililotolewa.'",
+  "announce113.h2": "Kuzalisha upya sasa kunafanya kazi tena kwenye ujumbe huo, kwa hivyo kidokezo kirefu na chenye maelezo mengi hakipotei tena baada ya jaribio la kwanza.",
+  "announce113.h3": "Kikomo cha majibu cha tokeni 1024 hakijabadilika: kufikiri na jibu linaloonekana bado vinatumia bajeti ileile.",
+  "announce113.h4": "Vitendo vya ujenzi wa Android vimesasishwa (Node 24, setup-java v5, upload-artifact v7): hakuna tena maonyo ya Node.js 20 iliyopitwa na wakati.",
+  "release113.note1": "Imerekebisha miundo ya kufikiri kuishia na jibu tupu: kujaribu tena kiotomatiki bila kufikiri, na maandishi ya kufikiri kuonyeshwa badala ya kutupiliwa mbali.",
+  "release113.note2": "Kuzalisha upya kunafanya kazi tena kwenye ujumbe ambao hapo awali ulionyesha tu 'Hakuna jibu lililotolewa.'",
+  "release113.note3": "Kikomo cha majibu kinasalia kuwa tokeni 1024 kwa kila ujumbe, pamoja na kufikiri.",
+  "release113.note4": "Ujenzi wa Android umesasishwa: Node 24 na GitHub Actions za sasa, hakuna tena maonyo ya kuacha kutumia Node.js 20."
  },
  "tr": {
   "chat.writeMessage": "Bir mesaj yaz…",
@@ -11353,7 +11483,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Akıl yürütme modelleri düzeltildi: artık sonsuz döngüler veya takılı kalan düşünme blokları yok; yanıtlar mesajınızın dilini izliyor.",
   "release112.note2": "Kişisel asistanlar düzeltildi: GGUF'yi değiştirmek artık sohbetteki modeli değiştiriyor ve GGUF içe aktarmak artık uygulamanın çökmesine neden olmuyor.",
   "release112.note3": "Medya paketleri artık gerçekten indirilebilir (doğrulanmış MIT/Apache 2.0) ve ComfyUI motorunuz üzerinden içerik oluşturabilir; Lisanslar sayfası güncellendi.",
-  "release112.note4": "Özel Duyurular sayfası, oluşturma tamamlandığında bildirim ve güncellenmiş Android derlemesi."
+  "release112.note4": "Özel Duyurular sayfası, oluşturma tamamlandığında bildirim ve güncellenmiş Android derlemesi.",
+  "announce113.date": "29 Aralık 2026",
+  "announce113.headline": "Düzeltme: Akıl yürütme modelleri artık uzun istemlerde boş yanıtla sonlanmıyor",
+  "announce113.h1": "Akıl yürütme modellerinin boş yanıt vermesi düzeltildi: Bir model düşünme bloğunda tüm token bütçesini kullanırsa OrionORT artık düşünme olmadan otomatik olarak yeniden deniyor ve son çare olarak 'No response was generated.' yerine düşünme metnini gösteriyor.",
+  "announce113.h2": "Bu mesajlarda yeniden oluşturma artık çalışıyor; böylece uzun ve ayrıntılı bir istem ilk denemeden sonra kaybolmuyor.",
+  "announce113.h3": "1024 tokenlık yanıt sınırı değişmedi: düşünme ve görünür yanıt hâlâ aynı bütçeyi paylaşıyor.",
+  "announce113.h4": "Android derleme eylemleri güncellendi (Node 24, setup-java v5, upload-artifact v7): artık eski Node.js 20 uyarıları yok.",
+  "release113.note1": "Akıl yürütme modellerinin boş yanıtla sonlanması düzeltildi: düşünme olmadan otomatik yeniden deneme yapılıyor ve düşünme metni atılmak yerine gösteriliyor.",
+  "release113.note2": "Daha önce yalnızca 'No response was generated.' gösteren mesajlarda yeniden oluşturma artık çalışıyor.",
+  "release113.note3": "Yanıt sınırı, düşünme dâhil, mesaj başına 1024 token olarak kaldı.",
+  "release113.note4": "Android derlemesi güncellendi: Node 24 ve güncel GitHub Actions; artık Node.js 20 kullanımdan kaldırma uyarıları yok."
  },
  "vi": {
   "chat.writeMessage": "Viết tin nhắn…",
@@ -12164,7 +12304,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Đã khắc phục lỗi mô hình suy luận: không còn lặp vô hạn hoặc bị kẹt trong quá trình suy nghĩ; câu trả lời tuân theo ngôn ngữ tin nhắn của bạn.",
   "release112.note2": "Đã khắc phục lỗi trợ lý cá nhân: chuyển đổi GGUF giờ đây sẽ đổi mô hình trong cuộc trò chuyện và nhập GGUF không còn khiến ứng dụng gặp sự cố.",
   "release112.note3": "Giờ đây bạn có thể tải xuống các gói nội dung đa phương tiện (MIT/Apache 2.0, đã xác minh) và tạo nội dung thông qua công cụ ComfyUI; trang Giấy phép đã được cập nhật.",
-  "release112.note4": "Trang Thông báo riêng, thông báo khi tạo xong và bản dựng Android đã cập nhật."
+  "release112.note4": "Trang Thông báo riêng, thông báo khi tạo xong và bản dựng Android đã cập nhật.",
+  "announce113.date": "29 tháng 12 năm 2026",
+  "announce113.headline": "Khắc phục: các mô hình suy luận không còn kết thúc bằng câu trả lời trống khi xử lý prompt dài",
+  "announce113.h1": "Đã khắc phục lỗi phản hồi trống từ các mô hình suy luận: nếu mô hình dùng hết ngân sách token trong phần suy nghĩ, OrionORT hiện tự động thử lại mà không suy nghĩ và, nếu cần, hiển thị phần nội dung suy nghĩ thay vì “Không có phản hồi nào được tạo.”",
+  "announce113.h2": "Giờ đây, tính năng Tạo lại hoạt động trở lại với những tin nhắn đó, vì vậy prompt dài và chi tiết sẽ không còn bị mất sau lần thử đầu tiên.",
+  "announce113.h3": "Giới hạn phản hồi 1024 token không thay đổi: phần suy nghĩ và câu trả lời hiển thị vẫn dùng chung ngân sách.",
+  "announce113.h4": "Đã cập nhật các tác vụ build Android (Node 24, setup-java v5, upload-artifact v7): không còn cảnh báo Node.js 20 lỗi thời.",
+  "release113.note1": "Đã khắc phục lỗi các mô hình suy luận kết thúc bằng câu trả lời trống: tự động thử lại mà không suy nghĩ và hiển thị phần nội dung suy nghĩ thay vì loại bỏ.",
+  "release113.note2": "Tính năng Tạo lại hoạt động trở lại với những tin nhắn trước đây chỉ hiển thị “Không có phản hồi nào được tạo.”",
+  "release113.note3": "Giới hạn phản hồi vẫn là 1024 token cho mỗi tin nhắn, bao gồm cả phần suy nghĩ.",
+  "release113.note4": "Đã cập nhật quy trình build Android: Node 24 và GitHub Actions hiện hành, không còn cảnh báo ngừng hỗ trợ Node.js 20."
  },
  "it": {
   "chat.writeMessage": "Scrivi un messaggio…",
@@ -12975,7 +13125,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Modelli con ragionamento corretti: niente più loop infiniti o blocchi think bloccati; le risposte seguono la lingua del tuo messaggio.",
   "release112.note2": "Assistenti personali corretti: cambiare GGUF cambia davvero il modello in chat e l’importazione non crasha più.",
   "release112.note3": "Pacchetti media davvero scaricabili ora (MIT/Apache 2.0 verificate) e generazione tramite il tuo motore ComfyUI; pagina Licenze aggiornata.",
-  "release112.note4": "Pagina Annunci dedicata, notifica a fine generazione e build Android aggiornata."
+  "release112.note4": "Pagina Annunci dedicata, notifica a fine generazione e build Android aggiornata.",
+  "announce113.date": "29 dicembre 2026",
+  "announce113.headline": "Correzione: i modelli con ragionamento non finiscono più con una risposta vuota sui prompt lunghi",
+  "announce113.h1": "Corretti i messaggi vuoti dei modelli con ragionamento: se un modello consuma tutto il budget di token dentro il blocco di pensiero, OrionORT ora riprova automaticamente senza ragionamento e, come ultima risorsa, mostra quel testo invece di scrivere 'Non è stata generata una risposta.'",
+  "announce113.h2": "Rigenera ora funziona di nuovo su quei messaggi, così un prompt lungo e dettagliato non va più perso dopo il primo tentativo.",
+  "announce113.h3": "Il limite di 1024 token per risposta resta invariato: ragionamento e risposta visibile condividono lo stesso budget.",
+  "announce113.h4": "Azioni di build Android aggiornate (Node 24, setup-java v5, upload-artifact v7): niente più avvisi di Node.js 20 obsoleto.",
+  "release113.note1": "Corretti i modelli con ragionamento che finivano con risposta vuota: nuovo tentativo automatico senza ragionamento e, se serve, il testo del ragionamento viene mostrato invece di essere buttato via.",
+  "release113.note2": "Rigenera torna a funzionare sui messaggi che prima mostravano solo 'Non è stata generata una risposta.'",
+  "release113.note3": "Il limite resta 1024 token per messaggio, ragionamento incluso.",
+  "release113.note4": "Build Android aggiornata: Node 24 e GitHub Actions correnti, niente più avvisi di deprecazione Node.js 20."
  },
  "bn": {
   "chat.writeMessage": "একটি বার্তা লিখুন…",
@@ -13786,7 +13946,17 @@ export const LOCALES_DATA = {
   "release112.note1": "রিজনিং মডেলের সমস্যা সমাধান করা হয়েছে: আর অসীম লুপ বা আটকে থাকা থিংকিং ব্লক নেই; উত্তর আপনার বার্তার ভাষা অনুসরণ করে।",
   "release112.note2": "ব্যক্তিগত সহকারীদের সমস্যা সমাধান করা হয়েছে: GGUF বদলালে এখন চ্যাটের মডেলও বদলায়, আর GGUF ইমপোর্ট করলে অ্যাপ ক্র্যাশ করে না।",
   "release112.note3": "মিডিয়া প্যাকেজ এখন সত্যিই ডাউনলোড করা যায় (যাচাইকৃত MIT/Apache 2.0) এবং আপনার ComfyUI ইঞ্জিনের মাধ্যমে তৈরি করা যায়; Licenses পৃষ্ঠা আপডেট করা হয়েছে।",
-  "release112.note4": "আলাদা Announcements পৃষ্ঠা, জেনারেশন শেষ হলে বিজ্ঞপ্তি এবং আপডেট করা Android বিল্ড।"
+  "release112.note4": "আলাদা Announcements পৃষ্ঠা, জেনারেশন শেষ হলে বিজ্ঞপ্তি এবং আপডেট করা Android বিল্ড।",
+  "announce113.date": "২৯ ডিসেম্বর ২০২৬",
+  "announce113.headline": "সংশোধন: দীর্ঘ প্রম্পটে reasoning মডেলগুলো আর ফাঁকা উত্তর দিয়ে শেষ হয় না",
+  "announce113.h1": "reasoning মডেলের ফাঁকা উত্তর ঠিক করা হয়েছে: কোনো মডেল চিন্তার ব্লকের মধ্যে তার পুরো টোকেন বাজেট ব্যবহার করে ফেললে, OrionORT এখন চিন্তা ছাড়া স্বয়ংক্রিয়ভাবে আবার চেষ্টা করে এবং শেষ উপায় হিসেবে ‘কোনো উত্তর তৈরি করা হয়নি।’ দেখানোর বদলে সেই চিন্তার লেখাটিই দেখায়।",
+  "announce113.h2": "এখন ওই বার্তাগুলোতে আবার Regenerate কাজ করে, তাই দীর্ঘ ও বিস্তারিত প্রম্পট প্রথম চেষ্টার পর আর হারিয়ে যায় না।",
+  "announce113.h3": "1024-টোকেনের উত্তরসীমা অপরিবর্তিত: চিন্তা ও দৃশ্যমান উত্তর এখনও একই বাজেট ভাগ করে নেয়।",
+  "announce113.h4": "Android বিল্ড অ্যাকশন আপডেট করা হয়েছে (Node 24, setup-java v5, upload-artifact v7): Node.js 20-এর পুরোনো সতর্কতা আর নেই।",
+  "release113.note1": "reasoning মডেলের ফাঁকা উত্তর দিয়ে শেষ হওয়ার সমস্যা ঠিক করা হয়েছে: চিন্তা ছাড়া স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হয়, আর চিন্তার লেখাটি বাদ না দিয়ে দেখানো হয়।",
+  "release113.note2": "যেসব বার্তায় আগে শুধু ‘কোনো উত্তর তৈরি করা হয়নি।’ দেখাত, সেগুলোতে এখন আবার Regenerate কাজ করে।",
+  "release113.note3": "প্রতি বার্তার উত্তরসীমা 1024 টোকেনই থাকছে, চিন্তাসহ।",
+  "release113.note4": "Android বিল্ড আপডেট করা হয়েছে: Node 24 ও বর্তমান GitHub Actions ব্যবহার করা হচ্ছে, Node.js 20 অবচয়-সংক্রান্ত সতর্কতা আর নেই।"
  },
  "ur": {
   "chat.writeMessage": "پیغام لکھیں…",
@@ -14597,7 +14767,17 @@ export const LOCALES_DATA = {
   "release112.note1": "استدلال کرنے والے ماڈلز کے مسائل حل: اب نہ لامتناہی چکر چلتے ہیں، نہ سوچنے کے مراحل اٹکتے ہیں؛ جوابات آپ کے پیغام کی زبان میں ہوتے ہیں۔",
   "release112.note2": "ذاتی معاونین کے مسائل حل: GGUF تبدیل کرنے سے اب چیٹ میں ماڈل بھی تبدیل ہوتا ہے، اور GGUF درآمد کرنے پر ایپ کریش نہیں ہوتی۔",
   "release112.note3": "میڈیا پیکیجز اب واقعی ڈاؤن لوڈ کیے جا سکتے ہیں (تصدیق شدہ MIT/Apache 2.0) اور آپ کے ComfyUI انجن کے ذریعے جنریشن کرتے ہیں؛ لائسنسز کا صفحہ اپ ڈیٹ کر دیا گیا ہے۔",
-  "release112.note4": "اعلانات کا الگ صفحہ، جنریشن مکمل ہونے پر اطلاع، اور اپ ڈیٹ کردہ Android بلڈ۔"
+  "release112.note4": "اعلانات کا الگ صفحہ، جنریشن مکمل ہونے پر اطلاع، اور اپ ڈیٹ کردہ Android بلڈ۔",
+  "announce113.date": "29 دسمبر 2026",
+  "announce113.headline": "درستگی: طویل پرامپٹس پر استدلالی ماڈلز اب خالی جواب نہیں دیتے",
+  "announce113.h1": "استدلالی ماڈلز کے خالی جوابات درست کر دیے گئے: اگر کوئی ماڈل سوچنے کے بلاک میں اپنے تمام ٹوکنز استعمال کر لے، تو OrionORT اب خودکار طور پر سوچے بغیر دوبارہ کوشش کرتا ہے، اور آخری چارے کے طور پر 'کوئی جواب تیار نہیں کیا گیا۔' دکھانے کے بجائے سوچنے کا متن دکھاتا ہے۔",
+  "announce113.h2": "اب ان پیغامات پر دوبارہ تخلیق کرنے کا اختیار پھر سے کام کرتا ہے، اس لیے ایک طویل اور تفصیلی پرامپٹ پہلی کوشش کے بعد ضائع نہیں ہوتا۔",
+  "announce113.h3": "1024 ٹوکنز کی جواب کی حد میں کوئی تبدیلی نہیں ہوئی: سوچنے اور نظر آنے والے جواب کے لیے اب بھی ایک ہی بجٹ مشترک ہے۔",
+  "announce113.h4": "Android کی بلڈ ایکشنز اپ ڈیٹ کر دی گئی ہیں (Node 24، setup-java v5، upload-artifact v7): اب Node.js 20 کی فرسودگی سے متعلق تنبیہات نہیں آئیں گی۔",
+  "release113.note1": "استدلالی ماڈلز کے خالی جواب پر ختم ہونے کا مسئلہ درست کر دیا گیا: سوچے بغیر خودکار طور پر دوبارہ کوشش کی جاتی ہے، اور سوچنے کا متن ضائع کرنے کے بجائے دکھایا جاتا ہے۔",
+  "release113.note2": "ان پیغامات پر دوبارہ تخلیق کرنے کا اختیار پھر سے کام کرتا ہے جن پر پہلے صرف 'کوئی جواب تیار نہیں کیا گیا۔' دکھائی دیتا تھا۔",
+  "release113.note3": "ہر پیغام کے لیے جواب کی حد 1024 ٹوکنز برقرار ہے، جس میں سوچنے کے ٹوکنز بھی شامل ہیں۔",
+  "release113.note4": "Android کی بلڈ اپ ڈیٹ کر دی گئی ہے: Node 24 اور موجودہ GitHub Actions، اب Node.js 20 کی فرسودگی سے متعلق تنبیہات نہیں آئیں گی۔"
  },
  "fa": {
   "chat.writeMessage": "یک پیام بنویسید…",
@@ -15408,7 +15588,17 @@ export const LOCALES_DATA = {
   "release112.note1": "مشکلات مدل‌های استدلالی برطرف شد: دیگر خبری از حلقه‌های بی‌پایان یا بلوک‌های تفکرِ گیرکرده نیست؛ پاسخ‌ها با زبان پیام شما هماهنگ هستند.",
   "release112.note2": "مشکلات دستیارهای شخصی برطرف شد: جابه‌جایی بین فایل‌های GGUF اکنون مدل گفت‌وگو را تغییر می‌دهد و وارد کردن GGUF دیگر باعث بسته‌شدن برنامه نمی‌شود.",
   "release112.note3": "اکنون بسته‌های رسانه واقعاً قابل‌دانلود هستند (MIT/Apache 2.0، تأییدشده) و از طریق موتور ComfyUI شما محتوا تولید می‌کنند؛ صفحهٔ مجوزها به‌روزرسانی شد.",
-  "release112.note4": "صفحهٔ اختصاصی اعلان‌ها، اعلان هنگام پایان تولید و نسخهٔ ساخت به‌روزشدهٔ اندروید."
+  "release112.note4": "صفحهٔ اختصاصی اعلان‌ها، اعلان هنگام پایان تولید و نسخهٔ ساخت به‌روزشدهٔ اندروید.",
+  "announce113.date": "۲۹ دسامبر 2026",
+  "announce113.headline": "رفع مشکل: مدل‌های استدلالی دیگر در پاسخ به درخواست‌های طولانی، پاسخ خالی نمی‌دهند",
+  "announce113.h1": "پاسخ‌های خالی مدل‌های استدلالی برطرف شد: اگر مدلی تمام سهمیهٔ توکن خود را در بلوک تفکر مصرف کند، OrionORT اکنون به‌طور خودکار بدون تفکر دوباره تلاش می‌کند و در نهایت، متن تفکر را به‌جای «پاسخی تولید نشد.» نشان می‌دهد.",
+  "announce113.h2": "اکنون تولید دوبارهٔ پاسخ برای این پیام‌ها دوباره کار می‌کند؛ بنابراین پس از تلاش اول، درخواست طولانی و مفصل از دست نمی‌رود.",
+  "announce113.h3": "محدودیت پاسخ 1024 توکن بدون تغییر است: تفکر و پاسخ قابل‌مشاهده همچنان از همین سهمیه استفاده می‌کنند.",
+  "announce113.h4": "اقدام‌های ساخت Android به‌روزرسانی شدند (Node 24، setup-java v5، upload-artifact v7): دیگر هشدارهای منسوخ‌شدن Node.js 20 نمایش داده نمی‌شوند.",
+  "release113.note1": "مشکل پایان‌یافتن پاسخ مدل‌های استدلالی با پاسخ خالی برطرف شد: تلاش دوبارهٔ خودکار بدون تفکر انجام می‌شود و متن تفکر به‌جای دور انداخته‌شدن نمایش داده می‌شود.",
+  "release113.note2": "تولید دوبارهٔ پاسخ برای پیام‌هایی که قبلاً فقط «پاسخی تولید نشد.» نشان می‌دادند، دوباره کار می‌کند.",
+  "release113.note3": "محدودیت پاسخ برای هر پیام همچنان 1024 توکن است و تفکر را هم شامل می‌شود.",
+  "release113.note4": "ساخت Android به‌روزرسانی شد: Node 24 و GitHub Actions به‌روز؛ دیگر هشدارهای منسوخ‌شدن Node.js 20 نمایش داده نمی‌شوند."
  },
  "tl": {
   "chat.writeMessage": "Magsulat ng mensahe…",
@@ -16219,7 +16409,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Inayos ang mga reasoning model: wala nang walang-katapusang pag-uulit o natitigilang bloke ng pag-iisip; sinusunod ng mga sagot ang wika ng mensahe mo.",
   "release112.note2": "Inayos ang mga personal assistant: napapalitan na ang modelo sa chat kapag nagpapalit ng GGUF, at hindi na nagka-crash ang app kapag nag-i-import ng GGUF.",
   "release112.note3": "Mada-download na talaga ang mga media package (beripikadong MIT/Apache 2.0) at nakakabuo na gamit ang ComfyUI engine mo; na-update na ang pahina ng Mga Lisensya.",
-  "release112.note4": "May dedikadong pahina na ng Mga Anunsyo, notification kapag tapos na ang pagbuo, at na-update na Android build."
+  "release112.note4": "May dedikadong pahina na ng Mga Anunsyo, notification kapag tapos na ang pagbuo, at na-update na Android build.",
+  "announce113.date": "29 Disyembre 2026",
+  "announce113.headline": "Ayos: hindi na nagtatapos sa walang-lamang sagot ang mga reasoning model kapag mahahaba ang prompt",
+  "announce113.h1": "Inayos ang mga walang-lamang tugon mula sa mga reasoning model: kapag naubos ng modelo ang buong token budget nito sa thinking block, awtomatikong susubukan muli ng OrionORT nang walang thinking at, bilang huling paraan, ipapakita ang text ng thinking sa halip na 'Walang nabuo na tugon.'",
+  "announce113.h2": "Gumagana na muli ang Regenerate para sa mga mensaheng iyon, kaya hindi na mawawala ang mahaba at detalyadong prompt pagkatapos ng unang pagsubok.",
+  "announce113.h3": "Hindi nagbago ang 1024-token na limitasyon sa tugon: magkasalo pa rin sa iisang budget ang thinking at ang nakikitang sagot.",
+  "announce113.h4": "Na-update ang mga Android build action (Node 24, setup-java v5, upload-artifact v7): wala nang lumang babala tungkol sa Node.js 20.",
+  "release113.note1": "Inayos ang mga reasoning model na nagtatapos sa walang-lamang sagot: awtomatikong susubukan muli nang walang thinking, at ipapakita ang text ng thinking sa halip na itapon ito.",
+  "release113.note2": "Gumagana na muli ang Regenerate sa mga mensaheng dati ay 'Walang nabuo na tugon.' lang ang ipinapakita.",
+  "release113.note3": "Nananatili sa 1024 token bawat mensahe ang limitasyon sa tugon, kasama ang thinking.",
+  "release113.note4": "Na-update ang Android build: Node 24 at mga kasalukuyang GitHub Actions, wala nang babala tungkol sa paghinto ng suporta sa Node.js 20."
  },
  "pl": {
   "chat.writeMessage": "Napisz wiadomość…",
@@ -17030,7 +17230,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Naprawiono modele rozumujące: koniec z nieskończonymi pętlami i zawieszonymi blokami rozumowania; odpowiedzi są teraz udzielane w języku Twojej wiadomości.",
   "release112.note2": "Naprawiono asystentów osobistych: przełączenie GGUF zmienia teraz model w czacie, a import GGUF nie powoduje już awarii aplikacji.",
   "release112.note3": "Pakiety multimedialne można teraz naprawdę pobierać (zweryfikowane licencje MIT/Apache 2.0) i generować za ich pomocą przez silnik ComfyUI; zaktualizowano stronę Licencje.",
-  "release112.note4": "Dedykowana strona Ogłoszeń, powiadomienie o zakończeniu generowania i zaktualizowana kompilacja Androida."
+  "release112.note4": "Dedykowana strona Ogłoszeń, powiadomienie o zakończeniu generowania i zaktualizowana kompilacja Androida.",
+  "announce113.date": "29 grudnia 2026",
+  "announce113.headline": "Poprawka: modele rozumujące nie kończą już długich promptów pustą odpowiedzią",
+  "announce113.h1": "Naprawiono puste odpowiedzi modeli rozumujących: jeśli model wykorzysta cały limit tokenów w bloku myślenia, OrionORT automatycznie ponawia próbę bez myślenia, a w ostateczności wyświetla tekst myślenia zamiast komunikatu „Nie wygenerowano odpowiedzi”.",
+  "announce113.h2": "Ponowne generowanie znów działa dla tych wiadomości, więc długi, szczegółowy prompt nie przepada po pierwszej próbie.",
+  "announce113.h3": "Limit odpowiedzi wynoszący 1024 tokeny pozostaje bez zmian: myślenie i widoczna odpowiedź nadal korzystają z tego samego limitu.",
+  "announce113.h4": "Zaktualizowano akcje kompilacji Androida (Node 24, setup-java v5, upload-artifact v7): koniec z nieaktualnymi ostrzeżeniami dotyczącymi Node.js 20.",
+  "release113.note1": "Naprawiono sytuacje, w których modele rozumujące kończyły pustą odpowiedzią: automatyczne ponowienie próby bez myślenia, a tekst myślenia jest wyświetlany zamiast odrzucenia.",
+  "release113.note2": "Ponowne generowanie znów działa dla wiadomości, które wcześniej wyświetlały tylko komunikat „Nie wygenerowano odpowiedzi”.",
+  "release113.note3": "Limit odpowiedzi pozostaje bez zmian i wynosi 1024 tokeny na wiadomość, łącznie z myśleniem.",
+  "release113.note4": "Zaktualizowano kompilację Androida: Node 24 i aktualne GitHub Actions, koniec z ostrzeżeniami o wycofaniu Node.js 20."
  },
  "nl": {
   "chat.writeMessage": "Typ een bericht…",
@@ -17841,7 +18051,17 @@ export const LOCALES_DATA = {
   "release112.note1": "Problemen met redeneermodellen opgelost: geen eindeloze lussen of vastgelopen denkblokken meer; antwoorden volgen de taal van je bericht.",
   "release112.note2": "Problemen met persoonlijke assistenten opgelost: als je wisselt van GGUF, verandert nu het model in de chat en het importeren van een GGUF laat de app niet meer crashen.",
   "release112.note3": "Mediapakketten zijn nu daadwerkelijk te downloaden (geverifieerd, MIT/Apache 2.0) en worden gegenereerd via je ComfyUI-engine; de pagina Licenties is bijgewerkt.",
-  "release112.note4": "Aparte pagina Aankondigingen, melding wanneer een generatie is voltooid en een bijgewerkte Android-build."
+  "release112.note4": "Aparte pagina Aankondigingen, melding wanneer een generatie is voltooid en een bijgewerkte Android-build.",
+  "announce113.date": "29 december 2026",
+  "announce113.headline": "Opgelost: redeneermodellen eindigen niet langer met een leeg antwoord op lange prompts",
+  "announce113.h1": "Lege antwoorden van redeneermodellen opgelost: als een model zijn volledige tokenbudget in het denkblok verbruikt, probeert OrionORT het nu automatisch opnieuw zonder na te denken en toont het in laatste instantie die denkt tekst in plaats van 'Er is geen antwoord gegenereerd.'",
+  "announce113.h2": "Opnieuw genereren werkt nu weer voor deze berichten, zodat een lange, gedetailleerde prompt na de eerste poging niet langer verloren gaat.",
+  "announce113.h3": "De antwoordlimiet van 1024 tokens is ongewijzigd: het denken en het zichtbare antwoord delen nog steeds hetzelfde budget.",
+  "announce113.h4": "Android-buildacties bijgewerkt (Node 24, setup-java v5, upload-artifact v7): geen verouderde Node.js 20-waarschuwingen meer.",
+  "release113.note1": "Opgelost dat redeneermodellen eindigden met een leeg antwoord: automatische nieuwe poging zonder denken, en de denkttekst wordt getoond in plaats van weggegooid.",
+  "release113.note2": "Opnieuw genereren werkt weer bij berichten die eerder alleen 'Er is geen antwoord gegenereerd.' toonden.",
+  "release113.note3": "De antwoordlimiet blijft 1024 tokens per bericht, inclusief het denken.",
+  "release113.note4": "Android-build bijgewerkt: Node 24 en actuele GitHub Actions, geen waarschuwingen meer over de uitfasering van Node.js 20."
  },
  "ta": {
   "chat.writeMessage": "ஒரு செய்தி எழுதுங்கள்…",
@@ -18652,7 +18872,17 @@ export const LOCALES_DATA = {
   "release112.note1": "சிந்தனை மாதிரிகள் சரிசெய்யப்பட்டன: முடிவில்லா சுழற்சிகளோ சிக்கிய சிந்தனைத் தொகுதிகளோ இனி இல்லை; பதில்கள் உங்கள் செய்தியின் மொழியைப் பின்பற்றும்.",
   "release112.note2": "தனிப்பட்ட உதவியாளர்கள் சரிசெய்யப்பட்டனர்: GGUF-ஐ மாற்றும்போது அரட்டையில் மாதிரியும் மாறும்; GGUF-ஐ இறக்குமதி செய்யும்போது செயலி இனி முடங்காது.",
   "release112.note3": "மீடியா தொகுப்புகளை இப்போது உண்மையாகப் பதிவிறக்கலாம் (சரிபார்க்கப்பட்ட MIT/Apache 2.0), மேலும் உங்கள் ComfyUI எஞ்சின் மூலம் உருவாக்கலாம்; உரிமங்கள் பக்கம் புதுப்பிக்கப்பட்டது.",
-  "release112.note4": "தனிப்பட்ட அறிவிப்புகள் பக்கம், உருவாக்கம் முடிந்ததும் அறிவிப்பு, மேலும் புதுப்பிக்கப்பட்ட Android பில்ட்."
+  "release112.note4": "தனிப்பட்ட அறிவிப்புகள் பக்கம், உருவாக்கம் முடிந்ததும் அறிவிப்பு, மேலும் புதுப்பிக்கப்பட்ட Android பில்ட்.",
+  "announce113.date": "29 டிசம்பர் 2026",
+  "announce113.headline": "சரி செய்யப்பட்டது: நீண்ட prompt-களில் reasoning மாடல்கள் இனி வெற்று பதிலுடன் முடிவதில்லை",
+  "announce113.h1": "reasoning மாடல்களின் வெற்று பதில்கள் சரிசெய்யப்பட்டன: ஒரு மாடல் thinking block-இல் தனது முழு token வரம்பையும் பயன்படுத்திவிட்டால், OrionORT இப்போது thinking இல்லாமல் தானாகவே மீண்டும் முயற்சிக்கிறது; கடைசி முயற்சியாக, 'No response was generated.' என்பதற்குப் பதிலாக அந்த thinking உரையைக் காட்டுகிறது.",
+  "announce113.h2": "அந்தச் செய்திகளில் இப்போது மீண்டும் Regenerate செயல்படுகிறது; எனவே, நீண்ட மற்றும் விரிவான prompt முதல் முயற்சிக்குப் பிறகு இனி இழக்கப்படாது.",
+  "announce113.h3": "1024-token பதில் வரம்பு மாறவில்லை: thinking-உம் காணக்கூடிய பதிலும் அதே வரம்பைப் பகிர்ந்துகொள்கின்றன.",
+  "announce113.h4": "Android build செயல்கள் புதுப்பிக்கப்பட்டுள்ளன (Node 24, setup-java v5, upload-artifact v7): இனி காலாவதியான Node.js 20 எச்சரிக்கைகள் இல்லை.",
+  "release113.note1": "reasoning மாடல்கள் வெற்று பதிலுடன் முடிவது சரிசெய்யப்பட்டது: thinking இல்லாமல் தானாக மீண்டும் முயற்சிக்கப்படும்; மேலும், thinking உரை நிராகரிக்கப்படுவதற்குப் பதிலாகக் காட்டப்படும்.",
+  "release113.note2": "முன்பு 'No response was generated.' என்று மட்டுமே காட்டிய செய்திகளில் Regenerate மீண்டும் செயல்படுகிறது.",
+  "release113.note3": "thinking உட்பட, ஒவ்வொரு செய்திக்கும் பதில் வரம்பு 1024 tokens ஆகவே உள்ளது.",
+  "release113.note4": "Android build புதுப்பிக்கப்பட்டது: Node 24 மற்றும் தற்போதைய GitHub Actions; இனி Node.js 20 நீக்கப்படுவதற்கான எச்சரிக்கைகள் இல்லை."
  },
  "th": {
   "chat.writeMessage": "เขียนข้อความ…",
@@ -19463,7 +19693,17 @@ export const LOCALES_DATA = {
   "release112.note1": "แก้ไขโมเดลให้เหตุผลแล้ว: ไม่มีลูปไม่รู้จบหรือบล็อกการคิดค้างอีกต่อไป คำตอบจะใช้ภาษาตามข้อความของคุณ",
   "release112.note2": "แก้ไขผู้ช่วยส่วนตัวแล้ว: การสลับ GGUF จะเปลี่ยนโมเดลในแชต และการนำเข้า GGUF จะไม่ทำให้แอปแครชอีกต่อไป",
   "release112.note3": "ตอนนี้ดาวน์โหลดแพ็กเกจสื่อได้จริงแล้ว (MIT/Apache 2.0 ผ่านการตรวจสอบ) และสร้างสื่อผ่านเอนจิน ComfyUI ของคุณได้ อัปเดตหน้า Licenses แล้ว",
-  "release112.note4": "เพิ่มหน้าแยกสำหรับประกาศ การแจ้งเตือนเมื่อสร้างเสร็จ และอัปเดตบิลด์ Android"
+  "release112.note4": "เพิ่มหน้าแยกสำหรับประกาศ การแจ้งเตือนเมื่อสร้างเสร็จ และอัปเดตบิลด์ Android",
+  "announce113.date": "29 ธันวาคม 2026",
+  "announce113.headline": "แก้ไข: โมเดลให้เหตุผลจะไม่จบด้วยคำตอบว่างเปล่าเมื่อได้รับพรอมป์ต์ยาวอีกต่อไป",
+  "announce113.h1": "แก้ไขปัญหาโมเดลให้เหตุผลตอบกลับว่างเปล่า: หากโมเดลใช้โควตาโทเค็นทั้งหมดในบล็อกการคิด OrionORT จะลองใหม่โดยอัตโนมัติโดยไม่ใช้การคิด และหากยังไม่ได้ผล จะแสดงข้อความการคิดนั้นแทน 'ไม่มีการสร้างคำตอบ'",
+  "announce113.h2": "ฟังก์ชันสร้างใหม่กลับมาใช้งานได้กับข้อความเหล่านี้แล้ว จึงไม่สูญเสียพรอมป์ต์ที่ยาวและมีรายละเอียดหลังจากลองครั้งแรกอีกต่อไป",
+  "announce113.h3": "ขีดจำกัดคำตอบ 1024 โทเค็นยังคงเดิม: การคิดและคำตอบที่แสดงยังใช้โควตาร่วมกัน",
+  "announce113.h4": "อัปเดตแอ็กชันสำหรับบิลด์ Android (Node 24, setup-java v5, upload-artifact v7): ไม่มีคำเตือน Node.js 20 ที่ล้าสมัยอีกต่อไป",
+  "release113.note1": "แก้ไขปัญหาโมเดลให้เหตุผลจบด้วยคำตอบว่างเปล่า: ลองใหม่โดยอัตโนมัติโดยไม่ใช้การคิด และแสดงข้อความการคิดแทนที่จะทิ้งไป",
+  "release113.note2": "ฟังก์ชันสร้างใหม่กลับมาใช้งานได้กับข้อความที่ก่อนหน้านี้แสดงเพียง 'ไม่มีการสร้างคำตอบ'",
+  "release113.note3": "ขีดจำกัดคำตอบยังคงอยู่ที่ 1024 โทเค็นต่อข้อความ โดยนับรวมการคิดด้วย",
+  "release113.note4": "อัปเดตบิลด์ Android: ใช้ Node 24 และ GitHub Actions เวอร์ชันปัจจุบัน ไม่มีคำเตือนเลิกใช้ Node.js 20 อีกต่อไป"
  },
  "pcm": {
   "chat.writeMessage": "Write message…",
@@ -20274,6 +20514,16 @@ export const LOCALES_DATA = {
   "release112.note1": "We fix reasoning models: no more endless loops or stuck thinking blocks; replies go follow the language of your message.",
   "release112.note2": "We fix personal assistants: switching GGUF now dey change the model for chat, and importing a GGUF no go crash the app again.",
   "release112.note3": "You fit really download media packages now (MIT/Apache 2.0, verified) and generate through your ComfyUI engine; Licenses page don update.",
-  "release112.note4": "Dedicated Announcements page, notification when generation finish, and updated Android build."
+  "release112.note4": "Dedicated Announcements page, notification when generation finish, and updated Android build.",
+  "announce113.date": "29 December 2026",
+  "announce113.headline": "Fix: reasoning models no dey end with empty answer again for long prompts",
+  "announce113.h1": "We don fix empty replies from reasoning models: if model use all im token budget inside thinking block, OrionORT go automatically try again without thinking, and as last option e go show that thinking text instead of 'No response was generated.'",
+  "announce113.h2": "Regenerate don dey work again for those messages, so long, detailed prompt no go lost after the first try again.",
+  "announce113.h3": "The 1024-token reply limit no change: thinking and visible answer still dey share the same budget.",
+  "announce113.h4": "Android build actions don update (Node 24, setup-java v5, upload-artifact v7): no more old Node.js 20 warnings.",
+  "release113.note1": "We don fix reasoning models wey dey end with empty answer: automatic retry without thinking, and the thinking text go show instead of dem throwing am away.",
+  "release113.note2": "Regenerate don dey work again for messages wey before only show 'No response was generated.'",
+  "release113.note3": "Reply limit still na 1024 tokens per message, thinking join inside.",
+  "release113.note4": "Android build don update: Node 24 and current GitHub Actions, no more Node.js 20 deprecation warnings."
  }
 };

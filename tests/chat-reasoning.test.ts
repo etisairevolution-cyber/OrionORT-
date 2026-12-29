@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { splitThinkingContent } from "../lib/chat-reasoning";
+import {
+  needsThinkingDisabledRetry,
+  resolveVisibleGenerationText,
+  splitThinkingContent,
+} from "../lib/chat-reasoning";
 
 describe("splitThinkingContent", () => {
   it("separates a closed think block from the final answer", () => {
@@ -34,5 +38,49 @@ describe("splitThinkingContent", () => {
       content: "Prima Risposta  finale",
       reasoningContent: "Passaggio uno.\n\nPassaggio due.",
     });
+  });
+});
+
+describe("empty visible answer recovery", () => {
+  it("shows the thinking text instead of an empty answer when only reasoning was produced", () => {
+    const parsed = splitThinkingContent(
+      "<think>Devo creare prima la lista degli oggetti per Roblox Studio.</think>",
+    );
+    expect(parsed.content).toBe("");
+    expect(
+      resolveVisibleGenerationText(
+        { content: parsed.content, reasoningContent: parsed.reasoningContent },
+        "",
+        parsed.reasoningContent,
+      ),
+    ).toBe("Devo creare prima la lista degli oggetti per Roblox Studio.");
+  });
+
+  it("keeps the visible answer when the model answered normally", () => {
+    expect(
+      resolveVisibleGenerationText(
+        { content: "Passo 1 pronto.", reasoningContent: "Pensiero breve." },
+        "",
+        "Pensiero breve.",
+      ),
+    ).toBe("Passo 1 pronto.");
+  });
+
+  it("requests a no-thinking retry only for reasoning-only output", () => {
+    expect(
+      needsThinkingDisabledRetry(
+        { content: "", reasoningContent: "Solo pensiero" },
+        "",
+        "Solo pensiero",
+      ),
+    ).toBe(true);
+    expect(
+      needsThinkingDisabledRetry(
+        { content: "Risposta", reasoningContent: "Pensiero" },
+        "",
+        "Pensiero",
+      ),
+    ).toBe(false);
+    expect(needsThinkingDisabledRetry({ content: "" }, "", "")).toBe(false);
   });
 });

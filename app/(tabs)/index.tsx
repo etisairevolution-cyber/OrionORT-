@@ -81,7 +81,10 @@ import {
   MAX_REPLY_TOKENS,
   MINIMUM_REPLY_TOKENS,
 } from "@/lib/chat-settings";
-import { truncateRepetitiveLoops } from "@/lib/chat-reasoning";
+import {
+  needsThinkingDisabledRetry,
+  resolveVisibleGenerationText,
+} from "@/lib/chat-reasoning";
 import { notifyGenerationFinished } from "@/lib/generation-notifications";
 import {
   DEFAULT_LOCAL_MODEL_ID,
@@ -959,11 +962,79 @@ export default function HomeScreen() {
           replaceMessages(next);
         },
       );
-      const reasoningContent =
+      // Secondo tentativo automatico senza ragionamento: se il primo giro
+      // ha prodotto solo blocco <think> e nessuna risposta visibile (caso
+      // dei prompt lunghi con budget stretto), riprova con il pensiero
+      // disattivato così tutto il budget va alla risposta vera.
+      let finalResponse = response;
+      let finalStreamedText = streamedText;
+      let finalStreamedReasoning = streamedReasoning;
+      const firstVisible = response.content.trim() || streamedText.trim();
+      const firstReasoning =
         response.reasoningContent?.trim() || streamedReasoning.trim();
-      const generatedText = truncateRepetitiveLoops(
-        response.content.trim() ||
-          (reasoningContent ? "" : streamedText.trim()),
+      if (
+        needsThinkingDisabledRetry(
+          response,
+          streamedText,
+          streamedReasoning,
+        )
+      ) {
+        const retryStreamedTextRef = { value: "" };
+        const retry = await session.complete(
+          builtContext.messages,
+          {
+            maxTokens: Math.min(
+              MAX_REPLY_TOKENS,
+              Math.max(MINIMUM_REPLY_TOKENS, builtContext.maxOutputTokens),
+            ),
+            temperature: CHAT_RUNTIME_SETTINGS.temperature,
+            topP: CHAT_RUNTIME_SETTINGS.topP,
+            topK: CHAT_RUNTIME_SETTINGS.topK,
+            minP: CHAT_RUNTIME_SETTINGS.minP,
+            repeatPenalty: CHAT_RUNTIME_SETTINGS.repeatPenalty,
+            penaltyLastN: CHAT_RUNTIME_SETTINGS.penaltyLastN,
+            presencePenalty: CHAT_RUNTIME_SETTINGS.presencePenalty,
+            frequencyPenalty: CHAT_RUNTIME_SETTINGS.frequencyPenalty,
+            dryMultiplier: CHAT_RUNTIME_SETTINGS.dryMultiplier,
+            disableThinking: true,
+          },
+          (output) => {
+            retryStreamedTextRef.value = output.content;
+            const next = messagesRef.current.map((message) =>
+              message.id === assistantId
+                ? {
+                    ...message,
+                    content: output.content,
+                    reasoningContent: firstReasoning || undefined,
+                  }
+                : message,
+            );
+            replaceMessages(next);
+          },
+        );
+        if (retry.content.trim() || retryStreamedTextRef.value.trim()) {
+          finalResponse = retry;
+          finalStreamedText = retryStreamedTextRef.value;
+          finalStreamedReasoning = "";
+        }
+      }
+      const reasoningContent =
+        finalResponse.reasoningContent?.trim() ||
+        finalStreamedReasoning.trim() ||
+        (!finalResponse.content.trim() && !finalStreamedText.trim()
+          ? streamedReasoning.trim()
+          : "");
+      // Se il modello ha consumato il budget restando solo nel blocco
+      // <think> (prompt lunghi e vincolanti, es. limiti stretti di token),
+      // il suo testo non va buttato via: meglio mostrare quel ragionamento
+      // come risposta che sostituirlo con "Non è stata generata...".
+      const generatedText = resolveVisibleGenerationText(
+        finalResponse,
+        finalStreamedText,
+        finalStreamedReasoning ||
+          (!finalResponse.content.trim() && !finalStreamedText.trim()
+            ? streamedReasoning
+            : ""),
       );
       const finalText = webResults?.length
         ? appendWebSources(

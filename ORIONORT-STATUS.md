@@ -55,3 +55,14 @@
 - (11) Consigli RAM: estimateRamFromDeviceName (tabella modelli noti 3-12GB) come fallback quando deviceMemory non e' esposto; nessun permesso nuovo (expo-constants legge info pubbliche).
 - (12) Altri controlli: nessun riferimento FLUX residuo (solo commento storico), getReplyLanguageInstruction resta solo come helper legacy non usato in UI principali (online/chat migrati). Test nuovi tests/bugfixes-112.test.ts (13 casi).
 - Verifiche: pnpm test 120 passed/1 skipped; tsc exit 0; expo config version 1.0.12; lint 0 errors (25 warnings preesistenti); git diff --check ok. i18n: +22 chiavi x 25 lingue = 809 chiavi/lingua.
+
+## Update 2026-12-29 10:11 UTC+1 - bugfix 1.0.13: risposta vuota su prompt lunghi con ragionamento
+- Segnalazione utente: prompt lungo e ben formato (prototipo Roblox/Luau, budget dichiarato 1024 token, ragionamento max 3 righe, solo Passo 1) produceva sempre "Non è stata generata una risposta.", anche premendo Rigenera piu' volte.
+- Causa trovata in app/(tabs)/index.tsx: se il modello consumava l'intero n_predict (max 1024) restando solo nel blocco <think>, il codice finale scartava il testo in streaming (`reasoningContent ? "" : streamedText`) e sostituiva tutto con chat.noResponse. Rigenera non poteva funzionare perche' Rigenera e' disabilitato sui messaggi failed e ricreava la stessa condizione.
+- Fix 1: resolveVisibleGenerationText() in lib/chat-reasoning.ts - se non c'e' risposta visibile, il ragionamento diventa il testo mostrato (mai piu' vuoto quando il modello ha prodotto qualcosa).
+- Fix 2: needsThinkingDisabledRetry() + secondo tentativo automatico in chat con disableThinking:true (enable_thinking:false gia' gestito in llama-runtime.android.ts per qwen35-9b/orionort-nova/personal) - tutto il budget va alla risposta vera; se anche il retry e' vuoto, resta il ragionamento del primo giro.
+- Limite invariato: MAX_REPLY_TOKENS=1024 condiviso tra ragionamento e risposta.
+- Test nuovi in tests/chat-reasoning.test.ts (3 casi): recupero solo-ragionamento, risposta normale invariata, retry solo per output solo-ragionamento.
+- i18n: +10 chiavi announce113.*/release113.* x 25 lingue = 819 chiavi/lingua (tradotte con gpt-6-luna dal catalogo live, schema JSON stretto).
+- Versione 1.0.13 (versionCode 13), workflow v1.0.13, APP_VERSION, popup release113.
+- Verifiche: pnpm test 123 passed/1 skipped; tsc exit 0; expo config version 1.0.13; lint 0 errors (26 warnings preesistenti); git diff --check ok.
