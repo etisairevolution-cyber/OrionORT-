@@ -82,7 +82,7 @@ jobs:
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
-          files: orionort-1.0.14.apk
+          files: orionort-1.0.15.apk
           body: |
             ## OrionORT 1.0.15
 
