@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,6 +13,12 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useLanguage } from "@/lib/i18n";
+import {
+  loadWebSearchConfig,
+  saveWebSearchConfig,
+  WEB_SEARCH_DEFAULTS,
+  type WebSearchProvider,
+} from "@/lib/web-search";
 
 interface WebSearchModalProps {
   visible: boolean;
@@ -32,10 +38,46 @@ export function WebSearchModal({
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [question, setQuestion] = useState("");
-  const canSearch = !!question.trim() && !busy;
+  const [provider, setProvider] = useState<WebSearchProvider>("tavily");
+  const [endpoint, setEndpoint] = useState(WEB_SEARCH_DEFAULTS.tavily);
+  const [apiKey, setApiKey] = useState("");
+  const [hasApiKey, setHasApiKey] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [configError, setConfigError] = useState("");
+  const canSearch = !!question.trim() && !busy && !saving;
+
+  useEffect(() => {
+    if (!visible) return;
+    void loadWebSearchConfig().then((config) => {
+      setProvider(config.provider);
+      setEndpoint(config.endpoint);
+      setHasApiKey(config.hasApiKey);
+      setConfigError("");
+    }).catch(() => setConfigError("Impossibile leggere la configurazione della ricerca."));
+  }, [visible]);
+
+  const changeProvider = (next: WebSearchProvider) => {
+    setProvider(next);
+    if (next !== "custom") setEndpoint(WEB_SEARCH_DEFAULTS[next]);
+  };
+
+  const saveConfig = async () => {
+    setSaving(true);
+    setConfigError("");
+    try {
+      const config = await saveWebSearchConfig(provider, endpoint, apiKey);
+      setEndpoint(config.endpoint);
+      setHasApiKey(true);
+      setApiKey("");
+    } catch (saveError) {
+      setConfigError(saveError instanceof Error ? saveError.message : "Configurazione non salvata.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const close = () => {
-    if (busy) return;
+    if (busy || saving) return;
     setQuestion("");
     onClose();
   };
@@ -77,7 +119,50 @@ export function WebSearchModal({
             </Pressable>
           </View>
 
-<Text style={styles.helper}>{t("web.helper")}</Text>
+          <Text style={styles.helper}>{t("web.helper")}</Text>
+          <Text style={styles.fieldLabel}>Provider ricerca</Text>
+          <View style={styles.providerRow}>
+            {(["tavily", "brave", "custom"] as WebSearchProvider[]).map((item) => (
+              <Pressable
+                key={item}
+                onPress={() => changeProvider(item)}
+                style={[styles.providerButton, provider === item && styles.providerButtonActive]}
+              >
+                <Text style={[styles.providerText, provider === item && styles.providerTextActive]}>{item === "tavily" ? "Tavily" : item === "brave" ? "Brave" : "Custom"}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.fieldLabel}>Endpoint HTTPS</Text>
+          <TextInput
+            value={endpoint}
+            onChangeText={setEndpoint}
+            editable={!busy && !saving && provider === "custom"}
+            style={[styles.smallInput, provider !== "custom" && styles.readonlyInput]}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+          />
+          <Text style={styles.fieldLabel}>La tua chiave API</Text>
+          <TextInput
+            value={apiKey}
+            onChangeText={setApiKey}
+            placeholder={hasApiKey ? "Chiave già configurata · inseriscine una nuova per cambiarla" : "Inserisci la tua chiave API"}
+            placeholderTextColor="#758097"
+            style={styles.smallInput}
+            editable={!busy && !saving}
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry
+          />
+          <View style={styles.keyStatusRow}>
+            <Ionicons name={hasApiKey ? "shield-checkmark-outline" : "key-outline"} size={14} color={hasApiKey ? "#55D6AC" : "#F2C875"} />
+            <Text style={[styles.keyStatus, hasApiKey && styles.keyConfigured]}>{hasApiKey ? "Chiave API configurata e conservata in SecureStore" : "Inserisci una chiave API per usare la ricerca"}</Text>
+          </View>
+          {!!configError && <Text style={styles.configError}>{configError}</Text>}
+          <Pressable onPress={() => void saveConfig()} disabled={saving || !apiKey.trim()} style={[styles.saveButton, (saving || !apiKey.trim()) && styles.disabled]}>
+            {saving ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="lock-closed-outline" size={15} color="#FFFFFF" />}
+            <Text style={styles.searchText}>Salva chiave in modo sicuro</Text>
+          </Pressable>
           <TextInput
             value={question}
             onChangeText={setQuestion}
@@ -202,6 +287,19 @@ const styles = {
     justifyContent: "center" as const,
   },
   helper: { color: "#AEB8CA", fontSize: 12, lineHeight: 18, marginBottom: 13 },
+  fieldLabel: { color: "#8F9AB0", fontSize: 10, fontWeight: "700" as const, marginTop: 8, marginBottom: 5 },
+  providerRow: { flexDirection: "row" as const, gap: 7 },
+  providerButton: { flex: 1, minHeight: 35, borderRadius: 10, borderWidth: 1, borderColor: "#344158", backgroundColor: "#0B1320", alignItems: "center" as const, justifyContent: "center" as const },
+  providerButtonActive: { borderColor: "#756CF1", backgroundColor: "#292651" },
+  providerText: { color: "#8C98AC", fontSize: 11, fontWeight: "700" as const },
+  providerTextActive: { color: "#F0EEFF" },
+  smallInput: { minHeight: 40, paddingHorizontal: 11, borderRadius: 11, borderWidth: 1, borderColor: "#344158", backgroundColor: "#0B1320", color: "#F1F3F8", fontSize: 11 },
+  readonlyInput: { opacity: 0.65 },
+  keyStatusRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 6, marginTop: 8 },
+  keyStatus: { flex: 1, color: "#F2C875", fontSize: 10, lineHeight: 14 },
+  keyConfigured: { color: "#55D6AC" },
+  configError: { color: "#FFB4BC", fontSize: 10, lineHeight: 14, marginTop: 7 },
+  saveButton: { minHeight: 39, marginTop: 9, borderRadius: 11, backgroundColor: "#3D387E", flexDirection: "row" as const, alignItems: "center" as const, justifyContent: "center" as const, gap: 7 },
   input: {
     minHeight: 94,
     maxHeight: 150,

@@ -4,15 +4,38 @@ export interface WebSearchResult {
   content: string;
 }
 
+export type WebSearchProvider = "tavily" | "brave" | "custom";
+
+export interface WebSearchConfig {
+  provider: WebSearchProvider;
+  endpoint: string;
+  hasApiKey: boolean;
+}
+
+interface StoredWebSearchConfig {
+  provider: WebSearchProvider;
+  endpoint: string;
+}
+
 const MAX_PROMPT_RESULTS = 5;
 const MAX_TITLE_LENGTH = 90;
 const MAX_EXCERPT_LENGTH = 180;
+const CONFIG_KEY = "orionort.web-search-config.v1";
+const API_KEY_KEY = "orionort.web-search-api-key.v1";
+
+async function getSecureStore() {
+  return import("expo-secure-store");
+}
+
+export const WEB_SEARCH_DEFAULTS: Record<Exclude<WebSearchProvider, "custom">, string> = {
+  tavily: "https://api.tavily.com/search",
+  brave: "https://api.search.brave.com/res/v1/web/search",
+};
 
 function cleanText(value: string, maxLength: number): string {
   return value.replace(/\s+/g, " ").trim().slice(0, maxLength);
 }
 
-/** Keeps the exact question first and supplies short excerpts for small local contexts. */
 export function buildWebSearchPrompt(
   question: string,
   results: WebSearchResult[],
@@ -55,10 +78,7 @@ export async function fitWebSearchPrompt(
   return { prompt, tokenCount, fits: tokenCount <= maxTokens };
 }
 
-export function appendWebSources(
-  answer: string,
-  results: WebSearchResult[],
-): string {
+export function appendWebSources(answer: string, results: WebSearchResult[]): string {
   const sources = results.slice(0, MAX_PROMPT_RESULTS);
   if (!sources.length) return answer;
   const sourceLines = sources.map((source, index) => {
@@ -68,72 +88,100 @@ export function appendWebSources(
   return `${answer.trim()}\n\nFonti consultate:\n${sourceLines.join("\n")}`;
 }
 
-/**
- * Ricerca web diretta dall'app, senza account e senza chiave nell'APK:
- * usa l'endpoint HTML pubblico di DuckDuckGo e ne estrae i primi risultati.
- * Niente login, niente quota legata a un profilo.
- */
+function isProvider(value: unknown): value is WebSearchProvider {
+  return value === "tavily" || value === "brave" || value === "custom";
+}
+
+export async function loadWebSearchConfig(): Promise<WebSearchConfig> {
+  const SecureStore = await getSecureStore();
+  let stored: StoredWebSearchConfig | null = null;
+  try {
+    const raw = await SecureStore.getItemAsync(CONFIG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StoredWebSearchConfig>;
+      if (isProvider(parsed.provider)) {
+        stored = { provider: parsed.provider, endpoint: parsed.endpoint ?? "" };
+      }
+    }
+  } catch {
+    stored = null;
+  }
+  const provider = stored?.provider ?? "tavily";
+  const endpoint = stored?.endpoint || WEB_SEARCH_DEFAULTS[provider as Exclude<WebSearchProvider, "custom">] || "";
+  const apiKey = await SecureStore.getItemAsync(API_KEY_KEY).catch(() => null);
+  return { provider, endpoint, hasApiKey: Boolean(apiKey?.trim()) };
+}
+
+export async function saveWebSearchConfig(
+  provider: WebSearchProvider,
+  endpoint: string,
+  apiKey: string,
+): Promise<WebSearchConfig> {
+  const SecureStore = await getSecureStore();
+  const normalizedEndpoint = endpoint.trim() || (provider === "custom" ? "" : WEB_SEARCH_DEFAULTS[provider]);
+  if (!normalizedEndpoint || !/^https:\/\//i.test(normalizedEndpoint)) {
+    throw new Error("Inserisci un endpoint HTTPS valido.");
+  }
+  if (!apiKey.trim()) throw new Error("Inserisci la tua chiave API per la ricerca web.");
+  await SecureStore.setItemAsync(CONFIG_KEY, JSON.stringify({ provider, endpoint: normalizedEndpoint }));
+  await SecureStore.setItemAsync(API_KEY_KEY, apiKey.trim());
+  return { provider, endpoint: normalizedEndpoint, hasApiKey: true };
+}
+
+async function requestJson(url: string, init: RequestInit): Promise<unknown> {
+  const response = await fetch(url, init);
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) throw new Error("La chiave API non è valida o non è autorizzata.");
+    throw new Error(`Ricerca web non disponibile (HTTP ${response.status}).`);
+  }
+  return response.json();
+}
+
+function normalizeResults(value: unknown): WebSearchResult[] {
+  if (!value || typeof value !== "object") return [];
+  const record = value as Record<string, unknown>;
+  const raw = Array.isArray(record.results)
+    ? record.results
+    : Array.isArray((record.web as Record<string, unknown> | undefined)?.results)
+      ? ((record.web as Record<string, unknown>).results as unknown[])
+      : [];
+  return raw.slice(0, MAX_PROMPT_RESULTS).flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const result = item as Record<string, unknown>;
+    const title = typeof result.title === "string" ? result.title : "Pagina web";
+    const url = typeof result.url === "string" ? result.url : typeof result.link === "string" ? result.link : "";
+    const content = typeof result.content === "string" ? result.content : typeof result.description === "string" ? result.description : "";
+    return url.startsWith("http") && (content || title) ? [{ title, url, content }] : [];
+  });
+}
+
 export async function searchWebDirect(question: string): Promise<WebSearchResult[]> {
   const query = question.trim();
   if (!query) return [];
-  let html: string;
-  try {
-    const response = await fetch(
-      `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
-      {
-        headers: {
-          "user-agent":
-            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
-          accept: "text/html",
-        },
-      },
-    );
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    html = await response.text();
-  } catch {
-    throw new Error(
-      "Nessuna connessione Internet raggiungibile per la ricerca. Attiva Wi-Fi o rete dati e riprova.",
-    );
+  const SecureStore = await getSecureStore();
+  const config = await loadWebSearchConfig();
+  const apiKey = await SecureStore.getItemAsync(API_KEY_KEY).catch(() => null);
+  if (!apiKey?.trim()) throw new Error("WEB_API_KEY_REQUIRED");
+
+  let value: unknown;
+  if (config.provider === "tavily") {
+    value = await requestJson(config.endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ api_key: apiKey, query, search_depth: "basic", max_results: MAX_PROMPT_RESULTS, include_answer: false }),
+    });
+  } else if (config.provider === "brave") {
+    value = await requestJson(`${config.endpoint}?q=${encodeURIComponent(query)}&count=${MAX_PROMPT_RESULTS}`, {
+      headers: { "X-Subscription-Token": apiKey, accept: "application/json" },
+    });
+  } else {
+    value = await requestJson(config.endpoint, {
+      method: "POST",
+      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ query, max_results: MAX_PROMPT_RESULTS }),
+    });
   }
-  const results: WebSearchResult[] = [];
-  const anchorPattern = /<a[^>]+class="[^"]*result__a[^"]*"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
-  const snippetPattern = /<a[^>]+class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
-  const decode = (value: string) =>
-    value
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;|&apos;/g, "'")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/\s+/g, " ")
-      .trim();
-  const snippets: string[] = [];
-  let snippetMatch: RegExpExecArray | null;
-  while ((snippetMatch = snippetPattern.exec(html)) !== null) {
-    snippets.push(decode(snippetMatch[1]));
-  }
-  let match: RegExpExecArray | null;
-  let index = 0;
-  while ((match = anchorPattern.exec(html)) !== null && results.length < MAX_PROMPT_RESULTS) {
-    const rawHref = match[1];
-    let url = rawHref;
-    try {
-      const parsed = new URL(rawHref, "https://html.duckduckgo.com");
-      const uddg = parsed.searchParams.get("uddg");
-      url = uddg ?? parsed.toString();
-    } catch {
-      continue;
-    }
-    const title = decode(match[2]);
-    const content = snippets[index] ?? "";
-    index += 1;
-    if (title && content && /^https?:\/\//i.test(url)) {
-      results.push({ title, url, content });
-    }
-  }
-  if (!results.length) {
-    throw new Error("La ricerca non ha trovato pagine utilizzabili. Prova con un’altra domanda.");
-  }
+  const results = normalizeResults(value);
+  if (!results.length) throw new Error("La ricerca non ha trovato pagine utilizzabili. Prova con un’altra domanda.");
   return results;
 }

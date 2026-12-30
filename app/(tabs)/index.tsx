@@ -1103,12 +1103,12 @@ export default function HomeScreen() {
     setWebSearchBusy(true);
     setWebSearchError("");
     try {
-      // Ricerca diretta collegata al servizio web: nessun account, nessuna chiave nell'APK.
+      // La chiave viene letta solo da SecureStore e non viene mai inserita nei log o nel bundle.
       const results = await searchWebDirect(question);
       setWebSearchVisible(false);
       await sendMessage(question, results);
     } catch (error) {
-      setWebSearchError((() => { const m = webSearchErrorMessage(error); return m === "WEB_UNAVAILABLE" ? t("chat.webSearchUnavailable") : m === "NO_INTERNET" ? t("chat.noInternet") : m === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : m; })());
+      setWebSearchError((() => { const m = webSearchErrorMessage(error); return m === "WEB_API_KEY_REQUIRED" ? "Inserisci e salva una chiave API nel pannello Ricerca web." : m === "WEB_UNAVAILABLE" ? t("chat.webSearchUnavailable") : m === "NO_INTERNET" ? t("chat.noInternet") : m === "UNEXPECTED_ERROR" ? t("chat.unexpectedError") : m; })());
     } finally {
       setWebSearchBusy(false);
     }

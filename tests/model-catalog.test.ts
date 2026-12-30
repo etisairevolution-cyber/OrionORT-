@@ -21,6 +21,7 @@ describe("offline model catalog", () => {
       filename: "orionort-lite.gguf",
       bytes: 119993760,
       contextSize: 512,
+      downloadable: false,
     });
   });
 
@@ -33,6 +34,7 @@ describe("offline model catalog", () => {
       sha256: "1ee5aa8f9938e6bd33b7c2f92d7e0af5ecfd671ea310d8eb6905e30f175e57ac",
       contextSize: 512,
       parameters: 97737216,
+      downloadable: false,
     });
     expect(getLocalModelOption("orionort-lite-v2").downloadUrl).toBe(
       "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/sBaFidtouANrPrwb",
@@ -91,6 +93,7 @@ describe("offline model catalog", () => {
       sha256: "2219100bc9f35cd52acdeecfc8cedd26c705218d596d480705578ee487a66865",
       contextSize: 2048,
       parameters: 119566080,
+      downloadable: true,
     });
     expect(getLocalModelOption("orionort-apex").downloadUrl).toBe(
       "https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orionort-apex-sft180/ORIONORT-APEX-step180-FP16.gguf",

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -50,6 +51,7 @@ type DownloadState = {
 
 type AdditionalCategory = "assistants" | "orionort";
 type AssistantFamily = "llama" | "qwen" | "eurollm";
+type OrionortFamily = "apex" | "lite";
 
 const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
   "orionort-lite",
@@ -258,6 +260,14 @@ export default function AdditionalScreen() {
   const [activeCategory, setActiveCategory] = useState<AdditionalCategory | null>(null);
   const [securityNoticeVisible, setSecurityNoticeVisible] = useState(false);
   const [activeAssistantFamily, setActiveAssistantFamily] = useState<AssistantFamily | null>(null);
+  const [activeOrionortFamily, setActiveOrionortFamily] = useState<OrionortFamily | null>(null);
+  const apexWelcomePlayer = useVideoPlayer(
+    require("../assets/model-presentation/orionort-apex-1.1-welcome.mp4"),
+    (player) => {
+      player.loop = true;
+      player.muted = true;
+    },
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -283,6 +293,7 @@ export default function AdditionalScreen() {
 
   const startDownload = async (modelId: LocalModelId) => {
     if (busy || Platform.OS === "web") return;
+    if (getLocalModelOption(modelId).downloadable === false) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -347,7 +358,11 @@ export default function AdditionalScreen() {
 
   const visibleModels = LOCAL_MODELS.filter((model) =>
     activeCategory === "orionort"
-      ? false
+      ? activeOrionortFamily === "apex"
+        ? model.id === "orionort-apex"
+        : activeOrionortFamily === "lite"
+          ? model.id === "orionort-lite" || model.id === "orionort-lite-v2"
+          : ORIONORT_MODEL_IDS.has(model.id)
       : activeCategory === "assistants" && activeAssistantFamily
         ? ASSISTANT_MODEL_IDS_BY_FAMILY[activeAssistantFamily].has(model.id)
         : false,
@@ -401,6 +416,7 @@ export default function AdditionalScreen() {
               onPress={() => {
                 setActiveCategory((current) => current === "assistants" ? null : "assistants");
                 setActiveAssistantFamily(null);
+                setActiveOrionortFamily(null);
               }}
               style={[styles.categoryCard, activeCategory === "assistants" && styles.categoryCardActive]}
               accessibilityRole="button"
@@ -414,10 +430,15 @@ export default function AdditionalScreen() {
               <Ionicons name={activeCategory === "assistants" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
             </Pressable>
             <Pressable
-              onPress={() => setSecurityNoticeVisible((value) => !value)}
-              style={[styles.categoryCard, securityNoticeVisible && styles.categoryCardActive]}
+              onPress={() => {
+                setActiveCategory((current) => current === "orionort" ? null : "orionort");
+                setActiveOrionortFamily(null);
+                setSecurityNoticeVisible(true);
+                setActiveAssistantFamily(null);
+              }}
+              style={[styles.categoryCard, activeCategory === "orionort" && styles.categoryCardActive]}
               accessibilityRole="button"
-              accessibilityState={{ expanded: securityNoticeVisible }}
+              accessibilityState={{ expanded: activeCategory === "orionort" }}
               accessibilityLabel={t("security.badge")}
             >
               <View style={[styles.categoryIcon, styles.orionortCategoryIcon]}><Ionicons name="planet-outline" size={20} color="#D0C9FF" /></View>
@@ -425,7 +446,7 @@ export default function AdditionalScreen() {
                 <Text style={styles.categoryTitle}>{t("additional.orionortModels")}</Text>
                 <Text style={styles.categoryDetail}>{t("orionort.lockedDetail")}</Text>
               </View>
-              <Ionicons name={securityNoticeVisible ? "lock-closed" : "lock-closed-outline"} size={18} color="#F2C875" />
+              <Ionicons name={activeCategory === "orionort" ? "chevron-up" : "chevron-forward"} size={18} color="#F2C875" />
             </Pressable>
           </View>
 
@@ -443,6 +464,59 @@ export default function AdditionalScreen() {
               <Text style={styles.securityNoticeTitle}>{t("security.title")}</Text>
               <Text style={styles.securityNoticeBody}>{t("security.body")}</Text>
               <Text style={styles.securityNoticeRetry}>{t("security.retry")}</Text>
+            </View>
+          ) : null}
+
+          {activeCategory === "orionort" ? (
+            <View style={styles.categoryList}>
+              <Pressable
+                onPress={() => {
+                  setActiveOrionortFamily((current) => current === "apex" ? null : "apex");
+                  setSecurityNoticeVisible(false);
+                  if (activeOrionortFamily !== "apex") {
+                    apexWelcomePlayer.replay();
+                  }
+                }}
+                style={[styles.categoryCard, activeOrionortFamily === "apex" && styles.categoryCardActive]}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: activeOrionortFamily === "apex" }}
+              >
+                <View style={[styles.categoryIcon, styles.apexCategoryIcon]}><Ionicons name="sparkles-outline" size={20} color="#E2C5FF" /></View>
+                <View style={styles.categoryCopy}>
+                  <Text style={styles.categoryTitle}>ORIONORT-APEX 1.1</Text>
+                  <Text style={styles.categoryDetail}>Modello principale · scaricabile</Text>
+                </View>
+                <Ionicons name={activeOrionortFamily === "apex" ? "chevron-up" : "chevron-forward"} size={18} color="#C3A7FF" />
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setActiveOrionortFamily((current) => current === "lite" ? null : "lite");
+                  setSecurityNoticeVisible(false);
+                }}
+                style={[styles.categoryCard, activeOrionortFamily === "lite" && styles.categoryCardActive]}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: activeOrionortFamily === "lite" }}
+              >
+                <View style={[styles.categoryIcon, styles.liteCategoryIcon]}><Ionicons name="lock-closed-outline" size={20} color="#F2C875" /></View>
+                <View style={styles.categoryCopy}>
+                  <Text style={styles.categoryTitle}>ORIONORT-LITE</Text>
+                  <Text style={styles.categoryDetail}>Prototipi storici · download non disponibile</Text>
+                </View>
+                <Ionicons name={activeOrionortFamily === "lite" ? "chevron-up" : "chevron-forward"} size={18} color="#F2C875" />
+              </Pressable>
+            </View>
+          ) : null}
+
+          {activeOrionortFamily === "apex" ? (
+            <View style={styles.apexWelcomeCard}>
+              <View style={styles.apexWelcomeFrame}>
+                <VideoView player={apexWelcomePlayer} style={styles.apexWelcomeVideo} contentFit="cover" nativeControls={false} />
+                <View style={styles.apexWelcomeOverlay}>
+                  <Text style={styles.apexWelcomeEyebrow}>ORIONORT</Text>
+                  <Text style={styles.apexWelcomeTitle}>APEX 1.1</Text>
+                  <Text style={styles.apexWelcomeSubtitle}>Il modello principale OrionORT</Text>
+                </View>
+              </View>
             </View>
           ) : null}
 
@@ -597,12 +671,12 @@ export default function AdditionalScreen() {
                   ) : (
                     <Pressable
                       onPress={() => void startDownload(model.id)}
-                      disabled={busy || Platform.OS === "web"}
-                      style={[styles.primaryAction, (busy || Platform.OS === "web") && styles.disabledAction]}
+                      disabled={busy || Platform.OS === "web" || model.downloadable === false}
+                      style={[styles.primaryAction, (busy || Platform.OS === "web" || model.downloadable === false) && styles.disabledAction]}
                       accessibilityRole="button"
                     >
-                      {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="download-outline" size={17} color="#FFFFFF" />}
-                      <Text style={styles.primaryActionText}>{t("additional.downloadModel")}</Text>
+                      {busy && model.downloadable !== false ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name={model.downloadable === false ? "lock-closed-outline" : "download-outline"} size={17} color="#FFFFFF" />}
+                      <Text style={styles.primaryActionText}>{model.downloadable === false ? "Download non disponibile" : t("additional.downloadModel")}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -648,6 +722,8 @@ const styles = {
   generatorCategoryIcon: { backgroundColor: "#3A2A1B" },
   assistantCategoryIcon: { backgroundColor: "#1B3340" },
   orionortCategoryIcon: { backgroundColor: "#292545" },
+  apexCategoryIcon: { backgroundColor: "#352746", borderWidth: 1, borderColor: "#685084" },
+  liteCategoryIcon: { backgroundColor: "#33270F", borderWidth: 1, borderColor: "#6B572F" },
   categoryCopy: { flex: 1 },
   categoryTitle: { color: "#E9ECF4", fontSize: 13, fontWeight: "700" as const },
   categoryDetail: { color: "#9BA6B8", fontSize: 10, lineHeight: 15, marginTop: 4 },
@@ -665,6 +741,13 @@ const styles = {
   apexTitle: { color: "#F1E8FF", fontSize: 12, fontWeight: "800" as const },
   apexBadge: { color: "#E2C5FF", fontSize: 9, fontWeight: "800" as const, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: "#48335E" },
   apexText: { color: "#C3B4D0", fontSize: 10, lineHeight: 15, marginTop: 6 },
+  apexWelcomeCard: { borderRadius: 18, borderWidth: 1, borderColor: "#594276", backgroundColor: "#17162A", overflow: "hidden" as const },
+  apexWelcomeFrame: { height: 310, position: "relative" as const, backgroundColor: "#0D1024" },
+  apexWelcomeVideo: { width: "100%" as const, height: "100%" as const },
+  apexWelcomeOverlay: { position: "absolute" as const, left: 14, right: 14, bottom: 14, padding: 12, borderRadius: 13, backgroundColor: "rgba(7, 10, 26, 0.72)" },
+  apexWelcomeEyebrow: { color: "#A6A5F4", fontSize: 8, fontWeight: "800" as const, letterSpacing: 1.5 },
+  apexWelcomeTitle: { color: "#F5F2FF", fontSize: 24, fontWeight: "800" as const, marginTop: 3 },
+  apexWelcomeSubtitle: { color: "#C4C5E0", fontSize: 10, marginTop: 3 },
   securityNoticeCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: "#5C4A2A", backgroundColor: "#1D180E", alignItems: "center" as const },
   announce2bBox: { borderRadius: 14, borderWidth: 1, borderColor: "#393761", backgroundColor: "#17162A", padding: 13, gap: 6, marginBottom: 12 },
   announce2bBadge: { color: "#FFD28B", fontSize: 9, fontWeight: "800" as const, letterSpacing: 1.2 },

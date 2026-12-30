@@ -20,6 +20,7 @@ export interface LocalModelOption {
   sha256: string;
   contextSize: number;
   parameters?: number;
+  downloadable?: boolean;
 }
 
 export const MODEL_SELECTION_STORAGE_KEY = "orionort.model-selection.v1";
@@ -50,6 +51,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     sha256: "694bdc0c6ff0d03109c4d153b0e69612cc283a8f9c0cef7af50a9e00bde78684",
     contextSize: 512,
     parameters: 29994281,
+    downloadable: false,
   },
   {
     id: "orionort-lite-v2",
@@ -64,6 +66,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     sha256: "1ee5aa8f9938e6bd33b7c2f92d7e0af5ecfd671ea310d8eb6905e30f175e57ac",
     contextSize: 512,
     parameters: 97737216,
+    downloadable: false,
   },
   {
     id: "orionort-nova",
@@ -120,6 +123,7 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     sha256: "2219100bc9f35cd52acdeecfc8cedd26c705218d596d480705578ee487a66865",
     contextSize: 2048,
     parameters: 119566080,
+    downloadable: true,
   },
 ];
 
