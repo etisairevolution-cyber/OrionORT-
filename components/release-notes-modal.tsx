@@ -5,7 +5,7 @@ import { Modal, Pressable, Text, View } from "react-native";
 
 import { useLanguage } from "@/lib/i18n";
 
-const RELEASE_VERSION = "1.0.15";
+const RELEASE_VERSION = "1.0.16";
 const RELEASE_NOTES_KEY = `orionort.release-notes.${RELEASE_VERSION}`;
 
 const RELEASE_NOTE_KEYS = ["release114.note1", "release114.note2", "release114.note3", "release114.note4"] as const;
