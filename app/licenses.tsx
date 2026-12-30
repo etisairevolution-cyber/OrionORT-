@@ -38,6 +38,12 @@ interface LicenseCatalog {
     upstreamLicense: string; upstreamLicenseUrl: string;
     modificationNotice: string; relationshipNotice: string;
   };
+  qwen25LuaLicense: { title: string; sourceUrl: string; text: string };
+  qwen25LuaModelNotice: {
+    name: string; parameters: number; upstreamName: string; upstreamLicense: string;
+    upstreamLicenseUrl: string; upstreamCopyright: string; modelSha256: string;
+    attribution: string; fineTuneLicenseNotice: string; modelCard: string;
+  };
   openSource: OpenSourceLicense[];
 }
 
@@ -163,6 +169,16 @@ export default function LicensesScreen() {
             sourceUrl={CATALOG.euroLlmLicense.sourceUrl}
             expanded={isOpen("eurollm")}
             onToggle={() => toggle("eurollm")}
+            t={t}
+          />
+          <LicenseEntryCard
+            title={`${CATALOG.qwen25LuaModelNotice.name} — ${CATALOG.qwen25LuaLicense.title}`}
+            subtitle={`${(CATALOG.qwen25LuaModelNotice.parameters / 1_000_000_000).toFixed(2)}B ${t("licenses.parameters")} · ${CATALOG.qwen25LuaModelNotice.upstreamLicense}`}
+            body={`${CATALOG.qwen25LuaModelNotice.modelCard}\n\n${CATALOG.qwen25LuaModelNotice.attribution}\n\n${CATALOG.qwen25LuaModelNotice.upstreamCopyright}\n\n${CATALOG.qwen25LuaModelNotice.fineTuneLicenseNotice}\n\nSHA-256 GGUF allegato: ${CATALOG.qwen25LuaModelNotice.modelSha256}`}
+            fullText={CATALOG.qwen25LuaLicense.text}
+            sourceUrl={CATALOG.qwen25LuaLicense.sourceUrl}
+            expanded={isOpen("qwen25-lua")}
+            onToggle={() => toggle("qwen25-lua")}
             t={t}
           />
 
