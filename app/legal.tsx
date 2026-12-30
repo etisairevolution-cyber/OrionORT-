@@ -46,23 +46,7 @@ type LicenseCatalog = {
     modificationNotice: string;
     relationshipNotice: string;
   };
-  qwen35License: {
-    title: string;
-    sourceUrl: string;
-    text: string;
-  };
   euroLlmLicense: { title: string; sourceUrl: string; text: string };
-  qwen35ModelNotice: {
-    parameters: number;
-    tensorParameters: number;
-    bytes: number;
-    sha256: string;
-    upstreamName: string;
-    upstreamLicense: string;
-    upstreamLicenseUrl: string;
-    modificationNotice: string;
-    relationshipNotice: string;
-  };
   acceptableUsePolicyUrl: string;
   openSource: ThirdPartyLicense[];
 };
@@ -541,52 +525,6 @@ export default function LegalPage() {
             >
               <Text style={styles.sourceButtonText}>
                 {t("legal.source")}: {CATALOG.qwen3License.sourceUrl}
-              </Text>
-              <Text style={styles.linkArrow}>↗</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.thirdPartyCard}>
-            <View style={styles.thirdPartyHeader}>
-              <View style={styles.thirdPartyCopy}>
-                <Text style={styles.thirdPartyTitle}>
-                  Qwen3.5-9B · Q3_K_M · Apache 2.0
-                </Text>
-                <Text style={styles.thirdPartyMeta}>
-                  {CATALOG.qwen35ModelNotice.tensorParameters.toLocaleString(locale)} {t("legal.parametersInFile")} ·{" "}
-                  {CATALOG.qwen35ModelNotice.bytes.toLocaleString(locale)} {t("settings.bytes")} · SHA-256 {CATALOG.qwen35ModelNotice.sha256}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => toggleLicense("qwen35-apache")}
-                style={styles.smallAction}
-                accessibilityRole="button"
-                accessibilityState={{
-                  expanded: expandedLicenses.includes("qwen35-apache"),
-                }}
-              >
-                <Text style={styles.smallActionText}>
-                  {expandedLicenses.includes("qwen35-apache") ? t("legal.hideText") : t("legal.openFull")}
-                </Text>
-              </Pressable>
-            </View>
-            <Text style={styles.bodyText}>
-              Metadati upstream: {CATALOG.qwen35ModelNotice.upstreamName}, con {CATALOG.qwen35ModelNotice.parameters.toLocaleString("it-IT")} parametri linguistici dichiarati, licenza {CATALOG.qwen35ModelNotice.upstreamLicense}. Questo GGUF è limitato alla chat testuale nell’app; non include tensori vision e non abilita tool calling. {CATALOG.qwen35ModelNotice.modificationNotice} {CATALOG.qwen35ModelNotice.relationshipNotice} La riga “Copyright 2026 Alibaba Cloud” presente nell’appendice del testo Apache è boilerplate: viene conservata nella licenza integrale, ma non è presentata come attribuzione autonoma verificata del GGUF.
-            </Text>
-            {expandedLicenses.includes("qwen35-apache") && (
-              <ScrollView style={styles.licenseTextBox} nestedScrollEnabled>
-                <Text selectable style={styles.licenseText}>
-                  {CATALOG.qwen35License.text}
-                </Text>
-              </ScrollView>
-            )}
-            <Pressable
-              onPress={() => openExternal(CATALOG.qwen35License.sourceUrl)}
-              style={styles.sourceButton}
-              accessibilityRole="link"
-            >
-              <Text style={styles.sourceButtonText}>
-                {t("legal.source")}: {CATALOG.qwen35License.sourceUrl}
               </Text>
               <Text style={styles.linkArrow}>↗</Text>
             </Pressable>

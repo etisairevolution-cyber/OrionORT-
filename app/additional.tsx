@@ -39,8 +39,7 @@ const initialInstalled: Record<LocalModelId, boolean> = {
   personal: false,
   "orionort-lite-v2": false,
   "orionort-nova": false,
-  "qwen35-9b": false,
-  "eurollm-9b": false,
+  "orion-qwen-lua": false,
   "orionort-apex": false,
 };
 
@@ -50,7 +49,7 @@ type DownloadState = {
 } | null;
 
 type AdditionalCategory = "assistants" | "orionort";
-type AssistantFamily = "llama" | "qwen" | "eurollm";
+type AssistantFamily = "llama" | "qwen";
 type OrionortFamily = "apex" | "lite";
 
 const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
@@ -60,8 +59,7 @@ const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
 ]);
 const ASSISTANT_MODEL_IDS_BY_FAMILY: Record<AssistantFamily, ReadonlySet<LocalModelId>> = {
   llama: new Set(["llama"]),
-  qwen: new Set(["orionort-nova", "qwen35-9b"]),
-  eurollm: new Set(["eurollm-9b"]),
+  qwen: new Set(["orionort-nova", "orion-qwen-lua"]),
 };
 
 function formatModelSize(bytes: number): string {
@@ -425,7 +423,7 @@ export default function AdditionalScreen() {
               <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="chatbubbles-outline" size={20} color="#A9E4FF" /></View>
               <View style={styles.categoryCopy}>
                 <Text style={styles.categoryTitle}>{t("additional.aiAssistants")}</Text>
-                <Text style={styles.categoryDetail}>Llama · Qwen · EuroLLM · GGUF personali</Text>
+                <Text style={styles.categoryDetail}>Llama · Qwen · GGUF personali</Text>
               </View>
               <Ionicons name={activeCategory === "assistants" ? "chevron-up" : "chevron-down"} size={18} color="#A9A2E8" />
             </Pressable>
@@ -523,10 +521,10 @@ export default function AdditionalScreen() {
           {activeCategory ? (
             <View style={styles.categoryHeading}>
               <Text style={styles.categoryHeadingTitle}>
-                {activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : activeAssistantFamily === "llama" ? "Llama" : "EuroLLM" : t("additional.aiAssistants") : t("additional.orionortModels")}
+                {activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : "Llama" : t("additional.aiAssistants") : t("additional.orionortModels")}
               </Text>
               <Text style={styles.categoryHeadingSubtitle}>
-                {activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : activeAssistantFamily === "eurollm" ? t("additional.euroSub") : t("additional.chooseFamily") : t("additional.orionortModels")}
+                {activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : t("additional.chooseFamily") : t("additional.orionortModels")}
               </Text>
             </View>
           ) : null}
@@ -540,13 +538,8 @@ export default function AdditionalScreen() {
               </Pressable>
               <Pressable onPress={() => setActiveAssistantFamily((current) => current === "qwen" ? null : "qwen")} style={[styles.categoryCard, activeAssistantFamily === "qwen" && styles.categoryCardActive]} accessibilityRole="button" accessibilityState={{ expanded: activeAssistantFamily === "qwen" }}>
                 <View style={[styles.categoryIcon, styles.orionortCategoryIcon]}><Ionicons name="hardware-chip-outline" size={19} color="#D0C9FF" /></View>
-                <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>Qwen · Alibaba Cloud</Text><Text style={styles.categoryDetail}>Qwen3-4B-Instruct-2507 · Qwen3.5-9B</Text></View>
+                <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>Qwen · Alibaba Cloud</Text><Text style={styles.categoryDetail}>Qwen3-4B-Instruct-2507</Text></View>
                 <Ionicons name={activeAssistantFamily === "qwen" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
-              </Pressable>
-              <Pressable onPress={() => setActiveAssistantFamily((current) => current === "eurollm" ? null : "eurollm")} style={[styles.categoryCard, activeAssistantFamily === "eurollm" && styles.categoryCardActive]} accessibilityRole="button" accessibilityState={{ expanded: activeAssistantFamily === "eurollm" }}>
-                <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="hardware-chip-outline" size={19} color="#A9E4FF" /></View>
-                <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>EuroLLM</Text><Text style={styles.categoryDetail}>EuroLLM-9B-Instruct</Text></View>
-                <Ionicons name={activeAssistantFamily === "eurollm" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
               </Pressable>
             </View>
           ) : null}
@@ -596,18 +589,6 @@ export default function AdditionalScreen() {
                     <Text style={styles.metadataText}>{t("additional.internetFirst")}</Text>
                   )}
                 </View>
-
-                {model.id === "qwen35-9b" || model.id === "eurollm-9b" ? (
-                  <View style={[styles.infoBanner, styles.largeModelWarning]}>
-                    <Ionicons
-                      name="warning-outline"
-                      size={17}
-                      color="#F2C875"
-                    />
-                    <Text style={styles.infoText}>
-                      {t("additional.largeWarning", { size: model.id === "eurollm-9b" ? "4,58" : "4,35" })}</Text>
-                  </View>
-                ) : null}
 
                 {model.id === "orionort-lite-v2" ? (
                   <View style={[styles.infoBanner, styles.largeModelWarning]}>

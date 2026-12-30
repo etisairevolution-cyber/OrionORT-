@@ -121,7 +121,6 @@ export async function loadLocalModel(
               messages: messages as Array<{ role: string; content: string }>,
             };
       const isReasoningModel =
-        modelId === "qwen35-9b" ||
         modelId === "orionort-nova" ||
         modelId === "personal";
       const result = await context.completion(

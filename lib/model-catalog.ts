@@ -4,8 +4,7 @@ export type LocalModelId =
   | "orionort-lite"
   | "orionort-lite-v2"
   | "orionort-nova"
-  | "qwen35-9b"
-  | "eurollm-9b"
+  | "orion-qwen-lua"
   | "orionort-apex";
 
 export interface LocalModelOption {
@@ -83,32 +82,18 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
     parameters: 4022468096,
   },
   {
-    id: "qwen35-9b",
-    label: "Qwen3.5-9B · Q3_K_M",
+    id: "orion-qwen-lua",
+    label: "Orion-Qwen2.5-1.5B-Lua-IT · Q8_0",
     detail:
-      "GGUF · 4,35 GiB · contesto app 8192 token · solo testo · download separato",
-    detailKey: "modelDetail.qwen35-9b",
-    filename: "qwen3.5-9b-q3_k_m.gguf",
-    bytes: 4673643744,
+      "GGUF Q8_0 · 1.646.579.360 byte · contesto app 8192 · Apache 2.0 upstream · download separato",
+    detailKey: "modelDetail.orion-qwen-lua",
+    filename: "Orion-Qwen2.5-1.5B-Lua-IT.Q8_0.gguf",
+    bytes: 1646579360,
     downloadUrl:
-      "https://llamachat-8pqom7fb.manus.space/manus-storage/public/Qwen3.5-9B-Q3_K_M_2d3766da.gguf",
-    sha256: "8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393",
+      "https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orion-qwen25-lua-it-q8-0/Orion-Qwen2.5-1.5B-Lua-IT",
+    sha256: "8f7daa206863d282cdb7f2405e15ceaa85ec53dec23a50658bb3965ffeec94af",
     contextSize: 8192,
-    parameters: 8953803264,
-  },
-  {
-    id: "eurollm-9b",
-    label: "EuroLLM-9B-Instruct · Q3_K_L",
-    detail:
-      "GGUF · 4,91 GB · Apache 2.0 · contesto nativo/app 4096 token · testo · download separato",
-    detailKey: "modelDetail.eurollm-9b",
-    filename: "eurollm-9b-instruct-q3_k_l.gguf",
-    bytes: 4913847008,
-    downloadUrl:
-      "https://llamachat-8pqom7fb.manus.space/manus-storage/public/EuroLLM-9B-Instruct-Q3_K_L_81645fae.gguf",
-    sha256: "8b81c00366fd6e8edb1ebddfa96b5f17d6e266cd6d4984afe9b669eeb3699d3c",
-    contextSize: 4096,
-    parameters: 9152319488,
+    parameters: 1540000000,
   },
   {
     id: "orionort-apex",
@@ -145,8 +130,7 @@ export function restoreLocalModelId(value: string | null): LocalModelId {
     value === "orionort-lite" ||
     value === "orionort-lite-v2" ||
     value === "orionort-nova" ||
-    value === "qwen35-9b" ||
-    value === "eurollm-9b" ||
+    value === "orion-qwen-lua" ||
     value === "orionort-apex"
     ? value
     : DEFAULT_LOCAL_MODEL_ID;

@@ -266,8 +266,7 @@ export function ChatSettingsModal({
     "orionort-lite": false,
     "orionort-lite-v2": false,
     "orionort-nova": false,
-    "qwen35-9b": false,
-    "eurollm-9b": false,
+    "orion-qwen-lua": false,
     "orionort-apex": false,
   });
 
@@ -286,8 +285,7 @@ export function ChatSettingsModal({
             "orionort-lite": false,
             "orionort-lite-v2": false,
             "orionort-nova": false,
-            "qwen35-9b": false,
-            "eurollm-9b": false,
+            "orion-qwen-lua": false,
             "orionort-apex": false,
           });
         }

@@ -27,18 +27,6 @@ interface LicenseCatalog {
     upstreamLicense: string; upstreamLicenseUrl: string;
     modificationNotice: string; relationshipNotice: string;
   };
-  qwen35License: { title: string; sourceUrl: string; text: string };
-  qwen35ModelNotice: {
-    parameters: number; tensorParameters: number; bytes: number; sha256: string;
-    upstreamName: string; upstreamLicense: string; upstreamLicenseUrl: string;
-    modificationNotice: string; relationshipNotice: string;
-  };
-  euroLlmLicense: { title: string; sourceUrl: string; text: string };
-  euroLlmModelNotice: {
-    parameters: number; bytes: number; sha256: string; upstreamName: string;
-    upstreamLicense: string; upstreamLicenseUrl: string;
-    modificationNotice: string; relationshipNotice: string;
-  };
   qwen25LuaLicense: { title: string; sourceUrl: string; text: string };
   qwen25LuaModelNotice: {
     name: string; parameters: number; upstreamName: string; upstreamLicense: string;
@@ -158,26 +146,6 @@ export default function LicensesScreen() {
             sourceUrl={CATALOG.qwen3License.sourceUrl}
             expanded={isOpen("qwen3")}
             onToggle={() => toggle("qwen3")}
-            t={t}
-          />
-          <LicenseEntryCard
-            title={`${CATALOG.qwen35ModelNotice.upstreamName} — ${CATALOG.qwen35License.title}`}
-            subtitle={`${CATALOG.qwen35ModelNotice.parameters.toLocaleString(locale)} ${t("licenses.parameters")} · ${CATALOG.qwen35ModelNotice.upstreamLicense}`}
-            body={`${CATALOG.qwen35ModelNotice.modificationNotice} ${CATALOG.qwen35ModelNotice.relationshipNotice}`}
-            fullText={CATALOG.qwen35License.text}
-            sourceUrl={CATALOG.qwen35License.sourceUrl}
-            expanded={isOpen("qwen35")}
-            onToggle={() => toggle("qwen35")}
-            t={t}
-          />
-          <LicenseEntryCard
-            title={`${CATALOG.euroLlmModelNotice.upstreamName} — ${CATALOG.euroLlmLicense.title}`}
-            subtitle={`${CATALOG.euroLlmModelNotice.parameters.toLocaleString(locale)} ${t("licenses.parameters")} · ${CATALOG.euroLlmModelNotice.upstreamLicense}`}
-            body={`${CATALOG.euroLlmModelNotice.modificationNotice} ${CATALOG.euroLlmModelNotice.relationshipNotice}`}
-            fullText={CATALOG.euroLlmLicense.text}
-            sourceUrl={CATALOG.euroLlmLicense.sourceUrl}
-            expanded={isOpen("eurollm")}
-            onToggle={() => toggle("eurollm")}
             t={t}
           />
           <LicenseEntryCard

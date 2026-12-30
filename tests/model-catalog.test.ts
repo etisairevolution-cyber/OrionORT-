@@ -54,35 +54,18 @@ describe("offline model catalog", () => {
     expect(getLocalModelOption("orionort-nova").downloadUrl).toMatch(/^https:\/\//);
   });
 
-  it("catalogs the text-only Qwen3.5 GGUF with verified size, hash, and app context", () => {
-    expect(restoreLocalModelId("qwen35-9b")).toBe("qwen35-9b");
-    expect(getLocalModelOption("qwen35-9b")).toMatchObject({
-      label: "Qwen3.5-9B · Q3_K_M",
-      filename: "qwen3.5-9b-q3_k_m.gguf",
-      bytes: 4673643744,
-      sha256: "8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393",
+  it("catalogs the supplied Orion-Qwen Lua Q8_0 GGUF below the 3 GB limit", () => {
+    expect(restoreLocalModelId("orion-qwen-lua")).toBe("orion-qwen-lua");
+    expect(getLocalModelOption("orion-qwen-lua")).toMatchObject({
+      filename: "Orion-Qwen2.5-1.5B-Lua-IT.Q8_0.gguf",
+      bytes: 1646579360,
+      sha256: "8f7daa206863d282cdb7f2405e15ceaa85ec53dec23a50658bb3965ffeec94af",
       contextSize: 8192,
-      parameters: 8953803264,
+      parameters: 1540000000,
     });
-    expect(getLocalModelOption("qwen35-9b").downloadUrl).toMatch(
-      /^https:\/\/llamachat-8pqom7fb\.manus\.space\/manus-storage\/public\//,
-    );
+    expect(getLocalModelOption("orion-qwen-lua").bytes).toBeLessThanOrEqual(3_000_000_000);
   });
 
-  it("catalogs the attached EuroLLM GGUF with exact size, hash, and app context", () => {
-    expect(restoreLocalModelId("eurollm-9b")).toBe("eurollm-9b");
-    expect(getLocalModelOption("eurollm-9b")).toMatchObject({
-      label: "EuroLLM-9B-Instruct · Q3_K_L",
-      filename: "eurollm-9b-instruct-q3_k_l.gguf",
-      bytes: 4913847008,
-      sha256: "8b81c00366fd6e8edb1ebddfa96b5f17d6e266cd6d4984afe9b669eeb3699d3c",
-      contextSize: 4096,
-      parameters: 9152319488,
-    });
-    expect(getLocalModelOption("eurollm-9b").downloadUrl).toMatch(
-      /^https:\/\/llamachat-8pqom7fb\.manus\.space\/manus-storage\/public\//,
-    );
-  });
 
   it("catalogs ORIONORT-APEX as a separately verified FP16 GGUF", () => {
     expect(restoreLocalModelId("orionort-apex")).toBe("orionort-apex");
@@ -124,10 +107,9 @@ describe("offline model catalog", () => {
       "orionort-lite",
       "orionort-lite-v2",
       "orionort-nova",
-      "qwen35-9b",
-      "eurollm-9b",
+      "orion-qwen-lua",
       "orionort-apex",
     ]);
-    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(7);
+    expect(new Set(LOCAL_MODELS.map((model) => model.filename)).size).toBe(6);
   });
 });

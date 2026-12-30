@@ -1789,12 +1789,10 @@ export default function HomeScreen() {
                 ? t("chat.modelLiteV2")
                 : selectedModelId === "orionort-lite"
                 ? t("chat.modelLite")
-                : selectedModelId === "eurollm-9b"
-                  ? t("chat.modelEuro")
-                  : selectedModelId === "qwen35-9b"
-                    ? t("chat.modelQwen35")
-                    : selectedModelId === "orionort-nova"
+                : selectedModelId === "orionort-nova"
                       ? t("chat.modelQwen3")
+                      : selectedModelId === "orion-qwen-lua"
+                        ? "Orion-Qwen2.5-1.5B-Lua-IT"
                       : selectedModelId === "orionort-apex"
                         ? t("chat.modelApex")
                         : selectedModelId === "personal"
