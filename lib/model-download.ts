@@ -1,7 +1,10 @@
 import { Directory, DownloadTask, File, Paths } from "expo-file-system";
 import { getFreeDiskStorageAsync } from "expo-file-system/legacy";
 
-import { downloadModelStreaming } from "./model-download-streaming";
+import {
+  downloadModelStreaming,
+  sha256OfFileInChunks,
+} from "./model-download-streaming";
 
 import {
   getLocalModelOption,
@@ -96,7 +99,12 @@ export async function getVerifiedLocalModelFile(
   }
 
   const marker = verificationFile(modelId);
-  const actualHash = await file.digest("SHA-256");
+  // Anche la verifica di un modello già presente deve evitare digest nativo:
+  // su Android il percorso può usare lunghezze/array non sicuri oltre 2 GiB.
+  const actualHash =
+    model.bytes > LARGE_MODEL_STREAMING_THRESHOLD
+      ? await sha256OfFileInChunks(file, model.bytes)
+      : await file.digest("SHA-256");
   if (actualHash.toLowerCase() !== model.sha256.toLowerCase()) {
     verifiedFileSnapshots.delete(file.uri);
     removeIfPresent(file);

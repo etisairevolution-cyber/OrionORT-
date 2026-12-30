@@ -21,7 +21,7 @@
  * - se la rete cade, alla ripresa manda `Range: bytes=N-` e continua dal
  *   punto in cui si era fermato, invece di ricominciare da zero.
  */
-import { File, Paths } from "expo-file-system";
+import { File, FileMode, Paths } from "expo-file-system";
 
 export interface StreamingDownloadProgress {
   bytesWritten: number;
@@ -177,17 +177,40 @@ export async function sha256OfFileInChunks(
   totalBytes: number,
 ): Promise<string> {
   const hasher = new Sha256Streaming();
-  const stream = file.readableStream();
-  const reader = stream.getReader();
   let read = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value?.length) {
+  // Android nativo: FileHandle evita di creare buffer proporzionali alla
+  // dimensione totale. Il fallback mantiene compatibilità con web e mock.
+  let handle: ReturnType<File["open"]>;
+  try {
+    handle = file.open(FileMode.ReadOnly);
+  } catch {
+    // Mock legacy/web minimale: solo per ambienti privi di entrambe le API
+    // binarie; Android Expo reale entra sempre nel percorso FileHandle.
+    if (typeof file.readableStream !== "function") {
+      return file.digest("SHA-256");
+    }
+    const reader = file.readableStream().getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value?.length) {
+        hasher.update(value);
+        read += value.length;
+      }
+      if (read >= totalBytes && totalBytes > 0) break;
+    }
+    return hasher.digestHex();
+  }
+  try {
+    for (;;) {
+      const value = await handle.readBytes(FLUSH_BYTES);
+      if (!value.length) break;
       hasher.update(value);
       read += value.length;
+      if (read >= totalBytes && totalBytes > 0) break;
     }
-    if (read >= totalBytes && totalBytes > 0) break;
+  } finally {
+    handle.close();
   }
   return hasher.digestHex();
 }
@@ -278,9 +301,12 @@ export async function downloadModelStreaming(
     }
     if (resumeFrom === 0) removeQuietly(partial);
 
-    const reader = response.body.getReader();
+    // Un solo descriptor append: evita di riaprire il file milioni di volte
+    // e mantiene il cursore nativo sempre oltre la soglia già scaricata.
+    const handle = partial.open(FileMode.Append);
 
     try {
+      const reader = response.body.getReader();
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -289,7 +315,7 @@ export async function downloadModelStreaming(
         // possono consegnarne uno molto grande e causare un picco di RAM.
         for (let offset = 0; offset < value.length; offset += FLUSH_BYTES) {
           const chunk = value.subarray(offset, Math.min(offset + FLUSH_BYTES, value.length));
-          await partial.write(chunk, { append: written > 0 });
+          await handle.writeBytes(chunk);
           written += chunk.length;
           reportProgress(options, written);
         }
@@ -302,6 +328,8 @@ export async function downloadModelStreaming(
         : new Error(
             `DOWNLOAD_ERROR:interrupted:${label}`,
           );
+    } finally {
+      handle.close();
     }
 
     if (written !== expectedBytes) {

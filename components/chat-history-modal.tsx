@@ -169,7 +169,6 @@ export function ChatHistoryModal({
             accessibilityLabel={t("history.settingsLabel")}
           >
             <Ionicons name="settings-outline" size={18} color="#D9DEEA" />
-            <Text style={styles.settingsText}>{t("history.settings")}</Text>
           </Pressable>
         </View>
         <View style={styles.footer}>
@@ -274,9 +273,9 @@ const styles = {
   },
   menuActions: { flexDirection: "row" as const, gap: 9, marginTop: 12 },
   newChatButton: {
-    minHeight: 54,
+    minHeight: 52,
     flex: 1,
-    borderRadius: 20,
+    borderRadius: 28,
     backgroundColor: "#FFD43B",
     flexDirection: "row" as const,
     alignItems: "center" as const,
@@ -285,18 +284,16 @@ const styles = {
   },
   newChatText: { color: "#11131A", fontSize: 14, fontWeight: "700" as const },
   settingsButton: {
-    minHeight: 54,
-    flex: 1,
-    borderRadius: 17,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     borderWidth: 1,
     borderColor: "#344056",
     backgroundColor: "#182235",
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: "center" as const,
-    gap: 8,
   },
-  settingsText: { color: "#D9DEEA", fontSize: 13, fontWeight: "700" as const },
   disabled: { opacity: 0.4 },
   footer: {
     flexDirection: "row" as const,

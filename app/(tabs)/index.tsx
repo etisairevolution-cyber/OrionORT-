@@ -914,7 +914,7 @@ export default function HomeScreen() {
       const contextSummarizedMessageCount = isWebSearch
         ? 0
         : (activeConversation?.summarizedMessageCount ?? 0);
-      const builtContext = await buildPromptWithinContext(
+      let builtContext = await buildPromptWithinContext(
         session,
         contextMessages,
         promptUserMessage,
@@ -923,6 +923,22 @@ export default function HomeScreen() {
         contextSummary,
         contextSummarizedMessageCount,
       );
+      // Un contesto saturo può lasciare 1-2 token al completion: i modelli
+      // reasoning consumano quel poco nel blocco think e restituiscono vuoto.
+      // In questo caso ripartiamo dalla richiesta corrente, mantenendo il
+      // system prompt e la memoria esplicita, invece di mostrare un falso
+      // "nessuna risposta" dopo un retry inevitabilmente troppo corto.
+      if (builtContext.maxOutputTokens < MINIMUM_REPLY_TOKENS) {
+        builtContext = await buildPromptWithinContext(
+          session,
+          [],
+          promptUserMessage,
+          systemPrompt,
+          contextSize,
+          "",
+          0,
+        );
+      }
       if (!isWebSearch) {
         updateActiveConversation((conversation) => ({
           ...conversation,
