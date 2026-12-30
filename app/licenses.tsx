@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { useState } from "react";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -110,6 +111,14 @@ export default function LicensesScreen() {
   const insets = useSafeAreaInsets();
   const { t, locale } = useLanguage();
   const [expanded, setExpanded] = useState<string[]>([]);
+  const modelPresentationPlayer = useVideoPlayer(
+    require("../assets/model-presentation/orion-qwen25-lua-it.mp4"),
+    (player) => {
+      player.loop = true;
+      player.muted = true;
+      player.play();
+    },
+  );
 
   const toggle = (id: string) =>
     setExpanded((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
@@ -181,6 +190,21 @@ export default function LicensesScreen() {
             onToggle={() => toggle("qwen25-lua")}
             t={t}
           />
+          <View style={styles.modelPresentationCard}>
+            <View style={styles.modelPresentationFrame}>
+              <VideoView
+                player={modelPresentationPlayer}
+                style={styles.modelPresentationVideo}
+                contentFit="cover"
+                nativeControls={false}
+              />
+              <View style={styles.modelPresentationOverlay}>
+                <Text style={styles.modelPresentationEyebrow}>ORIONORT MODEL</Text>
+                <Text style={styles.modelPresentationTitle}>Orion-Qwen2.5-1.5B-Lua-IT</Text>
+                <Text style={styles.modelPresentationSubtitle}>Italiano · Python · Roblox Luau</Text>
+              </View>
+            </View>
+          </View>
 
           <Text style={styles.sectionLabel}>{t("licenses.mediaSection")}</Text>
           <Text style={styles.intro}>{t("licenses.mediaIntro")}</Text>
@@ -253,6 +277,13 @@ const styles = {
   bodyText: { color: "#C1C5D5", fontSize: 11, lineHeight: 17 },
   textBox: { maxHeight: 280, borderRadius: 12, borderWidth: 1, borderColor: "#243146", backgroundColor: "#0D1524", padding: 12 },
   fullText: { color: "#B9C2D4", fontSize: 10, lineHeight: 16 },
+  modelPresentationCard: { borderRadius: 16, borderWidth: 1, borderColor: "#393653", backgroundColor: "#111A29", overflow: "hidden" as const },
+  modelPresentationFrame: { height: 190, position: "relative" as const, backgroundColor: "#0D1024" },
+  modelPresentationVideo: { width: "100%" as const, height: "100%" as const },
+  modelPresentationOverlay: { position: "absolute" as const, left: 16, right: 16, bottom: 15, padding: 11, borderRadius: 12, backgroundColor: "rgba(7, 10, 26, 0.72)" },
+  modelPresentationEyebrow: { color: "#A6A5F4", fontSize: 8, fontWeight: "800" as const, letterSpacing: 1.4 },
+  modelPresentationTitle: { color: "#F5F2FF", fontSize: 15, fontWeight: "800" as const, marginTop: 4 },
+  modelPresentationSubtitle: { color: "#C4C5E0", fontSize: 10, marginTop: 3 },
   sourceRow: { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 7 },
   sourceText: { flex: 1, color: "#A6A5F4", fontSize: 10, lineHeight: 15 },
   packageBox: { borderRadius: 16, borderWidth: 1, borderColor: "#393653", backgroundColor: "#17162A", padding: 14, gap: 8 },
