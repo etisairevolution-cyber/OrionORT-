@@ -482,7 +482,7 @@ export default function AdditionalScreen() {
                 <View style={[styles.categoryIcon, styles.apexCategoryIcon]}><Ionicons name="sparkles-outline" size={20} color="#E2C5FF" /></View>
                 <View style={styles.categoryCopy}>
                   <Text style={styles.categoryTitle}>ORIONORT-APEX 1.1</Text>
-                  <Text style={styles.categoryDetail}>Modello principale · scaricabile</Text>
+                  <Text style={styles.categoryDetail}>Modello principale · scaricabile · (with Qwen 2.5)</Text>
                 </View>
                 <Ionicons name={activeOrionortFamily === "apex" ? "chevron-up" : "chevron-forward"} size={18} color="#C3A7FF" />
               </Pressable>
@@ -512,7 +512,7 @@ export default function AdditionalScreen() {
                 <View style={styles.apexWelcomeOverlay}>
                   <Text style={styles.apexWelcomeEyebrow}>ORIONORT</Text>
                   <Text style={styles.apexWelcomeTitle}>APEX 1.1</Text>
-                  <Text style={styles.apexWelcomeSubtitle}>Il modello principale OrionORT</Text>
+                  <Text style={styles.apexWelcomeSubtitle}>Il modello principale OrionORT · (with Qwen 2.5)</Text>
                 </View>
               </View>
             </View>

@@ -97,9 +97,9 @@ export const LOCAL_MODELS: readonly LocalModelOption[] = [
   },
   {
     id: "orionort-apex",
-    label: "ORIONORT-APEX · SFT step 180 · FP16",
+    label: "ORIONORT-APEX 1.1",
     detail:
-      "Prototipo sperimentale · 119.566.080 parametri · contesto app 2048 · download separato",
+      "(with Qwen 2.5) · prototipo sperimentale · 119.566.080 parametri · contesto app 2048 · download separato",
     detailKey: "modelDetail.orionort-apex",
     filename: "ORIONORT-APEX-step180-FP16.gguf",
     bytes: 239324960,

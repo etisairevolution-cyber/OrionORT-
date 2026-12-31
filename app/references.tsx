@@ -249,14 +249,14 @@ export default function ReferencesScreen() {
           delay={100}
         >
           <Text style={styles.paragraph}>
-            OrionORT è un’app di chat che permette di scegliere fra sette
+            OrionORT è un’app di chat che permette di scegliere fra sei
             modelli locali: <Text style={styles.strong}>Llama 3.2 1B Instruct</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite 30M</Text>,{" "}
             <Text style={styles.strong}>ORIONORT-lite v2</Text>,{" "}
             <Text style={styles.strong}>Qwen3-4B-Instruct-2507</Text> e{" "}
-            <Text style={styles.strong}>Qwen3.5-9B</Text>,{" "}
-            <Text style={styles.strong}>EuroLLM-9B-Instruct</Text> e{" "}
-            <Text style={styles.strong}>ORIONORT-APEX</Text>. La cronologia
+            <Text style={styles.strong}>Orion-Qwen2.5-1.5B-Lua-IT</Text> e{" "}
+            <Text style={styles.strong}>ORIONORT-APEX 1.1</Text>{" "}
+            <Text style={styles.strong}>(with Qwen 2.5)</Text>. La cronologia
             delle conversazioni, la dettatura vocale e la personalizzazione dei
             colori completano l’esperienza.
           </Text>
@@ -493,9 +493,10 @@ export default function ReferencesScreen() {
         <InfoCard
           icon="hardware-chip-outline"
           eyebrow="MODELLO LOCALE · PROTOTIPO SPERIMENTALE"
-          title="ORIONORT-APEX · SFT step 180 · FP16"
+          title="ORIONORT-APEX 1.1"
           delay={460}
         >
+          <Text style={styles.paragraph}>(with Qwen 2.5)</Text>
           <Text style={styles.paragraph}>{t("refs.apexIntro")}</Text>
           <View style={styles.statRow}>
             <View style={styles.stat}>
