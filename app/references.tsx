@@ -492,49 +492,45 @@ export default function ReferencesScreen() {
 
         <InfoCard
           icon="hardware-chip-outline"
-          eyebrow="MODELLO LOCALE · PROTOTIPO SPERIMENTALE"
-          title="ORIONORT-APEX 1.1"
+          eyebrow="MODELLO LOCALE · ORIONORT-APEX"
+          title="Orion-Qwen2.5-1.5B-Lua-IT · Q8_0"
           delay={460}
         >
-          <Text style={styles.paragraph}>(with Qwen 2.5)</Text>
-          <Text style={styles.paragraph}>{t("refs.apexIntro")}</Text>
+          <Text style={styles.paragraph}>
+            Modello OrionORT APEX basato su Qwen 2.5 e adattato per italiano,
+            Python e Roblox Luau. I dati riportati qui si riferiscono al GGUF
+            distribuito nella release del progetto.
+          </Text>
           <View style={styles.statRow}>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>119,6M</Text>
-              <Text style={styles.statLabel}>{t("refs.apexParams")}</Text>
+              <Text style={styles.statValue}>1,54B</Text>
+              <Text style={styles.statLabel}>{t("refs.upstreamParams")}</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>18</Text>
-              <Text style={styles.statLabel}>{t("refs.apexBlocks")}</Text>
+              <Text style={styles.statValue}>Q8_0</Text>
+              <Text style={styles.statLabel}>Quantizzazione</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>2.048</Text>
-              <Text style={styles.statLabel}>{t("refs.apexContextUsed")}</Text>
+              <Text style={styles.statValue}>8.192</Text>
+              <Text style={styles.statLabel}>{t("refs.appContext8192")}</Text>
             </View>
           </View>
-          <Text style={styles.paragraph}>{t("refs.apexArchitecture")}</Text>
-          <Text style={styles.paragraph}>{t("refs.apexFile")}</Text>
-          <Text style={styles.paragraph}>{t("refs.apexTemplate")}</Text>
-          <Text style={styles.paragraph}>{t("refs.apexTraining")}</Text>
-          <View style={styles.notice}>
-            <Ionicons name="warning-outline" size={19} color="#FFCE7A" />
-            <Text style={styles.noticeText}>{t("refs.apexNotice")}</Text>
-          </View>
-          <Text style={styles.paragraph}>{t("refs.apexLicense")}</Text>
+          <Text style={styles.paragraph}>File: Orion-Qwen2.5-1.5B-Lua-IT.Q8_0.gguf · 1.646.579.360 byte.</Text>
+          <Text style={styles.paragraph}>SHA-256: 8f7daa206863d282cdb7f2405e15ceaa85ec53dec23a50658bb3965ffeec94af.</Text>
+          <Text style={styles.paragraph}>Upstream indicato: Apache 2.0. Verifica sempre il file e l’output prima dell’uso.</Text>
           <View style={styles.formatRow}>
-            <Tag>GGUF v3 · FP16</Tag>
-            <Tag>{t("refs.apexTagParams")}</Tag>
-            <Tag>{t("refs.apexTagStep")}</Tag>
-            <Tag>{t("refs.apexTagContext")}</Tag>
-            <Tag>{t("refs.apexTagPython")}</Tag>
+            <Tag>GGUF v3 · Q8_0</Tag>
+            <Tag>Apache 2.0 upstream</Tag>
+            <Tag>{t("refs.appContext", { value: "8192" })}</Tag>
+            <Tag>Python · Roblox Luau</Tag>
           </View>
           <ExternalSourceLink
-            label={t("refs.apexDownloadLink")}
-            url="https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orionort-apex-sft180/ORIONORT-APEX-step180-FP16.gguf"
+            label="Scarica Orion-Qwen2.5-1.5B-Lua-IT"
+            url="https://github.com/etisairevolution-cyber/OrionORT-/releases/download/orion-qwen25-lua-it-q8-0/Orion-Qwen2.5-1.5B-Lua-IT"
           />
           <ExternalSourceLink
-            label={t("refs.apexReleaseLink")}
-            url="https://github.com/etisairevolution-cyber/OrionORT-/releases/tag/orionort-apex-sft180"
+            label="Release e metadati OrionORT"
+            url="https://github.com/etisairevolution-cyber/OrionORT-/releases"
           />
         </InfoCard>
 

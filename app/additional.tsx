@@ -65,10 +65,11 @@ const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
   "orionort-lite",
   "orionort-lite-v2",
   "orionort-apex",
+  "orion-qwen-lua",
 ]);
 const ASSISTANT_MODEL_IDS_BY_FAMILY: Record<AssistantFamily, ReadonlySet<LocalModelId>> = {
   llama: new Set(["llama"]),
-  qwen: new Set(["orionort-nova", "orion-qwen-lua"]),
+  qwen: new Set(["orionort-nova"]),
   phi: new Set(["phi-2-q6", "phi-2-q8"]),
   granite: new Set(["granite-1b-q6", "granite-3b-q6"]),
   smollm: new Set(["smollm-360m-q6", "smollm-3b-q6"]),
@@ -381,7 +382,7 @@ export default function AdditionalScreen() {
   const visibleModels = LOCAL_MODELS.filter((model) =>
     activeCategory === "orionort"
       ? activeOrionortFamily === "apex"
-        ? model.id === "orionort-apex"
+        ? model.id === "orionort-apex" || model.id === "orion-qwen-lua"
         : activeOrionortFamily === "lite"
           ? model.id === "orionort-lite" || model.id === "orionort-lite-v2"
           : ORIONORT_MODEL_IDS.has(model.id)
@@ -505,8 +506,8 @@ export default function AdditionalScreen() {
               >
                 <View style={[styles.categoryIcon, styles.apexCategoryIcon]}><Ionicons name="sparkles-outline" size={20} color="#E2C5FF" /></View>
                 <View style={styles.categoryCopy}>
-                  <Text style={styles.categoryTitle}>ORIONORT-APEX 1.1</Text>
-                  <Text style={styles.categoryDetail}>Modello principale · scaricabile · (with Qwen 2.5)</Text>
+                  <Text style={styles.categoryTitle}>ORIONORT-APEX</Text>
+                  <Text style={styles.categoryDetail}>Orion-Qwen2.5-1.5B-Lua-IT · APEX sperimentale · download separato</Text>
                 </View>
                 <Ionicons name={activeOrionortFamily === "apex" ? "chevron-up" : "chevron-forward"} size={18} color="#C3A7FF" />
               </Pressable>
@@ -535,8 +536,8 @@ export default function AdditionalScreen() {
                 <VideoView player={apexWelcomePlayer} style={styles.apexWelcomeVideo} contentFit="cover" nativeControls={false} />
                 <View style={styles.apexWelcomeOverlay}>
                   <Text style={styles.apexWelcomeEyebrow}>ORIONORT</Text>
-                  <Text style={styles.apexWelcomeTitle}>APEX 1.1</Text>
-                  <Text style={styles.apexWelcomeSubtitle}>Il modello principale OrionORT · (with Qwen 2.5)</Text>
+                  <Text style={styles.apexWelcomeTitle}>APEX</Text>
+                  <Text style={styles.apexWelcomeSubtitle}>Orion-Qwen2.5-1.5B-Lua-IT · Q8_0</Text>
                 </View>
               </View>
             </View>
@@ -632,15 +633,6 @@ export default function AdditionalScreen() {
                     <Ionicons name="warning-outline" size={17} color="#F2C875" />
                     <Text style={styles.infoText}>
                       {t("additional.liteV2Warning")}
-                    </Text>
-                  </View>
-                ) : null}
-
-                {model.id === "orionort-apex" ? (
-                  <View style={[styles.infoBanner, styles.largeModelWarning]}>
-                    <Ionicons name="warning-outline" size={17} color="#F2C875" />
-                    <Text style={styles.infoText}>
-                      {t("additional.apexWarning")}
                     </Text>
                   </View>
                 ) : null}

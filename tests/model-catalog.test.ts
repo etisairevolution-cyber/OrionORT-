@@ -71,7 +71,7 @@ describe("offline model catalog", () => {
   it("catalogs ORIONORT-APEX as a separately verified FP16 GGUF", () => {
     expect(restoreLocalModelId("orionort-apex")).toBe("orionort-apex");
     expect(getLocalModelOption("orionort-apex")).toMatchObject({
-      label: "ORIONORT-APEX 1.1",
+      label: "ORIONORT-APEX",
       filename: "ORIONORT-APEX-step180-FP16.gguf",
       bytes: 239324960,
       sha256: "2219100bc9f35cd52acdeecfc8cedd26c705218d596d480705578ee487a66865",
