@@ -59,7 +59,7 @@ const publicRuntime = {
 const config: ExpoConfig & { logoUrl: string } = {
   name: env.appName,
   slug: env.appSlug,
-  version: "1.0.20",
+  version: "1.0.21",
   logoUrl:
     "https://files.manuscdn.com/user_upload_by_module/session_file/310519663973100343/VxaHcaeTOTbnnXvz.png",
   extra: publicRuntime,
@@ -77,7 +77,7 @@ const config: ExpoConfig & { logoUrl: string } = {
   },
   android: {
     allowBackup: false,
-    versionCode: 20,
+    versionCode: 21,
     adaptiveIcon: {
       backgroundColor: "#050610",
       foregroundImage: "./assets/images/android-icon-foreground.png",
