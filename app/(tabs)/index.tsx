@@ -1790,19 +1790,9 @@ export default function HomeScreen() {
           <Text style={styles.footerAttribution} numberOfLines={1}>
             {selectedModelId === "llama"
               ? "Built with Llama · 3.2 1B Instruct"
-              : selectedModelId === "orionort-lite-v2"
-                ? t("chat.modelLiteV2")
-                : selectedModelId === "orionort-lite"
-                ? t("chat.modelLite")
-                : selectedModelId === "orionort-nova"
-                      ? t("chat.modelQwen3")
-                      : selectedModelId === "orion-qwen-lua"
-                        ? "Orion-Qwen2.5-1.5B-Lua-IT"
-                      : selectedModelId === "orionort-apex"
-                        ? t("chat.modelApex")
-                        : selectedModelId === "personal"
-                          ? t("chat.personalAssistant")
-                          : t("chat.noModelSelected")}
+              : selectedModelId === "personal"
+                ? t("chat.personalAssistant")
+                : getLocalModelOption(selectedModelId).label}
           </Text>
           <View style={styles.footerRow}>
             <Ionicons name="phone-portrait-outline" size={12} color="#69758A" />
