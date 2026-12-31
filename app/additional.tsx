@@ -41,6 +41,15 @@ const initialInstalled: Record<LocalModelId, boolean> = {
   "orionort-nova": false,
   "orion-qwen-lua": false,
   "orionort-apex": false,
+  "phi-2-q6": false,
+  "phi-2-q8": false,
+  "granite-1b-q6": false,
+  "granite-3b-q6": false,
+  "smollm-360m-q6": false,
+  "smollm-3b-q6": false,
+  "deepseek-coder-q6": false,
+  "deepseek-coder-q8": false,
+  "starcoder-1b-q6": false,
 };
 
 type DownloadState = {
@@ -49,7 +58,7 @@ type DownloadState = {
 } | null;
 
 type AdditionalCategory = "assistants" | "orionort";
-type AssistantFamily = "llama" | "qwen";
+type AssistantFamily = "llama" | "qwen" | "phi" | "granite" | "smollm" | "deepseek" | "starcoder";
 type OrionortFamily = "apex" | "lite";
 
 const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
@@ -60,6 +69,21 @@ const ORIONORT_MODEL_IDS = new Set<LocalModelId>([
 const ASSISTANT_MODEL_IDS_BY_FAMILY: Record<AssistantFamily, ReadonlySet<LocalModelId>> = {
   llama: new Set(["llama"]),
   qwen: new Set(["orionort-nova", "orion-qwen-lua"]),
+  phi: new Set(["phi-2-q6", "phi-2-q8"]),
+  granite: new Set(["granite-1b-q6", "granite-3b-q6"]),
+  smollm: new Set(["smollm-360m-q6", "smollm-3b-q6"]),
+  deepseek: new Set(["deepseek-coder-q6", "deepseek-coder-q8"]),
+  starcoder: new Set(["starcoder-1b-q6"]),
+};
+
+const ASSISTANT_FAMILY_LABELS: Record<AssistantFamily, string> = {
+  llama: "Llama",
+  qwen: "Qwen",
+  phi: "Phi",
+  granite: "Granite",
+  smollm: "SmolLM",
+  deepseek: "DeepSeek Coder",
+  starcoder: "StarCoder",
 };
 
 function formatModelSize(bytes: number): string {
@@ -521,10 +545,10 @@ export default function AdditionalScreen() {
           {activeCategory ? (
             <View style={styles.categoryHeading}>
               <Text style={styles.categoryHeadingTitle}>
-                {activeCategory === "assistants" ? activeAssistantFamily ? activeAssistantFamily === "qwen" ? "Qwen" : "Llama" : t("additional.aiAssistants") : t("additional.orionortModels")}
+                {activeCategory === "assistants" ? activeAssistantFamily ? ASSISTANT_FAMILY_LABELS[activeAssistantFamily] : t("additional.aiAssistants") : t("additional.orionortModels")}
               </Text>
               <Text style={styles.categoryHeadingSubtitle}>
-                {activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : t("additional.chooseFamily") : t("additional.orionortModels")}
+                {activeCategory === "assistants" ? activeAssistantFamily === "qwen" ? t("additional.qwenVariants") : activeAssistantFamily === "llama" ? t("additional.llamaMeta") : "Modelli Apache 2.0 · Q6/Q8 · download diretto" : t("additional.orionortModels")}
               </Text>
             </View>
           ) : null}
@@ -541,6 +565,19 @@ export default function AdditionalScreen() {
                 <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>Qwen · Alibaba Cloud</Text><Text style={styles.categoryDetail}>Qwen3-4B-Instruct-2507</Text></View>
                 <Ionicons name={activeAssistantFamily === "qwen" ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
               </Pressable>
+              {([
+                ["phi", "Phi", "Phi-2 Q6_K · Q8_0"],
+                ["granite", "Granite", "Granite 1B · 3B Q6_K"],
+                ["smollm", "SmolLM", "SmolLM2 360M · SmolLM3 3B Q6_K"],
+                ["deepseek", "DeepSeek Coder", "1.3B Kexer Q6_K · Q8_0 · Kotlin"],
+                ["starcoder", "StarCoder", "StarCoderBase 1B Q6_K"],
+              ] as const).map(([family, title, detail]) => (
+                <Pressable key={family} onPress={() => setActiveAssistantFamily((current) => current === family ? null : family)} style={[styles.categoryCard, activeAssistantFamily === family && styles.categoryCardActive]} accessibilityRole="button" accessibilityState={{ expanded: activeAssistantFamily === family }}>
+                  <View style={[styles.categoryIcon, styles.assistantCategoryIcon]}><Ionicons name="code-slash-outline" size={19} color="#A9E4FF" /></View>
+                  <View style={styles.categoryCopy}><Text style={styles.categoryTitle}>{title}</Text><Text style={styles.categoryDetail}>{detail}</Text></View>
+                  <Ionicons name={activeAssistantFamily === family ? "chevron-up" : "chevron-forward"} size={18} color="#A9A2E8" />
+                </Pressable>
+              ))}
             </View>
           ) : null}
 

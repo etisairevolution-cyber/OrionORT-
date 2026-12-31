@@ -987,6 +987,7 @@ export default function HomeScreen() {
       let finalStreamedReasoning = streamedReasoning;
       const firstReasoning =
         response.reasoningContent?.trim() || streamedReasoning.trim();
+      let preservedReasoning = firstReasoning;
       if (
         needsThinkingDisabledRetry(
           response,
@@ -1031,11 +1032,15 @@ export default function HomeScreen() {
           finalResponse = retry;
           finalStreamedText = retryStreamedTextRef.value;
           finalStreamedReasoning = "";
+          // Il retry disabilita il thinking solo per ottenere una risposta:
+          // il ragionamento già prodotto resta visibile nella sua scheda.
+          preservedReasoning = firstReasoning;
         }
       }
       const reasoningContent =
         finalResponse.reasoningContent?.trim() ||
         finalStreamedReasoning.trim() ||
+        preservedReasoning ||
         (!finalResponse.content.trim() && !finalStreamedText.trim()
           ? streamedReasoning.trim()
           : "");

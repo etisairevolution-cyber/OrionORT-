@@ -268,6 +268,15 @@ export function ChatSettingsModal({
     "orionort-nova": false,
     "orion-qwen-lua": false,
     "orionort-apex": false,
+    "phi-2-q6": false,
+    "phi-2-q8": false,
+    "granite-1b-q6": false,
+    "granite-3b-q6": false,
+    "smollm-360m-q6": false,
+    "smollm-3b-q6": false,
+    "deepseek-coder-q6": false,
+    "deepseek-coder-q8": false,
+    "starcoder-1b-q6": false,
   });
 
   useEffect(() => {
@@ -287,6 +296,15 @@ export function ChatSettingsModal({
             "orionort-nova": false,
             "orion-qwen-lua": false,
             "orionort-apex": false,
+            "phi-2-q6": false,
+            "phi-2-q8": false,
+            "granite-1b-q6": false,
+            "granite-3b-q6": false,
+            "smollm-360m-q6": false,
+            "smollm-3b-q6": false,
+            "deepseek-coder-q6": false,
+            "deepseek-coder-q8": false,
+            "starcoder-1b-q6": false,
           });
         }
       });

@@ -142,13 +142,15 @@ export async function importPersonalAssistant(
     }
   }
 
-  // Niente doppia copia quando possibile: se il file scelto vive già nella
-  // memoria stabile del telefono (non nella cache temporanea del picker),
-  // l'assistente punta direttamente a quel file. Così un GGUF da 5 GB
-  // scaricato da Hugging Face occupa 5 GB una volta sola, non due.
+  // Niente URI content:// temporanee: Android può revocare l'accesso dopo
+  // la chiusura del picker. Il collegamento diretto è sicuro solo per file
+  // già nello storage privato dell'app; i file esterni vengono trasferiti.
   const isCachePickerUri =
     sourceUri.includes("/cache/") || sourceUri.includes("cache%2F");
-  if (!isCachePickerUri && sourceBytes > 0) {
+  const isAppPrivateUri = Boolean(
+    FileSystem.documentDirectory && sourceUri.startsWith(FileSystem.documentDirectory),
+  );
+  if (!isCachePickerUri && isAppPrivateUri && sourceBytes > 0) {
     const assistant: PersonalAssistant = {
       id,
       name: storedFileName.replace(/\.gguf$/i, "").trim() || "Modello personale",
@@ -168,7 +170,19 @@ export async function importPersonalAssistant(
   }
 
   try {
-    await FileSystem.copyAsync({ from: sourceUri, to: uri });
+    // Quando DocumentPicker ha materializzato il file in cache, moveAsync
+    // elimina la copia temporanea dopo il trasferimento. Se il provider non
+    // consente il move, il fallback copia comunque senza leggere il GGUF in
+    // una stringa o in un unico buffer JS.
+    if (isCachePickerUri) {
+      try {
+        await FileSystem.moveAsync({ from: sourceUri, to: uri });
+      } catch {
+        await FileSystem.copyAsync({ from: sourceUri, to: uri });
+      }
+    } else {
+      await FileSystem.copyAsync({ from: sourceUri, to: uri });
+    }
     const info = await FileSystem.getInfoAsync(uri);
     const bytes = getReportedFileSize(info) ?? expectedBytes ?? 0;
     if (!info.exists || bytes <= 0) throw new Error("LOCAL_ERROR:ggufCopyEmpty");

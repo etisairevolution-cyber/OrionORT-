@@ -33,6 +33,10 @@ interface LicenseCatalog {
     upstreamLicenseUrl: string; upstreamCopyright: string; modelSha256: string;
     attribution: string; fineTuneLicenseNotice: string; modelCard: string;
   };
+  predefinedModels: {
+    id: string; name: string; repository: string; filename: string; bytes: number;
+    sha256: string; license: string; licenseSourceUrl: string; sourceUrl: string; attribution: string;
+  }[];
   openSource: OpenSourceLicense[];
 }
 
@@ -158,6 +162,19 @@ export default function LicensesScreen() {
             onToggle={() => toggle("qwen25-lua")}
             t={t}
           />
+          {CATALOG.predefinedModels.map((model) => (
+            <LicenseEntryCard
+              key={model.id}
+              title={`${model.name} — ${model.license}`}
+              subtitle={`${(model.bytes / 1_000_000_000).toFixed(2)} GB · SHA-256 verificato · Apache 2.0`}
+              body={`${model.attribution}\nRepository: ${model.repository}\nFile: ${model.filename}\nSHA-256: ${model.sha256}`}
+              fullText={CATALOG.qwen3License.text}
+              sourceUrl={model.sourceUrl}
+              expanded={isOpen(model.id)}
+              onToggle={() => toggle(model.id)}
+              t={t}
+            />
+          ))}
           <View style={styles.modelPresentationCard}>
             <View style={styles.modelPresentationFrame}>
               <VideoView

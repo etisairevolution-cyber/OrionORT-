@@ -71,20 +71,20 @@ jobs:
       - name: Prepare versioned APK name
         run: |
           VERSION=$(node -e "console.log(require('./app.config.ts'))" 2>/dev/null || true)
-          cp android/app/build/outputs/apk/release/app-release.apk orionort-1.0.19.apk
-          sha256sum orionort-1.0.19.apk
+          cp android/app/build/outputs/apk/release/app-release.apk orionort-1.0.20.apk
+          sha256sum orionort-1.0.20.apk
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v1.0.19
-          name: OrionORT 1.0.19
+          tag_name: v1.0.20
+          name: OrionORT 1.0.20
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
-          files: orionort-1.0.19.apk
+          files: orionort-1.0.20.apk
           body: |
-            ## OrionORT 1.0.19
+            ## OrionORT 1.0.20
 
             - **Fix reasoning e download grandi**: il testo di ragionamento non viene duplicato e i modelli GGUF oltre 4 GB usano FileHandle streaming sicuro su Android.
             - **Retry conservato**: se il primo tentativo produce solo ragionamento, l’app riprova senza thinking; se falliscono entrambi, non inventa una risposta.
@@ -94,3 +94,5 @@ jobs:
             - **OrionORT LITE**: mantenuto visibile come catalogo storico, ma con download esplicitamente non disponibile.
             - **Ricerca web con chiave dell’utente**: Tavily, Brave o endpoint custom; la chiave viene inserita dall’utente e conservata solo in SecureStore, senza hardcoding nell’APK.
             - **Presentazione modello**: animazione Higgsfield per Orion-Qwen2.5-1.5B-Lua-IT nella pagina Licenze.
+            - **Catalogo Apache 2.0**: aggiunti Phi, Granite, SmolLM, DeepSeek Coder e StarCoder, tutti GGUF Q6/Q8 sotto 3 GB con SHA-256 verificato.
+            - **Importazione GGUF personale**: risolto l’errore Android delle URI temporanee; il file viene trasferito senza caricarlo interamente in memoria.
