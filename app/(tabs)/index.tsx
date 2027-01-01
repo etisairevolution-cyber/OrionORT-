@@ -119,6 +119,9 @@ const SUGGESTIONS = [
   "Spiegami un concetto",
   "Aiutami a scrivere un’idea",
 ];
+// Budget indipendente per il primo passaggio dei modelli reasoning. La
+// risposta visibile viene generata in un secondo passaggio con il suo budget.
+const REASONING_PASS_TOKENS = 256;
 
 type ModelStatus = "loading" | "ready" | "error" | "unsupported";
 
@@ -859,6 +862,7 @@ export default function HomeScreen() {
         (conversation) => conversation.id === activeConversationIdRef.current,
       );
       const isWebSearch = Boolean(webResults?.length);
+      const isCatalogReasoningModel = selectedModelId === "orionort-nova";
       const contextSize = getLocalModelOption(selectedModelId).contextSize;
       // Memoria AI locale a OGNI messaggio (identità, personalità, note
       // manuali). Le vecchie chat entrano solo su richiamo esplicito.
@@ -946,13 +950,19 @@ export default function HomeScreen() {
           summarizedMessageCount: builtContext.summarizedMessageCount,
         }));
       }
+      const firstPassMaxTokens = isCatalogReasoningModel
+        ? Math.min(
+            REASONING_PASS_TOKENS,
+            Math.max(REASONING_PASS_TOKENS, builtContext.maxOutputTokens),
+          )
+        : Math.min(
+            MAX_REPLY_TOKENS,
+            Math.max(MINIMUM_REPLY_TOKENS, builtContext.maxOutputTokens),
+          );
       const response = await session.complete(
         builtContext.messages,
         {
-          maxTokens: Math.min(
-            MAX_REPLY_TOKENS,
-            Math.max(MINIMUM_REPLY_TOKENS, builtContext.maxOutputTokens),
-          ),
+          maxTokens: firstPassMaxTokens,
           temperature: CHAT_RUNTIME_SETTINGS.temperature,
           topP: CHAT_RUNTIME_SETTINGS.topP,
           topK: CHAT_RUNTIME_SETTINGS.topK,
@@ -964,7 +974,10 @@ export default function HomeScreen() {
           dryMultiplier: CHAT_RUNTIME_SETTINGS.dryMultiplier,
         },
         (output) => {
-          streamedText = output.content;
+          // Nel passaggio reasoning nessun testo parziale deve essere
+          // pubblicato come risposta: il secondo passaggio lo rigenererà con
+          // un budget separato e il reasoning resterà solo nella scheda.
+          streamedText = isCatalogReasoningModel ? "" : output.content;
           streamedReasoning = output.reasoningContent ?? "";
           const next = messagesRef.current.map((message) =>
             message.id === assistantId
@@ -989,16 +1002,15 @@ export default function HomeScreen() {
         response.reasoningContent?.trim() || streamedReasoning.trim();
       let preservedReasoning = firstReasoning;
       if (
-        needsThinkingDisabledRetry(
-          response,
-          streamedText,
-          streamedReasoning,
-        )
+        isCatalogReasoningModel ||
+        needsThinkingDisabledRetry(response, streamedText, streamedReasoning)
       ) {
         const retryStreamedTextRef = { value: "" };
         const retry = await session.complete(
           builtContext.messages,
           {
+            // Secondo passaggio indipendente: il reasoning non sottrae
+            // token alla risposta visibile.
             maxTokens: Math.min(
               MAX_REPLY_TOKENS,
               Math.max(MINIMUM_REPLY_TOKENS, builtContext.maxOutputTokens),
