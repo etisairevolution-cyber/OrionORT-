@@ -120,9 +120,13 @@ export async function loadLocalModel(
           : {
               messages: messages as Array<{ role: string; content: string }>,
             };
-      const isReasoningModel =
-        modelId === "orionort-nova" ||
-        modelId === "personal";
+      // Un GGUF personale può essere un modello chat normale oppure un
+      // reasoning model: non abbiamo metadati affidabili per identificarlo.
+      // Forzare enable_thinking sui modelli normali consumava l'output nel
+      // riquadro di ragionamento e lasciava "Non è stata generata...".
+      // Il thinking viene quindi attivato solo per il modello catalogato come
+      // reasoning; gli assistenti personali usano il comportamento nativo.
+      const isReasoningModel = modelId === "orionort-nova";
       const result = await context.completion(
         {
           ...completionInput,
